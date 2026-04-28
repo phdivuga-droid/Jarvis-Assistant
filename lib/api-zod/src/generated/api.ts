@@ -14,3 +14,124 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all conversations
+ */
+export const ListConversationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListConversationsResponse = zod.array(
+  ListConversationsResponseItem,
+);
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateConversationBody = zod.object({
+  title: zod.string(),
+});
+
+/**
+ * @summary Get a conversation with its messages
+ */
+export const GetConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      conversationId: zod.number(),
+      role: zod.enum(["user", "assistant", "system"]),
+      content: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Rename a conversation
+ */
+export const RenameConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RenameConversationBody = zod.object({
+  title: zod.string(),
+});
+
+export const RenameConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Send a message and get a Jarvis reply
+ */
+export const SendMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendMessageBody = zod.object({
+  content: zod.string().min(1),
+});
+
+export const SendMessageResponse = zod.object({
+  userMessage: zod.object({
+    id: zod.number(),
+    conversationId: zod.number(),
+    role: zod.enum(["user", "assistant", "system"]),
+    content: zod.string(),
+    createdAt: zod.coerce.date(),
+  }),
+  assistantMessage: zod.object({
+    id: zod.number(),
+    conversationId: zod.number(),
+    role: zod.enum(["user", "assistant", "system"]),
+    content: zod.string(),
+    createdAt: zod.coerce.date(),
+  }),
+  conversation: zod.object({
+    id: zod.number(),
+    title: zod.string(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
+ * @summary Get a curated set of starter prompts
+ */
+export const ListSuggestionsResponseItem = zod.object({
+  id: zod.string(),
+  category: zod.string(),
+  title: zod.string(),
+  prompt: zod.string(),
+});
+export const ListSuggestionsResponse = zod.array(ListSuggestionsResponseItem);
+
+/**
+ * @summary Get aggregate stats across conversations
+ */
+export const GetStatsResponse = zod.object({
+  conversationCount: zod.number(),
+  messageCount: zod.number(),
+  userMessageCount: zod.number(),
+  assistantMessageCount: zod.number(),
+  firstConversationAt: zod.coerce.date().nullable(),
+  lastMessageAt: zod.coerce.date().nullable(),
+});

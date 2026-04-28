@@ -6,4 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./conversation";
+export * from "./conversationWithMessages";
+export * from "./createConversationInput";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./message";
+export * from "./messageRole";
+export * from "./renameConversationInput";
+export * from "./sendMessageInput";
+export * from "./sendMessageResult";
+export * from "./stats";
+export * from "./suggestion";

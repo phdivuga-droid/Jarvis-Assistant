@@ -8,3 +8,73 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface Conversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export type MessageRole = (typeof MessageRole)[keyof typeof MessageRole];
+
+export const MessageRole = {
+  user: "user",
+  assistant: "assistant",
+  system: "system",
+} as const;
+
+export interface Message {
+  id: number;
+  conversationId: number;
+  role: MessageRole;
+  content: string;
+  createdAt: string;
+}
+
+export interface ConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: Message[];
+}
+
+export interface CreateConversationInput {
+  title: string;
+}
+
+export interface RenameConversationInput {
+  title: string;
+}
+
+export interface SendMessageInput {
+  /** @minLength 1 */
+  content: string;
+}
+
+export interface SendMessageResult {
+  userMessage: Message;
+  assistantMessage: Message;
+  conversation: Conversation;
+}
+
+export interface Suggestion {
+  id: string;
+  category: string;
+  title: string;
+  prompt: string;
+}
+
+export interface Stats {
+  conversationCount: number;
+  messageCount: number;
+  userMessageCount: number;
+  assistantMessageCount: number;
+  /** @nullable */
+  firstConversationAt: string | null;
+  /** @nullable */
+  lastMessageAt: string | null;
+}
