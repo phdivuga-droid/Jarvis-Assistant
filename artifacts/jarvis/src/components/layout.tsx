@@ -8,7 +8,7 @@ import {
   getListConversationsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain } from "lucide-react";
+import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 
@@ -38,7 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {
         onSuccess: (newConv) => {
           queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
-          setLocation(`/?id=${newConv.id}`);
+          setLocation(`/chat?id=${newConv.id}`);
         }
       }
     );
@@ -52,7 +52,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
           if (location.includes(`id=${id}`)) {
-            setLocation("/");
+            setLocation("/chat");
           }
         }
       });
@@ -94,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   // Parse ID from location for active state if on chat page
   const searchParams = new URLSearchParams(window.location.search);
-  const activeId = location === "/" ? parseInt(searchParams.get("id") || "0") : null;
+  const activeId = location.startsWith("/chat") ? parseInt(searchParams.get("id") || "0") : null;
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground scanline font-mono text-sm selection:bg-primary/30">
@@ -150,7 +150,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       ? "bg-primary/10 text-primary-foreground border-primary/30 jarvis-border-glow" 
                       : "hover:bg-white/5 text-muted-foreground hover:text-foreground hover:border-white/10"
                   )}
-                  onClick={() => !isEditing && setLocation(`/?id=${conv.id}`)}
+                  onClick={() => !isEditing && setLocation(`/chat?id=${conv.id}`)}
                 >
                   {isEditing ? (
                     <div className="flex items-center gap-2 w-full" onClick={e => e.stopPropagation()}>
@@ -199,6 +199,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="p-3 border-t border-border/50 bg-background/50 backdrop-blur-sm space-y-2">
+          <Link href="/" className={cn(
+            "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
+            location === "/" 
+              ? "bg-primary/10 text-primary border-primary/30 jarvis-border-glow" 
+              : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          )}>
+            <Radio className="w-4 h-4" />
+            <span>HUD Console</span>
+          </Link>
+
           <Link href="/training" className={cn(
             "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
             location === "/training" 

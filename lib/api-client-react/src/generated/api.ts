@@ -17,12 +17,21 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AddFactInput,
+  AgentHeartbeatInput,
+  AgentHeartbeatResult,
   Conversation,
   ConversationWithMessages,
   CreateConversationInput,
   ErrorResponse,
   HealthStatus,
+  HudState,
+  JarvisCommandInput,
+  JarvisCommandResult,
+  JarvisLogEntry,
   JarvisSettings,
+  LearnedFact,
+  PcCommandPoll,
   RenameConversationInput,
   SendMessageInput,
   SendMessageResult,
@@ -922,3 +931,635 @@ export function useGetStats<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Send a voice or text command to Jarvis
+ */
+export const getSendJarvisCommandUrl = () => {
+  return `/api/jarvis`;
+};
+
+export const sendJarvisCommand = async (
+  jarvisCommandInput: JarvisCommandInput,
+  options?: RequestInit,
+): Promise<JarvisCommandResult> => {
+  return customFetch<JarvisCommandResult>(getSendJarvisCommandUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(jarvisCommandInput),
+  });
+};
+
+export const getSendJarvisCommandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendJarvisCommand>>,
+    TError,
+    { data: BodyType<JarvisCommandInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendJarvisCommand>>,
+  TError,
+  { data: BodyType<JarvisCommandInput> },
+  TContext
+> => {
+  const mutationKey = ["sendJarvisCommand"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendJarvisCommand>>,
+    { data: BodyType<JarvisCommandInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendJarvisCommand(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendJarvisCommandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendJarvisCommand>>
+>;
+export type SendJarvisCommandMutationBody = BodyType<JarvisCommandInput>;
+export type SendJarvisCommandMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Send a voice or text command to Jarvis
+ */
+export const useSendJarvisCommand = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendJarvisCommand>>,
+    TError,
+    { data: BodyType<JarvisCommandInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendJarvisCommand>>,
+  TError,
+  { data: BodyType<JarvisCommandInput> },
+  TContext
+> => {
+  return useMutation(getSendJarvisCommandMutationOptions(options));
+};
+
+/**
+ * @summary Recent Jarvis HUD command/reply log
+ */
+export const getListJarvisLogUrl = () => {
+  return `/api/jarvis/log`;
+};
+
+export const listJarvisLog = async (
+  options?: RequestInit,
+): Promise<JarvisLogEntry[]> => {
+  return customFetch<JarvisLogEntry[]>(getListJarvisLogUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListJarvisLogQueryKey = () => {
+  return [`/api/jarvis/log`] as const;
+};
+
+export const getListJarvisLogQueryOptions = <
+  TData = Awaited<ReturnType<typeof listJarvisLog>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listJarvisLog>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListJarvisLogQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listJarvisLog>>> = ({
+    signal,
+  }) => listJarvisLog({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listJarvisLog>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListJarvisLogQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listJarvisLog>>
+>;
+export type ListJarvisLogQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Recent Jarvis HUD command/reply log
+ */
+
+export function useListJarvisLog<
+  TData = Awaited<ReturnType<typeof listJarvisLog>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listJarvisLog>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListJarvisLogQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Live HUD telemetry (system status, agent connection, simulated metrics)
+ */
+export const getGetHudStateUrl = () => {
+  return `/api/jarvis/hud`;
+};
+
+export const getHudState = async (options?: RequestInit): Promise<HudState> => {
+  return customFetch<HudState>(getGetHudStateUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetHudStateQueryKey = () => {
+  return [`/api/jarvis/hud`] as const;
+};
+
+export const getGetHudStateQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHudState>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getHudState>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetHudStateQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getHudState>>> = ({
+    signal,
+  }) => getHudState({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getHudState>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetHudStateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHudState>>
+>;
+export type GetHudStateQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Live HUD telemetry (system status, agent connection, simulated metrics)
+ */
+
+export function useGetHudState<
+  TData = Awaited<ReturnType<typeof getHudState>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getHudState>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetHudStateQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Things Jarvis has learned about the user
+ */
+export const getListFactsUrl = () => {
+  return `/api/jarvis/facts`;
+};
+
+export const listFacts = async (
+  options?: RequestInit,
+): Promise<LearnedFact[]> => {
+  return customFetch<LearnedFact[]>(getListFactsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFactsQueryKey = () => {
+  return [`/api/jarvis/facts`] as const;
+};
+
+export const getListFactsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFacts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listFacts>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFactsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFacts>>> = ({
+    signal,
+  }) => listFacts({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFacts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFactsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFacts>>
+>;
+export type ListFactsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Things Jarvis has learned about the user
+ */
+
+export function useListFacts<
+  TData = Awaited<ReturnType<typeof listFacts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listFacts>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFactsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a learned fact manually
+ */
+export const getAddFactUrl = () => {
+  return `/api/jarvis/facts`;
+};
+
+export const addFact = async (
+  addFactInput: AddFactInput,
+  options?: RequestInit,
+): Promise<LearnedFact> => {
+  return customFetch<LearnedFact>(getAddFactUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addFactInput),
+  });
+};
+
+export const getAddFactMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addFact>>,
+    TError,
+    { data: BodyType<AddFactInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addFact>>,
+  TError,
+  { data: BodyType<AddFactInput> },
+  TContext
+> => {
+  const mutationKey = ["addFact"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addFact>>,
+    { data: BodyType<AddFactInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addFact(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddFactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addFact>>
+>;
+export type AddFactMutationBody = BodyType<AddFactInput>;
+export type AddFactMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a learned fact manually
+ */
+export const useAddFact = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addFact>>,
+    TError,
+    { data: BodyType<AddFactInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addFact>>,
+  TError,
+  { data: BodyType<AddFactInput> },
+  TContext
+> => {
+  return useMutation(getAddFactMutationOptions(options));
+};
+
+/**
+ * @summary Forget a learned fact
+ */
+export const getDeleteFactUrl = (id: number) => {
+  return `/api/jarvis/facts/${id}`;
+};
+
+export const deleteFact = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteFactUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteFactMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFact>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteFact>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteFact"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteFact>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteFact(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteFactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteFact>>
+>;
+
+export type DeleteFactMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Forget a learned fact
+ */
+export const useDeleteFact = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFact>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteFact>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteFactMutationOptions(options));
+};
+
+/**
+ * @summary Poll endpoint for the PC agent — returns next pending command
+ */
+export const getPollPcCommandUrl = () => {
+  return `/api/command`;
+};
+
+export const pollPcCommand = async (
+  options?: RequestInit,
+): Promise<PcCommandPoll> => {
+  return customFetch<PcCommandPoll>(getPollPcCommandUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPollPcCommandQueryKey = () => {
+  return [`/api/command`] as const;
+};
+
+export const getPollPcCommandQueryOptions = <
+  TData = Awaited<ReturnType<typeof pollPcCommand>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof pollPcCommand>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getPollPcCommandQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof pollPcCommand>>> = ({
+    signal,
+  }) => pollPcCommand({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof pollPcCommand>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type PollPcCommandQueryResult = NonNullable<
+  Awaited<ReturnType<typeof pollPcCommand>>
+>;
+export type PollPcCommandQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Poll endpoint for the PC agent — returns next pending command
+ */
+
+export function usePollPcCommand<
+  TData = Awaited<ReturnType<typeof pollPcCommand>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof pollPcCommand>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getPollPcCommandQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary PC agent reports it is alive
+ */
+export const getAgentHeartbeatUrl = () => {
+  return `/api/agent/heartbeat`;
+};
+
+export const agentHeartbeat = async (
+  agentHeartbeatInput?: AgentHeartbeatInput,
+  options?: RequestInit,
+): Promise<AgentHeartbeatResult> => {
+  return customFetch<AgentHeartbeatResult>(getAgentHeartbeatUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(agentHeartbeatInput),
+  });
+};
+
+export const getAgentHeartbeatMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof agentHeartbeat>>,
+    TError,
+    { data: BodyType<AgentHeartbeatInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof agentHeartbeat>>,
+  TError,
+  { data: BodyType<AgentHeartbeatInput> },
+  TContext
+> => {
+  const mutationKey = ["agentHeartbeat"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof agentHeartbeat>>,
+    { data: BodyType<AgentHeartbeatInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return agentHeartbeat(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AgentHeartbeatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof agentHeartbeat>>
+>;
+export type AgentHeartbeatMutationBody = BodyType<AgentHeartbeatInput>;
+export type AgentHeartbeatMutationError = ErrorType<unknown>;
+
+/**
+ * @summary PC agent reports it is alive
+ */
+export const useAgentHeartbeat = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof agentHeartbeat>>,
+    TError,
+    { data: BodyType<AgentHeartbeatInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof agentHeartbeat>>,
+  TError,
+  { data: BodyType<AgentHeartbeatInput> },
+  TContext
+> => {
+  return useMutation(getAgentHeartbeatMutationOptions(options));
+};

@@ -7,6 +7,7 @@ import { Layout } from "@/components/layout";
 import ChatPage from "@/pages/chat";
 import InsightsPage from "@/pages/insights";
 import TrainingPage from "@/pages/training";
+import HudPage from "@/pages/hud";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -14,7 +15,8 @@ const queryClient = new QueryClient();
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={ChatPage} />
+      <Route path="/" component={HudPage} />
+      <Route path="/chat" component={ChatPage} />
       <Route path="/insights" component={InsightsPage} />
       <Route path="/training" component={TrainingPage} />
       <Route component={NotFound} />

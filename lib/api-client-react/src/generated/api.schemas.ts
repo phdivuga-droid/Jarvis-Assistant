@@ -127,6 +127,86 @@ export interface UpdateSettingsInput {
   useCodeBlocks: boolean;
 }
 
+export type JarvisCommandInputSource =
+  (typeof JarvisCommandInputSource)[keyof typeof JarvisCommandInputSource];
+
+export const JarvisCommandInputSource = {
+  voice: "voice",
+  text: "text",
+  button: "button",
+} as const;
+
+export interface JarvisCommandInput {
+  text: string;
+  source?: JarvisCommandInputSource;
+}
+
+export interface JarvisCommandResult {
+  reply: string;
+  intent: string;
+  pcCommand?: string | null;
+  timestamp: string;
+}
+
+export interface JarvisLogEntry {
+  id: number;
+  command: string;
+  reply?: string | null;
+  source: string;
+  createdAt: string;
+}
+
+export type HudStateStatus =
+  (typeof HudStateStatus)[keyof typeof HudStateStatus];
+
+export const HudStateStatus = {
+  optimal: "optimal",
+  degraded: "degraded",
+  offline: "offline",
+} as const;
+
+export interface HudState {
+  status: HudStateStatus;
+  agentOnline: boolean;
+  agentLastSeen?: string | null;
+  cpuLoad: number;
+  memoryLoad: number;
+  networkLoad: number;
+  coreTemp: number;
+  uptimeSeconds: number;
+  commandsToday: number;
+  memoryFactCount: number;
+  pendingCommands: number;
+}
+
+export interface LearnedFact {
+  id: number;
+  fact: string;
+  source: string;
+  createdAt: string;
+}
+
+export interface AddFactInput {
+  fact: string;
+}
+
+export interface PcCommandPoll {
+  command?: string | null;
+  id?: number | null;
+}
+
+export type AgentHeartbeatInputMetadata = { [key: string]: unknown };
+
+export interface AgentHeartbeatInput {
+  agentName?: string;
+  metadata?: AgentHeartbeatInputMetadata;
+}
+
+export interface AgentHeartbeatResult {
+  ok: boolean;
+  pendingCommands: number;
+}
+
 export interface Stats {
   conversationCount: number;
   messageCount: number;

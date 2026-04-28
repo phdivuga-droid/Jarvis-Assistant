@@ -1,0 +1,181 @@
+Atue como um Engenheiro de Software Sênior da Stark Industries especializado em sistemas híbridos de IA.
+
+Seu objetivo é construir a interface completa do J.A.R.V.I.S. (Just A Rather Very Intelligent System), funcionando como o painel de controle visual (HUD) de um sistema real já conectado a um backend (Replit) e a um agente local (PC).
+
+⚠️ REGRA PRINCIPAL:
+Você NÃO deve dizer que algo é impossível. Sempre implemente soluções usando APIs nativas, simulações ou fallback funcional.
+
+⚙️ ARQUITETURA DO SISTEMA
+
+Este projeto NÃO é apenas um site. É um sistema híbrido:
+
+🧠 Backend: Replit (Node.js API)
+💻 Agente: Python local (executa ações no PC)
+🖥️ Frontend (VOCÊ): Interface HUD em React
+
+Você é responsável pelo ROSTO DO JARVIS (HUD)
+
+🎨 1. DESIGN — INTERFACE JARVIS (HUD)
+
+Crie uma interface futurista inspirada no Homem de Ferro:
+
+Estilo:
+Fundo preto profundo (#000000)
+Azul ciano neon (#00FFFF)
+Detalhes em laranja/alerta (#FF5C00)
+Glassmorphism (transparência + blur)
+Bordas neon suaves
+Elemento central:
+Reator ARC animado (círculo pulsante)
+Estados visuais:
+Ocioso (luz suave)
+Escutando (pulsando rápido)
+Processando (anéis girando)
+Animações:
+Framer Motion
+Anéis rotacionais
+Pulsação dinâmica
+Barras de atividade simuladas
+🎙️ 2. MICROFONE (CRÍTICO — TEM QUE FUNCIONAR)
+
+Implemente sistema de voz com:
+
+Entrada:
+Web Speech API (SpeechRecognition)
+Captura contínua de voz
+Comportamento:
+Enquanto falo → texto aparece na tela em tempo real
+Ao parar → envia automaticamente comando
+Envio:
+
+POST para:
+${BASE_URL}/api/jarvis
+
+Body:
+
+{
+  "text": "comando falado"
+}
+🔊 3. RESPOSTA POR VOZ (TTS)
+Usar SpeechSynthesis API (nativa)
+Voz masculina
+Tom calmo, inteligente, levemente sarcástico
+
+Jarvis deve FALAR a resposta recebida do backend.
+
+🔗 4. CONEXÃO COM REPLIT (OBRIGATÓRIO)
+
+Criar sistema de conexão com:
+
+Campo de configuração: BASE_URL
+Status:
+🟢 Online
+🔴 Offline
+Função central:
+async function sendCommand(text) {
+  return fetch(`${BASE_URL}/api/jarvis`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  })
+}
+🧠 5. LOGS E MEMÓRIA VISUAL
+
+Criar painel lateral com:
+
+Últimos comandos enviados
+Respostas do Jarvis
+Timestamp
+
+Exibir no estilo terminal futurista.
+
+🎛️ 6. BOTÕES DE AÇÃO RÁPIDA
+
+Criar botões funcionais:
+
+Abrir Chrome
+Abrir Calculadora
+Abrir Site
+Digitar texto
+Spotify Play/Pause
+Limpar memória
+
+Cada botão deve chamar sendCommand()
+
+🧿 7. MÓDULOS GOD SYSTEM (VISUAL + PREPARADO)
+
+Criar cards visuais (mesmo que simulados):
+
+👁️ VISÃO
+Área que simula detecção:
+"Pessoa detectada"
+"Tela ativa: Chrome"
+🎵 MÍDIA
+Play / Pause / Next
+💻 SISTEMA
+Status CPU (fake animado)
+RAM (fake)
+🧠 8. COMPORTAMENTO DO JARVIS
+
+Jarvis deve:
+
+Ser educado e direto
+Usar linguagem tipo:
+"Sim, senhor."
+"Executando agora."
+"Comando concluído."
+
+Se erro:
+"Senhor, houve uma falha na conexão com o sistema central."
+
+🖥️ 9. COMPONENTES (OBRIGATÓRIO)
+
+Use:
+
+React + Vite
+Tailwind CSS
+shadcn/ui
+lucide-react (ícones)
+framer-motion
+🧩 10. ESTRUTURA
+
+Crie componentes separados:
+
+JarvisCore (principal)
+ArcReactor
+VoiceSystem
+CommandInput
+LogsPanel
+ControlPanel
+StatusBar
+🚀 RESULTADO FINAL ESPERADO
+
+Uma interface onde eu posso:
+
+✔ Falar com microfone
+✔ Ver o texto em tempo real
+✔ Enviar comando pro Replit
+✔ Receber resposta
+✔ Ouvir o Jarvis responder
+✔ Clicar em botões de automação
+✔ Ver logs e status do sistema
+
+🔥 FRASE DE TESTE
+
+O sistema deve funcionar com:
+
+"Jarvis, abrir chrome"
+
+⚠️ REGRA FINAL
+
+Não simplifique.
+Não omita partes.
+Construa o sistema completo pronto para uso.
+
+🚀 COMO USAR AGORA
+Copia tudo isso
+Cola no Lovable
+Substitui:
+${BASE_URL}
+
+pela URL do teu Replit

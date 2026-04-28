@@ -6,16 +6,28 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./addFactInput";
+export * from "./agentHeartbeatInput";
+export * from "./agentHeartbeatInputMetadata";
+export * from "./agentHeartbeatResult";
 export * from "./conversation";
 export * from "./conversationWithMessages";
 export * from "./createConversationInput";
 export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./hudState";
+export * from "./hudStateStatus";
+export * from "./jarvisCommandInput";
+export * from "./jarvisCommandInputSource";
+export * from "./jarvisCommandResult";
+export * from "./jarvisLogEntry";
 export * from "./jarvisSettings";
 export * from "./jarvisSettingsFormality";
 export * from "./jarvisSettingsVerbosity";
+export * from "./learnedFact";
 export * from "./message";
 export * from "./messageRole";
+export * from "./pcCommandPoll";
 export * from "./renameConversationInput";
 export * from "./sendMessageInput";
 export * from "./sendMessageResult";

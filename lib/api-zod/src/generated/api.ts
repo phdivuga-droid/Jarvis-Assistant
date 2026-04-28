@@ -176,3 +176,93 @@ export const GetStatsResponse = zod.object({
   firstConversationAt: zod.coerce.date().nullable(),
   lastMessageAt: zod.coerce.date().nullable(),
 });
+
+/**
+ * @summary Send a voice or text command to Jarvis
+ */
+export const SendJarvisCommandBody = zod.object({
+  text: zod.string(),
+  source: zod.enum(["voice", "text", "button"]).optional(),
+});
+
+export const SendJarvisCommandResponse = zod.object({
+  reply: zod.string(),
+  intent: zod.string(),
+  pcCommand: zod.string().nullish(),
+  timestamp: zod.coerce.date(),
+});
+
+/**
+ * @summary Recent Jarvis HUD command/reply log
+ */
+export const ListJarvisLogResponseItem = zod.object({
+  id: zod.number(),
+  command: zod.string(),
+  reply: zod.string().nullish(),
+  source: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListJarvisLogResponse = zod.array(ListJarvisLogResponseItem);
+
+/**
+ * @summary Live HUD telemetry (system status, agent connection, simulated metrics)
+ */
+export const GetHudStateResponse = zod.object({
+  status: zod.enum(["optimal", "degraded", "offline"]),
+  agentOnline: zod.boolean(),
+  agentLastSeen: zod.coerce.date().nullish(),
+  cpuLoad: zod.number(),
+  memoryLoad: zod.number(),
+  networkLoad: zod.number(),
+  coreTemp: zod.number(),
+  uptimeSeconds: zod.number(),
+  commandsToday: zod.number(),
+  memoryFactCount: zod.number(),
+  pendingCommands: zod.number(),
+});
+
+/**
+ * @summary Things Jarvis has learned about the user
+ */
+export const ListFactsResponseItem = zod.object({
+  id: zod.number(),
+  fact: zod.string(),
+  source: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListFactsResponse = zod.array(ListFactsResponseItem);
+
+/**
+ * @summary Add a learned fact manually
+ */
+export const AddFactBody = zod.object({
+  fact: zod.string(),
+});
+
+/**
+ * @summary Forget a learned fact
+ */
+export const DeleteFactParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Poll endpoint for the PC agent — returns next pending command
+ */
+export const PollPcCommandResponse = zod.object({
+  command: zod.string().nullish(),
+  id: zod.number().nullish(),
+});
+
+/**
+ * @summary PC agent reports it is alive
+ */
+export const AgentHeartbeatBody = zod.object({
+  agentName: zod.string().optional(),
+  metadata: zod.record(zod.string(), zod.unknown()).optional(),
+});
+
+export const AgentHeartbeatResponse = zod.object({
+  ok: zod.boolean(),
+  pendingCommands: zod.number(),
+});

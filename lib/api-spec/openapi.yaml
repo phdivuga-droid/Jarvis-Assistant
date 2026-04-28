@@ -214,6 +214,125 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stats"
+  /jarvis:
+    post:
+      operationId: sendJarvisCommand
+      tags: [jarvis]
+      summary: Send a voice or text command to Jarvis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JarvisCommandInput"
+      responses:
+        "200":
+          description: Jarvis reply with optional PC command
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JarvisCommandResult"
+  /jarvis/log:
+    get:
+      operationId: listJarvisLog
+      tags: [jarvis]
+      summary: Recent Jarvis HUD command/reply log
+      responses:
+        "200":
+          description: Recent commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JarvisLogEntry"
+  /jarvis/hud:
+    get:
+      operationId: getHudState
+      tags: [jarvis]
+      summary: Live HUD telemetry (system status, agent connection, simulated metrics)
+      responses:
+        "200":
+          description: HUD state snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HudState"
+  /jarvis/facts:
+    get:
+      operationId: listFacts
+      tags: [jarvis]
+      summary: Things Jarvis has learned about the user
+      responses:
+        "200":
+          description: Learned facts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LearnedFact"
+    post:
+      operationId: addFact
+      tags: [jarvis]
+      summary: Add a learned fact manually
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddFactInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnedFact"
+  /jarvis/facts/{id}:
+    delete:
+      operationId: deleteFact
+      tags: [jarvis]
+      summary: Forget a learned fact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+  /command:
+    get:
+      operationId: pollPcCommand
+      tags: [jarvis]
+      summary: Poll endpoint for the PC agent — returns next pending command
+      responses:
+        "200":
+          description: Next command (or null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PcCommandPoll"
+  /agent/heartbeat:
+    post:
+      operationId: agentHeartbeat
+      tags: [jarvis]
+      summary: PC agent reports it is alive
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentHeartbeatInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHeartbeatResult"
 components:
   schemas:
     HealthStatus:
@@ -403,6 +522,128 @@ components:
         - customInstructions
         - contextNotes
         - useCodeBlocks
+    JarvisCommandInput:
+      type: object
+      properties:
+        text:
+          type: string
+        source:
+          type: string
+          enum: [voice, text, button]
+      required: [text]
+    JarvisCommandResult:
+      type: object
+      properties:
+        reply:
+          type: string
+        intent:
+          type: string
+        pcCommand:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+      required: [reply, intent, timestamp]
+    JarvisLogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        command:
+          type: string
+        reply:
+          type: string
+          nullable: true
+        source:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, command, source, createdAt]
+    HudState:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [optimal, degraded, offline]
+        agentOnline:
+          type: boolean
+        agentLastSeen:
+          type: string
+          format: date-time
+          nullable: true
+        cpuLoad:
+          type: number
+        memoryLoad:
+          type: number
+        networkLoad:
+          type: number
+        coreTemp:
+          type: number
+        uptimeSeconds:
+          type: integer
+        commandsToday:
+          type: integer
+        memoryFactCount:
+          type: integer
+        pendingCommands:
+          type: integer
+      required:
+        - status
+        - agentOnline
+        - cpuLoad
+        - memoryLoad
+        - networkLoad
+        - coreTemp
+        - uptimeSeconds
+        - commandsToday
+        - memoryFactCount
+        - pendingCommands
+    LearnedFact:
+      type: object
+      properties:
+        id:
+          type: integer
+        fact:
+          type: string
+        source:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, fact, source, createdAt]
+    AddFactInput:
+      type: object
+      properties:
+        fact:
+          type: string
+      required: [fact]
+    PcCommandPoll:
+      type: object
+      properties:
+        command:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          nullable: true
+    AgentHeartbeatInput:
+      type: object
+      properties:
+        agentName:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    AgentHeartbeatResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        pendingCommands:
+          type: integer
+      required: [ok, pendingCommands]
     Stats:
       type: object
       properties:
