@@ -173,6 +173,35 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Suggestion"
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [conversations]
+      summary: Get Jarvis training settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JarvisSettings"
+    put:
+      operationId: updateSettings
+      tags: [conversations]
+      summary: Update Jarvis training settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JarvisSettings"
   /stats:
     get:
       operationId: getStats
@@ -306,6 +335,74 @@ components:
         - category
         - title
         - prompt
+    JarvisSettings:
+      type: object
+      properties:
+        userName:
+          type: string
+        assistantName:
+          type: string
+        formality:
+          type: string
+          enum: [formal, balanced, casual]
+        verbosity:
+          type: string
+          enum: [concise, balanced, detailed]
+        personalityTraits:
+          type: array
+          items:
+            type: string
+        customInstructions:
+          type: string
+        contextNotes:
+          type: string
+        useCodeBlocks:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - userName
+        - assistantName
+        - formality
+        - verbosity
+        - personalityTraits
+        - customInstructions
+        - contextNotes
+        - useCodeBlocks
+        - updatedAt
+    UpdateSettingsInput:
+      type: object
+      properties:
+        userName:
+          type: string
+        assistantName:
+          type: string
+        formality:
+          type: string
+          enum: [formal, balanced, casual]
+        verbosity:
+          type: string
+          enum: [concise, balanced, detailed]
+        personalityTraits:
+          type: array
+          items:
+            type: string
+        customInstructions:
+          type: string
+        contextNotes:
+          type: string
+        useCodeBlocks:
+          type: boolean
+      required:
+        - userName
+        - assistantName
+        - formality
+        - verbosity
+        - personalityTraits
+        - customInstructions
+        - contextNotes
+        - useCodeBlocks
     Stats:
       type: object
       properties:

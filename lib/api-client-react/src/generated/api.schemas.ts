@@ -68,6 +68,65 @@ export interface Suggestion {
   prompt: string;
 }
 
+export type JarvisSettingsFormality =
+  (typeof JarvisSettingsFormality)[keyof typeof JarvisSettingsFormality];
+
+export const JarvisSettingsFormality = {
+  formal: "formal",
+  balanced: "balanced",
+  casual: "casual",
+} as const;
+
+export type JarvisSettingsVerbosity =
+  (typeof JarvisSettingsVerbosity)[keyof typeof JarvisSettingsVerbosity];
+
+export const JarvisSettingsVerbosity = {
+  concise: "concise",
+  balanced: "balanced",
+  detailed: "detailed",
+} as const;
+
+export interface JarvisSettings {
+  userName: string;
+  assistantName: string;
+  formality: JarvisSettingsFormality;
+  verbosity: JarvisSettingsVerbosity;
+  personalityTraits: string[];
+  customInstructions: string;
+  contextNotes: string;
+  useCodeBlocks: boolean;
+  updatedAt: string;
+}
+
+export type UpdateSettingsInputFormality =
+  (typeof UpdateSettingsInputFormality)[keyof typeof UpdateSettingsInputFormality];
+
+export const UpdateSettingsInputFormality = {
+  formal: "formal",
+  balanced: "balanced",
+  casual: "casual",
+} as const;
+
+export type UpdateSettingsInputVerbosity =
+  (typeof UpdateSettingsInputVerbosity)[keyof typeof UpdateSettingsInputVerbosity];
+
+export const UpdateSettingsInputVerbosity = {
+  concise: "concise",
+  balanced: "balanced",
+  detailed: "detailed",
+} as const;
+
+export interface UpdateSettingsInput {
+  userName: string;
+  assistantName: string;
+  formality: UpdateSettingsInputFormality;
+  verbosity: UpdateSettingsInputVerbosity;
+  personalityTraits: string[];
+  customInstructions: string;
+  contextNotes: string;
+  useCodeBlocks: boolean;
+}
+
 export interface Stats {
   conversationCount: number;
   messageCount: number;

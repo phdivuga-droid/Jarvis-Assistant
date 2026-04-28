@@ -8,7 +8,7 @@ import {
   getListConversationsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X } from "lucide-react";
+import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 
@@ -199,6 +199,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="p-3 border-t border-border/50 bg-background/50 backdrop-blur-sm space-y-2">
+          <Link href="/training" className={cn(
+            "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
+            location === "/training" 
+              ? "bg-primary/10 text-primary border-primary/30 jarvis-border-glow" 
+              : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          )}>
+            <Brain className="w-4 h-4" />
+            <span>Neural Training</span>
+          </Link>
+
           <Link href="/insights" className={cn(
             "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
             location === "/insights" 

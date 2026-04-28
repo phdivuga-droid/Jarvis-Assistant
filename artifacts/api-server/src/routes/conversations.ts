@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { asc, desc, eq, sql } from "drizzle-orm";
-import { db, conversations, messages } from "@workspace/db";
+import { db, conversations, messages, jarvisSettings } from "@workspace/db";
 import {
   CreateConversationBody,
   GetConversationParams,
@@ -15,12 +15,16 @@ import {
   SendMessageResponse,
   ListSuggestionsResponse,
   GetStatsResponse,
+  GetSettingsResponse,
+  UpdateSettingsBody,
+  UpdateSettingsResponse,
 } from "@workspace/api-zod";
 import {
   generateAssistantReply,
   generateConversationTitle,
   STARTER_SUGGESTIONS,
 } from "../lib/jarvis";
+import { getOrInitSettings } from "../lib/settings";
 
 const router: IRouter = Router();
 
@@ -146,9 +150,10 @@ router.post(
       .where(eq(messages.conversationId, conversationId))
       .orderBy(asc(messages.createdAt));
 
+    const settings = await getOrInitSettings();
     let assistantContent: string;
     try {
-      assistantContent = await generateAssistantReply(history);
+      assistantContent = await generateAssistantReply(history, settings);
     } catch (err) {
       req.log.error({ err }, "Failed to generate assistant reply");
       res
@@ -195,6 +200,38 @@ router.post(
 
 router.get("/suggestions", async (_req, res): Promise<void> => {
   res.json(ListSuggestionsResponse.parse(STARTER_SUGGESTIONS));
+});
+
+router.get("/settings", async (_req, res): Promise<void> => {
+  const settings = await getOrInitSettings();
+  res.json(GetSettingsResponse.parse(settings));
+});
+
+router.put("/settings", async (req, res): Promise<void> => {
+  const body = UpdateSettingsBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+  await getOrInitSettings();
+  const [row] = await db
+    .update(jarvisSettings)
+    .set({
+      userName: body.data.userName.trim() || "Sir",
+      assistantName: body.data.assistantName.trim() || "Jarvis",
+      formality: body.data.formality,
+      verbosity: body.data.verbosity,
+      personalityTraits: body.data.personalityTraits
+        .map((t) => t.trim())
+        .filter(Boolean),
+      customInstructions: body.data.customInstructions,
+      contextNotes: body.data.contextNotes,
+      useCodeBlocks: body.data.useCodeBlocks,
+      updatedAt: new Date(),
+    })
+    .where(eq(jarvisSettings.id, 1))
+    .returning();
+  res.json(UpdateSettingsResponse.parse(row));
 });
 
 router.get("/stats", async (_req, res): Promise<void> => {

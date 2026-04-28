@@ -125,6 +125,47 @@ export const ListSuggestionsResponseItem = zod.object({
 export const ListSuggestionsResponse = zod.array(ListSuggestionsResponseItem);
 
 /**
+ * @summary Get Jarvis training settings
+ */
+export const GetSettingsResponse = zod.object({
+  userName: zod.string(),
+  assistantName: zod.string(),
+  formality: zod.enum(["formal", "balanced", "casual"]),
+  verbosity: zod.enum(["concise", "balanced", "detailed"]),
+  personalityTraits: zod.array(zod.string()),
+  customInstructions: zod.string(),
+  contextNotes: zod.string(),
+  useCodeBlocks: zod.boolean(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update Jarvis training settings
+ */
+export const UpdateSettingsBody = zod.object({
+  userName: zod.string(),
+  assistantName: zod.string(),
+  formality: zod.enum(["formal", "balanced", "casual"]),
+  verbosity: zod.enum(["concise", "balanced", "detailed"]),
+  personalityTraits: zod.array(zod.string()),
+  customInstructions: zod.string(),
+  contextNotes: zod.string(),
+  useCodeBlocks: zod.boolean(),
+});
+
+export const UpdateSettingsResponse = zod.object({
+  userName: zod.string(),
+  assistantName: zod.string(),
+  formality: zod.enum(["formal", "balanced", "casual"]),
+  verbosity: zod.enum(["concise", "balanced", "detailed"]),
+  personalityTraits: zod.array(zod.string()),
+  customInstructions: zod.string(),
+  contextNotes: zod.string(),
+  useCodeBlocks: zod.boolean(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
  * @summary Get aggregate stats across conversations
  */
 export const GetStatsResponse = zod.object({
