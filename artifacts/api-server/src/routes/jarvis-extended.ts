@@ -193,4 +193,46 @@ router.post("/jarvis/vision/query", async (req, res): Promise<void> => {
   }
 });
 
+// ─── Autonomous Task Planner ─────────────────────────────────────────────────
+// Takes a complex goal and breaks it into actionable steps with intent tags.
+router.post("/jarvis/plan", async (req, res): Promise<void> => {
+  const { goal } = req.body ?? {};
+  if (!goal || typeof goal !== "string") {
+    res.status(400).json({ error: "goal required" });
+    return;
+  }
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 600,
+      messages: [
+        {
+          role: "system",
+          content: `You are J.A.R.V.I.S. planning an autonomous task sequence for the user.
+Break the goal into 2-5 concrete steps. Reply ONLY with valid JSON, no other text.
+Format:
+{
+  "reply": "One spoken sentence confirming the plan in pt-BR (Jarvis style)",
+  "steps": [
+    { "id": 1, "label": "Short step title (pt-BR)", "intent": "chat|gmail_send|gmail_read|calendar_create|calendar_list|web_search|open_chrome|screenshot|system_status", "prompt": "What Jarvis should do/say for this step" }
+  ]
+}
+Keep step labels short (3-5 words). Assign the most specific intent possible. If unsure, use "chat".`,
+        },
+        { role: "user", content: goal },
+      ],
+    });
+
+    const raw = completion.choices[0]?.message?.content?.trim() || "{}";
+    // Strip markdown code fences if present
+    const cleaned = raw.replace(/^```(?:json)?\n?/i, "").replace(/\n?```$/i, "").trim();
+    const parsed = JSON.parse(cleaned) as { reply: string; steps: Array<{ id: number; label: string; intent: string; prompt: string }> };
+    res.json({ ok: true, reply: parsed.reply, steps: parsed.steps });
+  } catch (err: any) {
+    req.log.error({ err }, "Task planner failed");
+    res.status(500).json({ ok: false, reply: "Falha no planejamento, senhor.", steps: [] });
+  }
+});
+
 export default router;

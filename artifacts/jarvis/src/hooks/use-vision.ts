@@ -146,5 +146,6 @@ export function useVision() {
     startCamera,
     stop: stopStream,
     snapshot,
+    videoRef,
   };
 }

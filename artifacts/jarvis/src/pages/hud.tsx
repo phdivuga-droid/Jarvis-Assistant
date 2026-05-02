@@ -13,6 +13,8 @@ import {
   EarOff,
   Ear,
   Radio,
+  Hand,
+  BrainCircuit,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -31,11 +33,13 @@ import {
 } from "@/components/hud/system-modules";
 import { VisionModule } from "@/components/hud/vision-module";
 import { N8nModule } from "@/components/hud/n8n-module";
+import { TaskPlanner, type PlanStep } from "@/components/hud/task-planner";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
 import { useWakeWord } from "@/hooks/use-wake-word";
 import { useElevenLabsTts } from "@/hooks/use-elevenlabs";
 import { useElevenLabsWidget } from "@/hooks/use-elevenlabs-widget";
 import { useVision } from "@/hooks/use-vision";
+import { useGestureControl, GESTURE_LABELS, type GestureType } from "@/hooks/use-gesture-control";
 import { useLocalConfig } from "@/hooks/use-local-config";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +80,9 @@ export default function HudPage() {
   const [lastReply, setLastReply] = useState<string | null>(null);
   const [visionContext, setVisionContext] = useState<string | null>(null);
   const inflightRef = useRef(false);
+  const [gestureEnabled, setGestureEnabled] = useState(false);
+  const [activePlan, setActivePlan] = useState<{ goal: string; reply: string; steps: PlanStep[] } | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
 
   // TTS: ElevenLabs (high quality) or browser fallback
   const elTts = useElevenLabsTts();
@@ -135,10 +142,46 @@ export default function HudPage() {
   // N8N intents that should be automatically routed to external agents
   const N8N_INTENTS = new Set(["gmail_send", "gmail_read", "calendar_create", "calendar_list", "web_search"]);
 
+  // Task planner — sends complex goal to backend and returns step-by-step plan
+  const triggerPlan = useCallback(async (goal: string) => {
+    setPlanLoading(true);
+    setLastReply("Planejando, senhor...");
+    try {
+      const res = await fetch("/api/jarvis/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal }),
+      });
+      const data = await res.json();
+      if (data.ok && data.steps?.length) {
+        setActivePlan({ goal, reply: data.reply, steps: data.steps });
+        setLastReply(data.reply);
+        if (voiceEnabled) speak(data.reply);
+      } else {
+        setLastReply(data.reply || "Plano não disponível.");
+      }
+    } catch {
+      setLastReply("Falha ao criar plano, senhor.");
+    } finally {
+      setPlanLoading(false);
+    }
+  }, [voiceEnabled, speak]);
+
+  // Planning trigger keywords
+  const PLAN_TRIGGERS = /^(?:planej[ae]|planejar|me ajud[ae] a|organize|organiz[ae]|cri[ae] um plano|objetivo:|goal:)\s+(.+)/i;
+
   const handleSubmit = useCallback(
     async (text: string, source: "voice" | "text" | "button") => {
       const trimmed = text.trim();
       if (!trimmed || inflightRef.current) return;
+
+      // Check if this is a planning request
+      const planMatch = trimmed.match(PLAN_TRIGGERS);
+      if (planMatch) {
+        triggerPlan(trimmed);
+        return;
+      }
+
       inflightRef.current = true;
       cancelSpeech();
       setReactorState("processing");
@@ -173,7 +216,7 @@ export default function HudPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cancelSpeech, sendCommand, voiceEnabled, speak, queryClient, handleN8nAction],
+    [cancelSpeech, sendCommand, voiceEnabled, speak, queryClient, handleN8nAction, triggerPlan],
   );
 
   // Wake word — activates voice recognition automatically
@@ -199,6 +242,32 @@ export default function HudPage() {
       }
     },
   });
+
+  // Gesture control — uses camera video element when available
+  const gesture = useGestureControl({
+    enabled: gestureEnabled && vision.mode === "camera",
+    videoElement: vision.videoRef.current,
+    onGesture: (g: GestureType) => {
+      if (g === "open_hand") { if (!voice.listening) voice.start(); }
+      else if (g === "fist") { voice.stop(); cancelSpeech(); }
+      else if (g === "peace") { handleSubmit("tirar print da tela", "button"); }
+      else if (g === "pinch") { if (voice.listening) voice.stop(); }
+    },
+  });
+
+  // Execute a single step from the task planner
+  const executeStep = useCallback(async (step: PlanStep): Promise<string | null> => {
+    if (N8N_INTENTS.has(step.intent)) {
+      return handleN8nAction(step.intent, step.prompt);
+    }
+    return new Promise((resolve) => {
+      sendCommand.mutate(
+        { data: { text: step.prompt, source: "button" } },
+        { onSuccess: (r) => resolve(r.reply), onError: () => resolve(null) },
+      );
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleN8nAction, sendCommand]);
 
   // ElevenLabs widget (conversational agent embed) — must be before reactor useEffect
   const elWidget = useElevenLabsWidget(config.elevenLabsAgentId || null);
@@ -291,6 +360,26 @@ export default function HudPage() {
               value={vision.mode === "screen" ? "SCREEN" : "CAMERA"}
               ok={true}
             />
+          )}
+          {gestureEnabled && vision.mode === "camera" && (
+            <div className="flex items-center gap-1.5 text-[10px] text-violet-400">
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-violet-400"
+                animate={{ opacity: [1, 0.4, 1] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              />
+              {gesture.active ? GESTURE_LABELS[gesture.gesture] : "Gestos ativos"}
+            </div>
+          )}
+          {planLoading && (
+            <div className="flex items-center gap-1.5 text-[10px] text-amber-400">
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-amber-400"
+                animate={{ scale: [1, 1.4, 1] }}
+                transition={{ duration: 0.6, repeat: Infinity }}
+              />
+              Planejando...
+            </div>
           )}
           {elWidget.isCallActive && (
             <div className="flex items-center gap-1.5 text-[10px] text-orange-400">
@@ -502,6 +591,46 @@ export default function HudPage() {
                 EL
               </button>
 
+              {/* Gesture toggle — only active when camera is on */}
+              <button
+                onClick={() => setGestureEnabled((v) => !v)}
+                title={
+                  vision.mode !== "camera"
+                    ? "Ative a câmera para usar gestos"
+                    : gestureEnabled
+                    ? "Desativar controle por gestos"
+                    : "Ativar controle por gestos (câmera ativa)"
+                }
+                disabled={vision.mode !== "camera"}
+                className={cn(
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
+                  gestureEnabled && vision.mode === "camera"
+                    ? "bg-violet-500/15 border-violet-500/50 text-violet-400"
+                    : "bg-white/5 border-white/20 text-muted-foreground hover:border-white/40 disabled:opacity-30 disabled:cursor-not-allowed",
+                )}
+              >
+                <Hand className="w-4 h-4" />
+              </button>
+
+              {/* Plan trigger button */}
+              <button
+                onClick={() => {
+                  const goal = textInput.trim();
+                  if (goal) { triggerPlan(goal); setTextInput(""); }
+                  else { setTextInput("planeje "); }
+                }}
+                disabled={planLoading}
+                title="Criar plano autônomo para o objetivo"
+                className={cn(
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
+                  planLoading
+                    ? "bg-amber-500/15 border-amber-500/50 text-amber-400"
+                    : "bg-white/5 border-white/20 text-muted-foreground hover:border-primary/40 hover:text-primary",
+                )}
+              >
+                <BrainCircuit className="w-4 h-4" />
+              </button>
+
               {/* Text input */}
               <form
                 className="flex-1 flex items-center gap-2"
@@ -575,6 +704,19 @@ export default function HudPage() {
           />
           <MediaModule onAction={(intent) => handleSubmit(intent, "button")} />
           <N8nModule onAction={handleN8nAction} />
+
+          {/* Task Planner */}
+          <AnimatePresence>
+            {activePlan && (
+              <TaskPlanner
+                goal={activePlan.goal}
+                steps={activePlan.steps}
+                reply={activePlan.reply}
+                onExecuteStep={executeStep}
+                onClose={() => setActivePlan(null)}
+              />
+            )}
+          </AnimatePresence>
 
           {/* Activity log */}
           <div className="flex-1 bg-white/[0.02] border border-white/10 rounded-lg p-4 flex flex-col min-h-[140px]">
