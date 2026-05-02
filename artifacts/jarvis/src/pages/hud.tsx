@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic,
-  MicOff,
   Volume2,
   VolumeX,
   Send,
@@ -11,6 +10,9 @@ import {
   WifiOff,
   ShieldAlert,
   Zap,
+  EarOff,
+  Ear,
+  Radio,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -23,12 +25,16 @@ import {
 import { ArcReactor, type ReactorState } from "@/components/hud/arc-reactor";
 import {
   SystemModule,
-  VisionModule,
-  MediaModule,
   NetworkModule,
   MemoryModule,
+  MediaModule,
 } from "@/components/hud/system-modules";
+import { VisionModule } from "@/components/hud/vision-module";
+import { N8nModule } from "@/components/hud/n8n-module";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
+import { useWakeWord } from "@/hooks/use-wake-word";
+import { useElevenLabsTts } from "@/hooks/use-elevenlabs";
+import { useVision } from "@/hooks/use-vision";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
@@ -59,67 +65,140 @@ export default function HudPage() {
   });
 
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [useElevenLabs, setUseElevenLabs] = useState(false);
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(false);
   const [textInput, setTextInput] = useState("");
   const [reactorState, setReactorState] = useState<ReactorState>("idle");
   const [lastReply, setLastReply] = useState<string | null>(null);
+  const [visionContext, setVisionContext] = useState<string | null>(null);
   const inflightRef = useRef(false);
 
-  const tts = useSpeechSynthesis();
+  // TTS: ElevenLabs (high quality) or browser fallback
+  const elTts = useElevenLabsTts();
+  const browserTts = useSpeechSynthesis();
 
-  const handleSubmit = async (text: string, source: "voice" | "text" | "button") => {
-    const trimmed = text.trim();
-    if (!trimmed || inflightRef.current) return;
-    inflightRef.current = true;
-    setReactorState("processing");
-    try {
-      const result = await sendCommand.mutateAsync({
-        data: { text: trimmed, source },
-      });
-      setLastReply(result.reply);
-      if (voiceEnabled && tts.supported) {
-        setReactorState("speaking");
-        tts.speak(result.reply);
+  const isSpeaking = useElevenLabs ? elTts.speaking : browserTts.speaking;
+
+  const speak = useCallback(
+    (text: string) => {
+      if (!voiceEnabled) return;
+      if (useElevenLabs) {
+        elTts.speak(text);
       } else {
-        setReactorState("idle");
+        browserTts.speak(text);
       }
-      queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
-      queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
-    } catch {
-      setLastReply("Senhor, houve uma falha na conexão com o sistema central.");
-      setReactorState("idle");
-    } finally {
-      inflightRef.current = false;
-    }
-  };
+    },
+    [voiceEnabled, useElevenLabs, elTts, browserTts],
+  );
 
+  const cancelSpeech = useCallback(() => {
+    elTts.cancel();
+    browserTts.cancel();
+  }, [elTts, browserTts]);
+
+  // Vision
+  const vision = useVision();
+  useEffect(() => {
+    if (vision.lastAnalysis) {
+      setVisionContext(vision.lastAnalysis.description);
+    }
+  }, [vision.lastAnalysis]);
+
+  const handleSubmit = useCallback(
+    async (text: string, source: "voice" | "text" | "button") => {
+      const trimmed = text.trim();
+      if (!trimmed || inflightRef.current) return;
+      inflightRef.current = true;
+      cancelSpeech();
+      setReactorState("processing");
+      try {
+        const result = await sendCommand.mutateAsync({
+          data: { text: trimmed, source },
+        });
+        setLastReply(result.reply);
+        if (voiceEnabled) {
+          setReactorState("speaking");
+          speak(result.reply);
+        } else {
+          setReactorState("idle");
+        }
+        queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
+      } catch {
+        setLastReply("Senhor, houve uma falha na conexão com o sistema central.");
+        setReactorState("idle");
+      } finally {
+        inflightRef.current = false;
+      }
+    },
+    [cancelSpeech, sendCommand, voiceEnabled, speak, queryClient],
+  );
+
+  // Wake word — activates voice recognition automatically
   const voice = useVoiceRecognition({
     lang: "pt-BR",
     onFinal: (text) => {
-      handleSubmit(text, "voice");
+      // Ignore if this is just the wake word itself
+      const lower = text.toLowerCase().trim();
+      if (lower === "jarvis" || lower === "jarvis." || lower.length < 4) return;
+      // Strip wake word from the beginning if present
+      const cleaned = lower.replace(/^jarvis[,.]?\s*/i, "");
+      if (cleaned) handleSubmit(cleaned, "voice");
     },
   });
 
-  // Reactor state syncing
-  useEffect(() => {
-    if (tts.speaking) {
-      setReactorState("speaking");
-      return;
-    }
-    if (sendCommand.isPending) {
-      setReactorState("processing");
-      return;
-    }
-    if (voice.listening) {
-      setReactorState("listening");
-      return;
-    }
-    setReactorState("idle");
-  }, [tts.speaking, sendCommand.isPending, voice.listening]);
+  const wakeWord = useWakeWord({
+    wakeWord: "jarvis",
+    lang: "pt-BR",
+    enabled: wakeWordEnabled && !voice.listening,
+    onWake: () => {
+      if (!voice.listening) {
+        voice.start();
+      }
+    },
+  });
 
-  // Stop TTS when leaving
+  // Reactor state
   useEffect(() => {
-    return () => tts.cancel();
-  }, [tts]);
+    if (isSpeaking) { setReactorState("speaking"); return; }
+    if (sendCommand.isPending) { setReactorState("processing"); return; }
+    if (voice.listening) { setReactorState("listening"); return; }
+    if (wakeWord.active) { setReactorState("listening"); return; }
+    setReactorState("idle");
+  }, [isSpeaking, sendCommand.isPending, voice.listening, wakeWord.active]);
+
+  // Vision snapshot on demand from voice
+  const handleVisionSnapshot = useCallback(
+    async (prompt?: string) => {
+      const desc = await vision.snapshot(prompt || (visionContext ? `Com contexto anterior: "${visionContext}". O que mudou?` : undefined));
+      if (desc) {
+        setLastReply(desc);
+        if (voiceEnabled) speak(desc);
+      }
+    },
+    [vision, visionContext, voiceEnabled, speak],
+  );
+
+  // N8N action handler
+  const handleN8nAction = useCallback(async (intent: string, text: string): Promise<string | null> => {
+    try {
+      const res = await fetch("/api/jarvis/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intent, text }),
+      });
+      const data = await res.json();
+      const reply = data.reply || "Tarefa encaminhada.";
+      setLastReply(reply);
+      if (voiceEnabled) speak(reply);
+      return reply;
+    } catch {
+      return "Falha ao contactar agente externo.";
+    }
+  }, [voiceEnabled, speak]);
+
+  // Cleanup
+  useEffect(() => { return () => { cancelSpeech(); vision.stop(); }; }, []);
 
   const statusLabel = useMemo(() => {
     if (!hud) return "INITIALIZING";
@@ -147,6 +226,23 @@ export default function HudPage() {
             value={`${hud?.pendingCommands ?? 0} pending`}
             ok={(hud?.pendingCommands ?? 0) === 0}
           />
+          {wakeWordEnabled && (
+            <div className="flex items-center gap-1.5 text-[10px] text-primary/70">
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-primary"
+                animate={{ opacity: [1, 0.3, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              Wake word ativo
+            </div>
+          )}
+          {vision.mode !== "off" && (
+            <StatusPill
+              label="Visão"
+              value={vision.mode === "screen" ? "SCREEN" : "CAMERA"}
+              ok={true}
+            />
+          )}
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <span>{new Date().toLocaleTimeString()}</span>
@@ -155,7 +251,7 @@ export default function HudPage() {
       </div>
 
       <div className="flex-1 grid grid-cols-12 gap-3 p-3 overflow-hidden">
-        {/* Left column - modules */}
+        {/* Left column */}
         <div className="col-span-3 flex flex-col gap-3 overflow-y-auto pr-1 scrollbar-thin">
           {hud && (
             <>
@@ -168,17 +264,13 @@ export default function HudPage() {
                 }}
               />
               <NetworkModule networkLoad={hud.networkLoad} />
-              <MemoryModule
-                factCount={hud.memoryFactCount}
-                uptimeSeconds={hud.uptimeSeconds}
-              />
+              <MemoryModule factCount={hud.memoryFactCount} uptimeSeconds={hud.uptimeSeconds} />
             </>
           )}
         </div>
 
-        {/* Center - reactor + transcript + input */}
+        {/* Center */}
         <div className="col-span-6 flex flex-col items-center justify-between relative">
-          {/* Background grid */}
           <div
             className="absolute inset-0 opacity-[0.04] pointer-events-none"
             style={{
@@ -188,55 +280,48 @@ export default function HudPage() {
             }}
           />
 
+          {/* Wake word indicator */}
+          <AnimatePresence>
+            {wakeWord.active && (
+              <motion.div
+                className="absolute top-4 left-1/2 -translate-x-1/2 text-primary text-[11px] tracking-[0.4em] uppercase"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                Wake word detectado!
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* Reactor */}
           <div className="flex-1 flex items-center justify-center w-full relative">
             <ArcReactor state={reactorState} size={340} />
           </div>
 
-          {/* Live transcript */}
+          {/* Live transcript / reply */}
           <div className="w-full px-4 mb-2 min-h-[80px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               {voice.listening && (voice.transcript || voice.interim) ? (
-                <motion.div
-                  key="transcript"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="text-center"
-                >
-                  <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2">
-                    Listening
-                  </div>
+                <motion.div key="transcript" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center">
+                  <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2">Listening</div>
                   <div className="text-lg text-foreground font-sans">
                     {voice.transcript}{" "}
                     <span className="text-muted-foreground italic">{voice.interim}</span>
                   </div>
                 </motion.div>
               ) : lastReply ? (
-                <motion.div
-                  key="reply"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="text-center max-w-2xl"
-                >
+                <motion.div key="reply" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center max-w-2xl">
                   <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2 flex items-center justify-center gap-2">
                     <Zap className="w-3 h-3" /> Jarvis
                   </div>
-                  <div className="text-base text-foreground font-sans leading-relaxed">
-                    "{lastReply}"
-                  </div>
+                  <div className="text-base text-foreground font-sans leading-relaxed">"{lastReply}"</div>
                 </motion.div>
               ) : (
-                <motion.div
-                  key="standby"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-center text-muted-foreground text-xs"
-                >
+                <motion.div key="standby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-muted-foreground text-xs">
                   <div className="tracking-[0.4em] uppercase">Awaiting Directive</div>
                   <div className="text-[10px] mt-1 opacity-60">
-                    Press the mic or type a command below
+                    {wakeWordEnabled ? 'Diga "Jarvis" para ativar • ou use o microfone abaixo' : "Press the mic or type a command below"}
                   </div>
                 </motion.div>
               )}
@@ -246,9 +331,25 @@ export default function HudPage() {
           {/* Input bar */}
           <div className="w-full px-4 pb-3 space-y-3">
             <div className="flex items-center gap-2">
+              {/* Wake word toggle */}
+              <button
+                onClick={() => setWakeWordEnabled((v) => !v)}
+                title={wakeWordEnabled ? 'Desativar wake word "Jarvis"' : 'Ativar wake word "Jarvis"'}
+                className={cn(
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
+                  wakeWordEnabled
+                    ? "bg-primary/20 border-primary text-primary jarvis-glow"
+                    : "bg-white/5 border-white/20 text-muted-foreground hover:border-primary/40 hover:text-primary",
+                )}
+              >
+                {wakeWordEnabled ? <Ear className="w-4 h-4" /> : <EarOff className="w-4 h-4" />}
+              </button>
+
+              {/* Mic toggle */}
               <button
                 onClick={() => (voice.listening ? voice.stop() : voice.start())}
                 disabled={!voice.supported}
+                title={voice.supported ? "Toggle voice input" : "Voice not supported in this browser"}
                 className={cn(
                   "flex-shrink-0 w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center",
                   voice.listening
@@ -256,13 +357,9 @@ export default function HudPage() {
                     : "bg-white/5 border-white/20 text-muted-foreground hover:border-primary/40 hover:text-primary",
                   !voice.supported && "opacity-30 cursor-not-allowed",
                 )}
-                title={voice.supported ? "Toggle voice input" : "Voice not supported in this browser"}
               >
                 {voice.listening ? (
-                  <motion.div
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1, repeat: Infinity }}
-                  >
+                  <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>
                     <Mic className="w-5 h-5" />
                   </motion.div>
                 ) : (
@@ -270,30 +367,40 @@ export default function HudPage() {
                 )}
               </button>
 
+              {/* TTS toggle */}
               <button
-                onClick={() => {
-                  if (tts.speaking) tts.cancel();
-                  setVoiceEnabled((v) => !v);
-                }}
+                onClick={() => { cancelSpeech(); setVoiceEnabled((v) => !v); }}
+                title={voiceEnabled ? "Silenciar respostas" : "Ativar respostas em voz"}
                 className={cn(
-                  "flex-shrink-0 w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center",
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
                   voiceEnabled
                     ? "bg-primary/10 border-primary/50 text-primary"
                     : "bg-white/5 border-white/20 text-muted-foreground hover:border-white/40",
                 )}
-                title="Toggle voice response"
               >
-                {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
 
+              {/* ElevenLabs toggle */}
+              <button
+                onClick={() => setUseElevenLabs((v) => !v)}
+                title={useElevenLabs ? "Usando voz ElevenLabs" : "Usando voz do navegador — clique para ElevenLabs"}
+                className={cn(
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center text-[9px] font-bold tracking-tight",
+                  useElevenLabs
+                    ? "bg-orange-500/15 border-orange-500/50 text-orange-400"
+                    : "bg-white/5 border-white/20 text-muted-foreground hover:border-white/40",
+                )}
+              >
+                EL
+              </button>
+
+              {/* Text input */}
               <form
                 className="flex-1 flex items-center gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (textInput.trim()) {
-                    handleSubmit(textInput, "text");
-                    setTextInput("");
-                  }
+                  if (textInput.trim()) { handleSubmit(textInput, "text"); setTextInput(""); }
                 }}
               >
                 <input
@@ -331,28 +438,46 @@ export default function HudPage() {
                   {action.label}
                 </button>
               ))}
+              {/* Vision snapshot quick action */}
+              {vision.mode !== "off" && (
+                <button
+                  onClick={() => handleVisionSnapshot()}
+                  disabled={vision.analyzing}
+                  className="px-3 py-1.5 rounded-full border text-[11px] uppercase tracking-wider transition-all bg-green-500/10 border-green-500/40 text-green-400 hover:bg-green-500/20 disabled:opacity-40"
+                >
+                  <Radio className="w-3 h-3 inline mr-1" />
+                  Analisar Tela
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right column - vision + media + logs */}
-        <div className="col-span-3 flex flex-col gap-3 overflow-hidden">
-          <VisionModule active={hud?.agentOnline ?? false} />
-          <MediaModule onAction={(_, label) => handleSubmit(label, "button")} />
+        {/* Right column */}
+        <div className="col-span-3 flex flex-col gap-3 overflow-y-auto pr-1 scrollbar-thin">
+          <VisionModule
+            mode={vision.mode}
+            lastAnalysis={vision.lastAnalysis}
+            analyzing={vision.analyzing}
+            error={vision.error}
+            agentOnline={hud?.agentOnline ?? false}
+            onStartScreen={vision.startScreen}
+            onStartCamera={vision.startCamera}
+            onStop={vision.stop}
+            onSnapshot={handleVisionSnapshot}
+          />
+          <MediaModule onAction={(intent) => handleSubmit(intent, "button")} />
+          <N8nModule onAction={handleN8nAction} />
 
           {/* Activity log */}
-          <div className="flex-1 bg-white/[0.02] border border-white/10 rounded-lg p-4 flex flex-col min-h-0">
+          <div className="flex-1 bg-white/[0.02] border border-white/10 rounded-lg p-4 flex flex-col min-h-[140px]">
             <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5">
               <Activity className="w-4 h-4 text-primary" />
-              <div className="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">
-                Command Log
-              </div>
+              <div className="text-[10px] uppercase tracking-[0.3em] text-primary font-mono">Command Log</div>
             </div>
             <div className="flex-1 overflow-y-auto space-y-2 scrollbar-thin pr-1 font-mono text-[11px]">
               {log.length === 0 ? (
-                <div className="text-muted-foreground/60 italic text-[11px]">
-                  No commands yet. System standing by.
-                </div>
+                <div className="text-muted-foreground/60 italic text-[11px]">No commands yet. System standing by.</div>
               ) : (
                 log.map((entry) => (
                   <div key={entry.id} className="border-l-2 border-primary/40 pl-2 py-1">
@@ -361,11 +486,7 @@ export default function HudPage() {
                       <span>{new Date(entry.createdAt).toLocaleTimeString()}</span>
                     </div>
                     <div className="text-foreground truncate">› {entry.command}</div>
-                    {entry.reply && (
-                      <div className="text-primary/80 truncate text-[10px] italic">
-                        {entry.reply}
-                      </div>
-                    )}
+                    {entry.reply && <div className="text-primary/80 truncate text-[10px] italic">{entry.reply}</div>}
                   </div>
                 ))
               )}
