@@ -100,20 +100,22 @@ router.post("/jarvis/vision", async (req, res): Promise<void> => {
 // Set env vars: N8N_WEBHOOK_BASE (e.g. https://your-n8n.com/webhook)
 // Optional per-workflow overrides: N8N_WEBHOOK_GMAIL, N8N_WEBHOOK_CALENDAR, N8N_WEBHOOK_SEARCH
 router.post("/jarvis/action", async (req, res): Promise<void> => {
-  const { intent, payload, text } = req.body ?? {};
+  const { intent, payload, text, webhooks } = req.body ?? {};
   if (!intent) {
     res.status(400).json({ error: "intent required" });
     return;
   }
 
-  const base = process.env.N8N_WEBHOOK_BASE;
+  // Client-provided webhook URLs (from localStorage config) take priority over env vars
+  const clientWebhooks: Record<string, string | undefined> = webhooks ?? {};
+  const base = clientWebhooks.base || process.env.N8N_WEBHOOK_BASE;
 
   const WEBHOOK_MAP: Record<string, string | undefined> = {
-    gmail_send: process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
-    gmail_read: process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
-    calendar_create: process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
-    calendar_list: process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
-    web_search: process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/search` : undefined),
+    gmail_send: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
+    gmail_read: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
+    calendar_create: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
+    calendar_list: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
+    web_search: clientWebhooks.search || process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/search` : undefined),
     custom: process.env.N8N_WEBHOOK_CUSTOM || (base ? `${base}/custom` : undefined),
   };
 
@@ -128,15 +130,15 @@ router.post("/jarvis/action", async (req, res): Promise<void> => {
         messages: [
           {
             role: "system",
-            content: `You are J.A.R.V.I.S. The user wants to perform action "${intent}" but no external webhook is configured for it. Respond in Portuguese (pt-BR) in 1-2 sentences, acknowledging the intent and telling them they need to configure the N8N_WEBHOOK_BASE environment variable to enable this integration. Be direct and helpful.`,
+            content: `You are J.A.R.V.I.S. The user wants to perform action "${intent}" but no external webhook is configured for it. Respond in Portuguese (pt-BR) in 1-2 sentences. Tell them to go to Neural Training → Integrações to configure the N8N webhook URL. Be direct and use "senhor".`,
           },
           { role: "user", content: text || intent },
         ],
       });
-      const reply = completion.choices[0]?.message?.content?.trim() || "Integração externa não configurada, senhor.";
+      const reply = completion.choices[0]?.message?.content?.trim() || "Integração N8N não configurada, senhor.";
       res.json({ ok: false, reply, reason: "webhook_not_configured" });
     } catch {
-      res.json({ ok: false, reply: "Integração N8N não configurada, senhor. Configure o N8N_WEBHOOK_BASE para ativar Gmail, Agenda e busca web.", reason: "webhook_not_configured" });
+      res.json({ ok: false, reply: "N8N não configurado, senhor. Acesse Neural Training → Integrações para configurar as URLs dos agentes.", reason: "webhook_not_configured" });
     }
     return;
   }

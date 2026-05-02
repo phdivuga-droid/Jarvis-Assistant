@@ -137,6 +137,53 @@ export const PATTERNS: Pattern[] = [
       reply: "Bloqueando a estação, senhor.",
     }),
   },
+
+  // ─── N8N / External agent intents ─────────────────────────────────────────
+  {
+    intent: "gmail_send",
+    match: /(?:manda|mandar|enviar?|send|escreve|escrever|redige|redigir|compõe|compor)\s+(?:um\s+)?(?:email|e-mail|mensagem|correio)/i,
+    build: (input) => ({
+      intent: "gmail_send",
+      pcCommand: null,
+      reply: "Encaminhando para o agente de email, senhor.",
+    }),
+  },
+  {
+    intent: "gmail_read",
+    match: /(?:ler?|lê|checar?|checa|verificar?|verifica|abrir?)\s+(?:(?:meus?|os?|as?)\s+)?(?:emails?|e-mails?|caixa de entrada|inbox)/i,
+    build: () => ({
+      intent: "gmail_read",
+      pcCommand: null,
+      reply: "Consultando seus emails, senhor.",
+    }),
+  },
+  {
+    intent: "calendar_create",
+    match: /(?:criar?|cria|agendar?|agenda|adicionar?|adiciona|marcar?|marca)\s+(?:um\s+)?(?:evento|reunião|reuniao|compromisso|meeting|lembrete|reminder)/i,
+    build: () => ({
+      intent: "calendar_create",
+      pcCommand: null,
+      reply: "Criando evento na agenda, senhor.",
+    }),
+  },
+  {
+    intent: "calendar_list",
+    match: /(?:(?:quais?|quê|que)\s+)?(?:eventos?|compromissos?|reuniões?|reunioes?|agenda|meetings?)\s+(?:tenho|terei|existem|tem)?\s*(?:hoje|amanhã|amanha|essa semana|this week)?/i,
+    build: () => ({
+      intent: "calendar_list",
+      pcCommand: null,
+      reply: "Verificando sua agenda, senhor.",
+    }),
+  },
+  {
+    intent: "web_search",
+    match: /(?:pesquisar?|pesquisa|buscar?|busca|procurar?|procura|search|googlar?|googla)\s+(.+)/i,
+    build: (_input, m) => ({
+      intent: "web_search",
+      pcCommand: null,
+      reply: `Pesquisando "${m[1].trim()}", senhor.`,
+    }),
+  },
 ];
 
 export function matchCommand(input: string): CommandIntent | null {

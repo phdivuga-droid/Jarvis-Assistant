@@ -108,6 +108,33 @@ export default function HudPage() {
     }
   }, [vision.lastAnalysis]);
 
+  // N8N action handler — passes client-configured webhook URLs to backend
+  const handleN8nAction = useCallback(async (intent: string, text: string): Promise<string | null> => {
+    const webhooks = {
+      base: config.n8nWebhookBase || undefined,
+      gmail: config.n8nWebhookGmail || undefined,
+      calendar: config.n8nWebhookCalendar || undefined,
+      search: config.n8nWebhookSearch || undefined,
+    };
+    try {
+      const res = await fetch("/api/jarvis/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intent, text, webhooks }),
+      });
+      const data = await res.json();
+      const reply = data.reply || "Tarefa encaminhada.";
+      setLastReply(reply);
+      if (voiceEnabled) speak(reply);
+      return reply;
+    } catch {
+      return "Falha ao contactar agente externo.";
+    }
+  }, [voiceEnabled, speak, config]);
+
+  // N8N intents that should be automatically routed to external agents
+  const N8N_INTENTS = new Set(["gmail_send", "gmail_read", "calendar_create", "calendar_list", "web_search"]);
+
   const handleSubmit = useCallback(
     async (text: string, source: "voice" | "text" | "button") => {
       const trimmed = text.trim();
@@ -128,6 +155,16 @@ export default function HudPage() {
         }
         queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
+
+        // If the backend detected an N8N intent, forward to the external agent
+        if (result.intent && N8N_INTENTS.has(result.intent)) {
+          // Fire-and-forget: call N8N in the background and speak the real reply
+          handleN8nAction(result.intent, trimmed).then((n8nReply) => {
+            if (n8nReply && n8nReply !== result.reply) {
+              setLastReply(n8nReply);
+            }
+          });
+        }
       } catch {
         setLastReply("Senhor, houve uma falha na conexão com o sistema central.");
         setReactorState("idle");
@@ -135,7 +172,8 @@ export default function HudPage() {
         inflightRef.current = false;
       }
     },
-    [cancelSpeech, sendCommand, voiceEnabled, speak, queryClient],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cancelSpeech, sendCommand, voiceEnabled, speak, queryClient, handleN8nAction],
   );
 
   // Wake word — activates voice recognition automatically
@@ -188,24 +226,6 @@ export default function HudPage() {
     },
     [vision, visionContext, voiceEnabled, speak],
   );
-
-  // N8N action handler
-  const handleN8nAction = useCallback(async (intent: string, text: string): Promise<string | null> => {
-    try {
-      const res = await fetch("/api/jarvis/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intent, text }),
-      });
-      const data = await res.json();
-      const reply = data.reply || "Tarefa encaminhada.";
-      setLastReply(reply);
-      if (voiceEnabled) speak(reply);
-      return reply;
-    } catch {
-      return "Falha ao contactar agente externo.";
-    }
-  }, [voiceEnabled, speak]);
 
   // Spacebar shortcut: toggle mic (when not typing in an input)
   useEffect(() => {
