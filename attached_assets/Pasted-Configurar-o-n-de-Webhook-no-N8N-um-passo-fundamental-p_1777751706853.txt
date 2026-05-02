@@ -1,0 +1,29 @@
+Configurar o nó de Webhook no N8N é um passo fundamental para que o seu JARVIS receba comandos externos, como os vindos da plataforma da ElevenLabs. De acordo com as fontes, a configuração deve seguir estas etapas:
+1. Localização e Tipos de URL
+Ao abrir o nó de Webhook no seu workflow do N8N, você encontrará dois tipos de endereços: a URL de Teste e a URL de Produção
+.
+URL de Teste: Possui o sufixo -test no final do endereço. Ela só funciona quando você clica manualmente em "Execute Workflow" dentro do N8N para realizar um teste em tempo real
+.
+URL de Produção: É o endereço definitivo que não contém o termo "test". Ela só entra em funcionamento quando o workflow está Ativo (com a chave de ativação ligada), permanecendo 100% do tempo esperando por solicitações
+.
+2. Parâmetros de Configuração
+Dentro das configurações do nó, você pode definir como ele receberá as informações:
+Método HTTP: Para o projeto do JARVIS, o método recomendado é o POST, pois ele receberá a solicitação contendo os dados da sua fala processada
+.
+Caminho (Path): Você pode personalizar o caminho da URL. No entanto, as fontes sugerem não alterar o caminho padrão a menos que seja estritamente necessário, para evitar quebras de comunicação com as ferramentas externas
+. Caso altere o caminho, você deve obrigatoriamente atualizar a URL dentro da configuração da ferramenta na ElevenLabs
+.
+3. Integração com o Agente Master
+O Webhook atua como o ponto de entrada de todas as solicitações
+. Para que o JARVIS entenda o que foi enviado, você deve configurar o corpo da requisição:
+As fontes indicam o uso de um campo identificado como query no corpo (Body) do JSON enviado pela ElevenLabs
+.
+No N8N, esse valor será capturado pelo Webhook e deve ser arrastado para o nó do Agente Master para que a IA processe o comando
+.
+4. Boas Práticas
+Sessão e Memória: Para que o Jarvis mantenha o contexto da conversa, o Webhook pode fornecer dados dos cabeçalhos (headers), como o host, que podem ser usados como um ID de sessão para armazenar o histórico de mensagens
+.
+Segurança: Caso precise de uma camada extra, o nó de Webhook permite configurar métodos de autenticação, embora para demonstrações básicas as fontes mostrem o uso sem autenticação configurada nos headers
+.
+Após configurar e copiar a URL desejada (Teste ou Produção), você deve colá-la no campo "Webhook URL" dentro da ferramenta customizada criada na plataforma de agentes da ElevenLabs
+.

@@ -34,7 +34,9 @@ import { N8nModule } from "@/components/hud/n8n-module";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
 import { useWakeWord } from "@/hooks/use-wake-word";
 import { useElevenLabsTts } from "@/hooks/use-elevenlabs";
+import { useElevenLabsWidget } from "@/hooks/use-elevenlabs-widget";
 import { useVision } from "@/hooks/use-vision";
+import { useLocalConfig } from "@/hooks/use-local-config";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
@@ -64,9 +66,11 @@ export default function HudPage() {
     },
   });
 
+  const { config } = useLocalConfig();
+
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [useElevenLabs, setUseElevenLabs] = useState(false);
-  const [wakeWordEnabled, setWakeWordEnabled] = useState(false);
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(config.wakeWordDefault);
   const [textInput, setTextInput] = useState("");
   const [reactorState, setReactorState] = useState<ReactorState>("idle");
   const [lastReply, setLastReply] = useState<string | null>(null);
@@ -197,6 +201,28 @@ export default function HudPage() {
     }
   }, [voiceEnabled, speak]);
 
+  // ElevenLabs widget (conversational agent embed)
+  useElevenLabsWidget(config.elevenLabsAgentId || null);
+
+  // Spacebar shortcut: toggle mic (when not typing in an input)
+  useEffect(() => {
+    if (!config.spacebarMic) return;
+    const handler = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (voice.listening) {
+          voice.stop();
+        } else {
+          voice.start();
+        }
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [config.spacebarMic, voice]);
+
   // Cleanup
   useEffect(() => { return () => { cancelSpeech(); vision.stop(); }; }, []);
 
@@ -321,7 +347,11 @@ export default function HudPage() {
                 <motion.div key="standby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-muted-foreground text-xs">
                   <div className="tracking-[0.4em] uppercase">Awaiting Directive</div>
                   <div className="text-[10px] mt-1 opacity-60">
-                    {wakeWordEnabled ? 'Diga "Jarvis" para ativar • ou use o microfone abaixo' : "Press the mic or type a command below"}
+                    {wakeWordEnabled
+                    ? 'Diga "Jarvis" para ativar • ou pressione Espaço'
+                    : config.spacebarMic
+                    ? 'Pressione Espaço ou use o microfone abaixo'
+                    : "Press the mic or type a command below"}
                   </div>
                 </motion.div>
               )}

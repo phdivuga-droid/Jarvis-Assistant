@@ -1,0 +1,32 @@
+Para configurar o nó do Gmail no N8N como um "agente especialista" do seu JARVIS, você deve estruturar o workflow para que ele receba ordens do seu "Workflow Master" e retorne uma resposta clara. Com base nos detalhes técnicos das fontes, aqui está o guia de configuração:
+1. Início do Workflow (Gatilho)
+O seu workflow de e-mail não deve começar com um gatilho do Gmail, mas sim com o nó "Execute when called from another workflow"
+. Isso permite que o seu Jarvis principal (o Master) chame este agente especialista sempre que detectar uma tarefa relacionada a e-mails
+.
+2. Configuração do Agente de IA (Nó de Agente)
+Dentro do workflow especialista, você pode usar um nó de AI Agent para processar a solicitação:
+Prompt de Sistema: Defina que ele é um "assistente de gerenciamento de e-mails"
+.
+Instruções de Formatação: Configure para que todos os e-mails sejam formatados profissionalmente em HTML e assinados com o seu nome
+.
+Ferramentas Disponíveis: O nó deve ter acesso a ferramentas como send email (enviar), create draft (criar rascunho) e get emails (recuperar e-mails)
+.
+Lógica de Dependência: Lembre o agente (via prompt) que para ações como "marcar como lido" ou "etiquetar", ele deve primeiro usar o nó get emails para obter o ID da mensagem
+.
+3. Tratamento de Erros e Sucesso (Nó Edit Fields)
+Para que o Jarvis saiba se a tarefa foi cumprida, você deve mapear as respostas de saída usando o nó Edit Fields (antigo nó "Set")
+:
+Caminho de Sucesso: Crie um campo chamado response (tipo string) e arraste o output do agente de e-mail para este valor
+.
+Caminho de Erro (Essencial):
+Nas configurações do nó do agente, marque a opção para que, em caso de erro, o workflow continue com o output de erro em vez de travar
+.
+Crie um caminho secundário para um nó Edit Fields que retorne uma mensagem padrão como: "Não foi possível realizar a tarefa, por favor tente novamente"
+.
+4. Credenciais e APIs
+Conexão Google: Você precisará configurar suas credenciais do Google no N8N seguindo o fluxo de autenticação padrão (OAuth) para que o nó tenha permissão de acessar sua caixa de entrada
+.
+Mapeamento de Dados: No nó que recebe a solicitação (o primeiro do fluxo), use a expressão {{ $json.query }} para capturar o comando que o Jarvis Master enviou (ex: "mande um e-mail para o Gabriel")
+.
+Dica de Organização
+As fontes recomendam usar o formato Camel Case para nomear as ferramentas dentro do prompt do Jarvis (ex: emailAgent), facilitando a identificação correta pela IA na hora de decidir qual agente ativar

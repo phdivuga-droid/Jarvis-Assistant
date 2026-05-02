@@ -5,8 +5,10 @@ import {
   getGetSettingsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Brain, Save, RotateCcw, Plus, X, Sparkles, Check } from "lucide-react";
+import { Brain, Save, RotateCcw, Plus, X, Sparkles, Check, Plug } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocalConfig } from "@/hooks/use-local-config";
+import { IntegrationsSetup } from "@/components/hud/integrations-setup";
 
 type Formality = "formal" | "balanced" | "casual";
 type Verbosity = "concise" | "balanced" | "detailed";
@@ -47,11 +49,15 @@ const PRESET_TRAITS = [
   "creative",
 ];
 
+type Tab = "personality" | "integrations";
+
 export default function TrainingPage() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useGetSettings();
   const updateSettings = useUpdateSettings();
+  const { config, setConfig } = useLocalConfig();
 
+  const [activeTab, setActiveTab] = useState<Tab>("personality");
   const [form, setForm] = useState<SettingsForm | null>(null);
   const [newTrait, setNewTrait] = useState("");
   const [savedFlash, setSavedFlash] = useState(false);
@@ -136,207 +142,281 @@ export default function TrainingPage() {
                 Module / Neural Training
               </div>
               <h1 className="text-2xl font-bold tracking-wide">
-                Personality Calibration
+                {activeTab === "personality" ? "Personality Calibration" : "Integrations Setup"}
               </h1>
               <p className="text-xs text-muted-foreground mt-1">
-                Define how {form.assistantName || "Jarvis"} thinks, speaks, and
-                serves you. Changes apply to all future replies.
+                {activeTab === "personality"
+                  ? `Define how ${form.assistantName || "Jarvis"} thinks, speaks, and serves you.`
+                  : "Configure ElevenLabs, N8N, agente local Python e atalhos."}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Identity */}
-        <Section
-          label="Identity"
-          desc="The names you and your assistant answer to."
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Your Name">
-              <input
-                type="text"
-                value={form.userName}
-                onChange={(e) => update("userName", e.target.value)}
-                className="jarvis-input"
-                placeholder="Sir"
-              />
-            </Field>
-            <Field label="Assistant Name">
-              <input
-                type="text"
-                value={form.assistantName}
-                onChange={(e) => update("assistantName", e.target.value)}
-                className="jarvis-input"
-                placeholder="Jarvis"
-              />
-            </Field>
-          </div>
-        </Section>
-
-        {/* Voice */}
-        <Section
-          label="Voice"
-          desc="How formally and how thoroughly your assistant speaks."
-        >
-          <Field label="Formality">
-            <RadioCards
-              options={FORMALITY_OPTIONS}
-              value={form.formality}
-              onChange={(v) => update("formality", v)}
-            />
-          </Field>
-          <Field label="Verbosity">
-            <RadioCards
-              options={VERBOSITY_OPTIONS}
-              value={form.verbosity}
-              onChange={(v) => update("verbosity", v)}
-            />
-          </Field>
-        </Section>
-
-        {/* Traits */}
-        <Section
-          label="Core Traits"
-          desc="Pick the traits that define your assistant's character."
-        >
-          <div className="flex flex-wrap gap-2">
-            {form.personalityTraits.map((trait) => (
-              <button
-                key={trait}
-                onClick={() => removeTrait(trait)}
-                className="group flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/40 rounded text-xs text-primary jarvis-border-glow hover:bg-destructive/10 hover:border-destructive/40 hover:text-destructive transition-all"
-              >
-                <span>{trait}</span>
-                <X className="w-3 h-3 opacity-60 group-hover:opacity-100" />
-              </button>
-            ))}
-            {form.personalityTraits.length === 0 && (
-              <div className="text-xs text-muted-foreground italic">
-                No traits selected. Add one below.
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 mt-4">
-            <input
-              type="text"
-              value={newTrait}
-              onChange={(e) => setNewTrait(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTrait(newTrait);
-                }
-              }}
-              placeholder="Add a custom trait..."
-              className="jarvis-input flex-1"
-            />
-            <button
-              onClick={() => addTrait(newTrait)}
-              disabled={!newTrait.trim()}
-              className="px-3 py-2 bg-primary/10 hover:bg-primary/20 disabled:opacity-30 disabled:cursor-not-allowed text-primary border border-primary/30 rounded text-xs uppercase tracking-wider transition-all flex items-center gap-1.5"
-            >
-              <Plus className="w-3 h-3" /> Add
-            </button>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3" /> Suggested Traits
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {PRESET_TRAITS.filter(
-                (t) => !form.personalityTraits.includes(t),
-              ).map((trait) => (
-                <button
-                  key={trait}
-                  onClick={() => addTrait(trait)}
-                  className="px-2.5 py-1 bg-white/5 hover:bg-primary/10 border border-white/10 hover:border-primary/30 rounded text-[11px] text-muted-foreground hover:text-primary transition-all"
-                >
-                  + {trait}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Section>
-
-        {/* Custom Instructions */}
-        <Section
-          label="Custom Directives"
-          desc="Specific rules your assistant must follow. These override defaults when in conflict."
-        >
-          <textarea
-            value={form.customInstructions}
-            onChange={(e) => update("customInstructions", e.target.value)}
-            rows={6}
-            className="jarvis-input resize-y min-h-[120px] leading-relaxed"
-            placeholder="Examples: Always show your reasoning step by step. When I ask about code, default to TypeScript. Push back firmly if I'm about to make a bad decision."
-          />
-        </Section>
-
-        {/* Context Notes */}
-        <Section
-          label="What Jarvis Knows About You"
-          desc="Background facts, preferences, projects, anything that helps your assistant tailor responses."
-        >
-          <textarea
-            value={form.contextNotes}
-            onChange={(e) => update("contextNotes", e.target.value)}
-            rows={6}
-            className="jarvis-input resize-y min-h-[120px] leading-relaxed"
-            placeholder={`Examples:\n- I'm a software engineer working on a fintech startup.\n- I live in São Paulo, work in English and Portuguese.\n- I prefer the metric system and 24-hour time.`}
-          />
-        </Section>
-
-        {/* Output preferences */}
-        <Section label="Output Preferences" desc="Fine-tune the format.">
-          <ToggleRow
-            label="Use code blocks"
-            desc="Wrap code in syntax-highlighted fenced blocks."
-            checked={form.useCodeBlocks}
-            onChange={(v) => update("useCodeBlocks", v)}
-          />
-        </Section>
-
-        {/* Save bar */}
-        <div className="sticky bottom-0 -mx-8 px-8 py-4 bg-background/90 backdrop-blur-sm border-t border-border flex items-center justify-between">
-          <div className="text-[11px] text-muted-foreground font-mono">
-            {savedFlash ? (
-              <span className="text-primary flex items-center gap-1.5 jarvis-glow">
-                <Check className="w-3.5 h-3.5" /> Profile updated. Online.
-              </span>
-            ) : (
-              <span>
-                Last calibrated:{" "}
-                {data
-                  ? new Date(data.updatedAt).toLocaleString(undefined, {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })
-                  : "—"}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleReset}
-              disabled={updateSettings.isPending}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-all flex items-center gap-2 disabled:opacity-30"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> Revert
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={updateSettings.isPending}
-              className="px-5 py-2 bg-primary/15 hover:bg-primary/25 border border-primary/50 hover:border-primary rounded text-xs uppercase tracking-wider text-primary jarvis-border-glow transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait"
-            >
-              <Save className="w-3.5 h-3.5" />
-              {updateSettings.isPending ? "Calibrating..." : "Commit Profile"}
-            </button>
-          </div>
+        {/* Tab switcher */}
+        <div className="flex gap-2 -mt-4">
+          <TabBtn active={activeTab === "personality"} onClick={() => setActiveTab("personality")} icon={<Brain className="w-3.5 h-3.5" />}>
+            Personalidade
+          </TabBtn>
+          <TabBtn active={activeTab === "integrations"} onClick={() => setActiveTab("integrations")} icon={<Plug className="w-3.5 h-3.5" />}>
+            Integrações
+          </TabBtn>
         </div>
+
+        {activeTab === "personality" ? (
+          <>
+            {/* Identity */}
+            <Section
+              label="Identity"
+              desc="The names you and your assistant answer to."
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Your Name">
+                  <input
+                    type="text"
+                    value={form.userName}
+                    onChange={(e) => update("userName", e.target.value)}
+                    className="jarvis-input"
+                    placeholder="Sir"
+                  />
+                </Field>
+                <Field label="Assistant Name">
+                  <input
+                    type="text"
+                    value={form.assistantName}
+                    onChange={(e) => update("assistantName", e.target.value)}
+                    className="jarvis-input"
+                    placeholder="Jarvis"
+                  />
+                </Field>
+              </div>
+            </Section>
+
+            {/* Voice */}
+            <Section
+              label="Voice"
+              desc="How formally and how thoroughly your assistant speaks."
+            >
+              <Field label="Formality">
+                <RadioCards
+                  options={FORMALITY_OPTIONS}
+                  value={form.formality}
+                  onChange={(v) => update("formality", v)}
+                />
+              </Field>
+              <Field label="Verbosity">
+                <RadioCards
+                  options={VERBOSITY_OPTIONS}
+                  value={form.verbosity}
+                  onChange={(v) => update("verbosity", v)}
+                />
+              </Field>
+            </Section>
+
+            {/* Traits */}
+            <Section
+              label="Core Traits"
+              desc="Pick the traits that define your assistant's character."
+            >
+              <div className="flex flex-wrap gap-2">
+                {form.personalityTraits.map((trait) => (
+                  <button
+                    key={trait}
+                    onClick={() => removeTrait(trait)}
+                    className="group flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/40 rounded text-xs text-primary jarvis-border-glow hover:bg-destructive/10 hover:border-destructive/40 hover:text-destructive transition-all"
+                  >
+                    <span>{trait}</span>
+                    <X className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+                  </button>
+                ))}
+                {form.personalityTraits.length === 0 && (
+                  <div className="text-xs text-muted-foreground italic">
+                    No traits selected. Add one below.
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 mt-4">
+                <input
+                  type="text"
+                  value={newTrait}
+                  onChange={(e) => setNewTrait(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTrait(newTrait);
+                    }
+                  }}
+                  placeholder="Add a custom trait..."
+                  className="jarvis-input flex-1"
+                />
+                <button
+                  onClick={() => addTrait(newTrait)}
+                  disabled={!newTrait.trim()}
+                  className="px-3 py-2 bg-primary/10 hover:bg-primary/20 disabled:opacity-30 disabled:cursor-not-allowed text-primary border border-primary/30 rounded text-xs uppercase tracking-wider transition-all flex items-center gap-1.5"
+                >
+                  <Plus className="w-3 h-3" /> Add
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+                  <Sparkles className="w-3 h-3" /> Suggested Traits
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {PRESET_TRAITS.filter(
+                    (t) => !form.personalityTraits.includes(t),
+                  ).map((trait) => (
+                    <button
+                      key={trait}
+                      onClick={() => addTrait(trait)}
+                      className="px-2.5 py-1 bg-white/5 hover:bg-primary/10 border border-white/10 hover:border-primary/30 rounded text-[11px] text-muted-foreground hover:text-primary transition-all"
+                    >
+                      + {trait}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </Section>
+
+            {/* Custom Instructions */}
+            <Section
+              label="Custom Directives"
+              desc="Specific rules your assistant must follow. These override defaults when in conflict."
+            >
+              <textarea
+                value={form.customInstructions}
+                onChange={(e) => update("customInstructions", e.target.value)}
+                rows={6}
+                className="jarvis-input resize-y min-h-[120px] leading-relaxed"
+                placeholder="Examples: Always show your reasoning step by step. When I ask about code, default to TypeScript. Push back firmly if I'm about to make a bad decision."
+              />
+            </Section>
+
+            {/* Context Notes */}
+            <Section
+              label="What Jarvis Knows About You"
+              desc="Background facts, preferences, projects, anything that helps your assistant tailor responses."
+            >
+              <textarea
+                value={form.contextNotes}
+                onChange={(e) => update("contextNotes", e.target.value)}
+                rows={6}
+                className="jarvis-input resize-y min-h-[120px] leading-relaxed"
+                placeholder={`Examples:\n- I'm a software engineer working on a fintech startup.\n- I live in São Paulo, work in English and Portuguese.\n- I prefer the metric system and 24-hour time.`}
+              />
+            </Section>
+
+            {/* Output preferences */}
+            <Section label="Output Preferences" desc="Fine-tune the format.">
+              <ToggleRow
+                label="Use code blocks"
+                desc="Wrap code in syntax-highlighted fenced blocks."
+                checked={form.useCodeBlocks}
+                onChange={(v) => update("useCodeBlocks", v)}
+              />
+            </Section>
+
+            {/* Save bar */}
+            <div className="sticky bottom-0 -mx-8 px-8 py-4 bg-background/90 backdrop-blur-sm border-t border-border flex items-center justify-between">
+              <div className="text-[11px] text-muted-foreground font-mono">
+                {savedFlash ? (
+                  <span className="text-primary flex items-center gap-1.5 jarvis-glow">
+                    <Check className="w-3.5 h-3.5" /> Profile updated. Online.
+                  </span>
+                ) : (
+                  <span>
+                    Last calibrated:{" "}
+                    {data
+                      ? new Date(data.updatedAt).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
+                      : "—"}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleReset}
+                  disabled={updateSettings.isPending}
+                  className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-all flex items-center gap-2 disabled:opacity-30"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Revert
+                </button>
+                <button
+                  onClick={handleSave}
+                  disabled={updateSettings.isPending}
+                  className="px-5 py-2 bg-primary/15 hover:bg-primary/25 border border-primary/50 hover:border-primary rounded text-xs uppercase tracking-wider text-primary jarvis-border-glow transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {updateSettings.isPending ? "Calibrating..." : "Commit Profile"}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Shortcuts */}
+            <Section label="Atalhos" desc="Configure o comportamento do teclado no HUD.">
+              <ToggleRow
+                label="Barra de Espaço ativa o microfone"
+                desc="No HUD, pressionar Espaço inicia/para a escuta (exceto em campos de texto)."
+                checked={config.spacebarMic}
+                onChange={(v) => setConfig({ spacebarMic: v })}
+              />
+              <ToggleRow
+                label="Wake Word ativo por padrão"
+                desc='Ao abrir o HUD, a detecção de "Jarvis" já inicia automaticamente.'
+                checked={config.wakeWordDefault}
+                onChange={(v) => setConfig({ wakeWordDefault: v })}
+              />
+            </Section>
+
+            {/* Integrations */}
+            <Section
+              label="Integrações Externas"
+              desc="Configure passo a passo cada serviço externo. As configurações são salvas localmente no navegador."
+            >
+              <IntegrationsSetup config={config} setConfig={setConfig} />
+            </Section>
+
+            {/* Status bar */}
+            <div className="sticky bottom-0 -mx-8 px-8 py-4 bg-background/90 backdrop-blur-sm border-t border-border flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
+              <Check className="w-3.5 h-3.5 text-primary" />
+              Configurações salvas automaticamente no navegador.
+            </div>
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+function TabBtn({
+  active,
+  onClick,
+  icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-2 px-4 py-2 rounded text-xs uppercase tracking-wider border transition-all",
+        active
+          ? "bg-primary/10 border-primary/50 text-primary jarvis-border-glow"
+          : "bg-white/[0.02] border-white/10 text-muted-foreground hover:border-white/30 hover:text-foreground",
+      )}
+    >
+      {icon}
+      {children}
+    </button>
   );
 }
 

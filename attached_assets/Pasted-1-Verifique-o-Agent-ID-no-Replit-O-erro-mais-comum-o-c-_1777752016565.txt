@@ -1,0 +1,31 @@
+1. Verifique o Agent ID no Replit
+O erro mais comum é o código do Replit estar tentando chamar um agente que não existe ou tem um ID diferente.
+No ElevenLabs, vá em Agents Platform, selecione seu agente e vá na aba Widget
+.
+Copie o código e verifique se o agent-id no seu arquivo index.html no Replit é exatamente igual ao que aparece lá
+.
+2. Ativação do Microfone e Permissões
+Para o Jarvis te ouvir, o navegador precisa de permissão.
+Certifique-se de que você deu permissão de microfone ao site do Replit quando solicitado
+.
+Tente ativar a conversa pressionando a tecla Espaço ou clicando no ícone do microfone, conforme configurado no seu script.js
+.
+3. Confira as Configurações do Agente (ElevenLabs)
+O agente na ElevenLabs precisa estar "vivo" para responder:
+Idioma: Verifique se o idioma está configurado para Português na aba "Agent"
+.
+Voz: Certifique-se de que uma voz (a do Jarvis que você clonou) está selecionada e que a opção "Use Flash" está ativa para garantir respostas rápidas
+.
+Prompt: O agente precisa de um prompt de sistema (como "Você é o Jarvis...") para saber como responder
+.
+4. Teste o Workflow do N8N (Se ele precisar agir)
+Se o Jarvis para de responder quando você pede para ele fazer algo (como mandar um e-mail), o problema pode estar no N8N:
+Verifique se o seu workflow no N8N está Ativo (chave ligada no canto superior direito)
+.
+Se estiver testando, certifique-se de usar a URL de Teste no ElevenLabs e clicar em "Execute Workflow" no N8N antes de falar
+.
+5. Verifique os Secrets no Replit
+Se o seu código no Replit faz chamadas diretas para a API (em vez de usar apenas o widget pronto), confirme se você adicionou a ELEVENLABS_API_KEY na aba Secrets (ícone de cadeado) do Replit. Sem essa chave, o servidor não tem "autorização" para usar sua conta ElevenLabs.
+Dica para conversar melhor: Se você quer uma interação mais natural, lembre-se de que você pode interromper o Jarvis enquanto ele fala, e ele deve reagir a isso se o modo de baixa latência (Flash) estiver ativado
+. Além disso, você pode usar o Google AI Studio em modo "Stream" para que ele também veja sua tela enquanto vocês conversam
+.

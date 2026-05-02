@@ -1,0 +1,118 @@
+Para criar o seu JARVIS no Replit e deixá-lo pronto para testes, você precisa de três componentes principais integrados: a Interface Visual (hospedada no Replit), o Cérebro de Voz (ElevenLabs) e a Capacidade de Ação (N8N).
+Abaixo, apresento a estrutura completa que você deve copiar para o seu projeto no Replit e os passos essenciais para configurar as "peças" que dão vida a ele.
+1. Estrutura de Arquivos no Replit
+No seu novo Repl (escolha o template HTML/CSS/JS), você terá três arquivos principais:
+A. index.html (A Interface)
+Este código cria a estrutura visual com o botão de microfone e o espaço para os hologramas.
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Assistente Pessoal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Hologramas (GIFs sugeridos nas fontes para visual futurista) -->
+        <div class="hologram-area">
+            <img src="holograma_jarvis.gif" alt="JARVIS Core" class="jarvis-core">
+        </div>
+        
+        <h1>SISTEMA J.A.R.V.I.S.</h1>
+        <p>Pressione a tecla <strong>Espaço</strong> para falar</p>
+        
+        <button id="mic-btn">
+            <img src="mic-icon.png" alt="Microfone">
+        </button>
+    </div>
+
+    <!-- [1][2] COLE O WIDGET DA ELEVENLABS ABAIXO -->
+    <!-- Substitua as linhas abaixo pelo código de incorporação que você copiar do ElevenLabs -->
+    <script src="https://elevenlabs.io/convai-widget/index.js" async type="text/javascript"></script>
+    <elevenlabs-convai agent-id="SEU_AGENT_ID_AQUI"></elevenlabs-convai>
+
+    <script src="script.js"></script>
+</body>
+</html>
+B. style.css (O Visual "Stark")
+Para dar a aparência futurista mencionada nas fontes, use cores escuras e efeitos de brilho
+.
+body {
+    background-color: #050505;
+    color: #00d4ff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+}
+
+.container { text-align: center; }
+
+.jarvis-core {
+    width: 300px;
+    filter: drop-shadow(0 0 15px #00d4ff);
+    animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+
+#mic-btn {
+    background: transparent;
+    border: 2px solid #00d4ff;
+    border-radius: 50%;
+    padding: 20px;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00d4ff;
+}
+C. script.js (A Interação)
+Configure a ativação por teclado (tecla Espaço) conforme sugerido nas fontes para evitar o uso constante de botões
+.
+document.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+        // Lógica para ativar o widget da ElevenLabs via código
+        // O widget costuma abrir automaticamente ao ser clicado, 
+        // mas você pode programar o gatilho aqui.
+        console.log("JARVIS está ouvindo...");
+    }
+});
+
+--------------------------------------------------------------------------------
+2. Configurando o "Cérebro" (ElevenLabs)
+Para que o código acima funcione, você precisa configurar o agente no ElevenLabs Agents Platform
+:
+Crie um "Blank Agent" e dê o nome de Jarvis
+.
+Voz: Clone a voz do Jarvis (use 30-40 segundos de áudio do filme) e selecione-a
+.
+Personalidade: Cole este prompt: "Você é um assistente avançado inspirado no Jarvis do Homem de Ferro. Sua função é ajudar o usuário com humor afiado, sarcasmo sutil e ironia brincalhona"
+.
+Velocidade: Ative a opção "Use Flash" para resposta instantânea
+.
+Ações (N8N): Adicione uma "Tool" do tipo Web Hook e cole a URL do seu workflow do N8N para que ele possa enviar e-mails e agendar reuniões
+.
+
+--------------------------------------------------------------------------------
+3. Opcional: A Visão do Jarvis
+Para que ele tenha a capacidade de "ver" o que você faz no Replit ou sua webcam
+:
+Abra o Google AI Studio em uma aba paralela.
+Ative o modo "Stream" e use a função "Share Screen"
+.
+Assim, enquanto você testa o código no Replit, o Gemini 1.5 Flash pode te orientar visualmente e até atuar como uma "régua virtual" para medir objetos na sua mesa
+.
+Resumo para o Teste Perfeito:
+Suba o código para o Replit.
+Substitua o agent-id no index.html pelo ID que o ElevenLabs te fornecer na aba Widget
+.
+Garanta que o seu N8N esteja ativo para que comandos como "agende uma reunião" funcionem de fato
+.
+Se quiser economizar tempo com os hologramas e templates de N8N, as fontes recomendam baixar os arquivos prontos na comunidade mencionada no vídeo de Julio ("Lucrar com IA")
+.
