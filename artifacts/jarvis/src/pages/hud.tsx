@@ -162,14 +162,20 @@ export default function HudPage() {
     },
   });
 
-  // Reactor state
+  // ElevenLabs widget (conversational agent embed) — must be before reactor useEffect
+  const elWidget = useElevenLabsWidget(config.elevenLabsAgentId || null);
+
+  // Reactor state — EL widget overrides local state when active
   useEffect(() => {
+    if (elWidget.state === "speaking") { setReactorState("speaking"); return; }
+    if (elWidget.state === "listening") { setReactorState("listening"); return; }
+    if (elWidget.state === "connecting") { setReactorState("processing"); return; }
     if (isSpeaking) { setReactorState("speaking"); return; }
     if (sendCommand.isPending) { setReactorState("processing"); return; }
     if (voice.listening) { setReactorState("listening"); return; }
     if (wakeWord.active) { setReactorState("listening"); return; }
     setReactorState("idle");
-  }, [isSpeaking, sendCommand.isPending, voice.listening, wakeWord.active]);
+  }, [elWidget.state, isSpeaking, sendCommand.isPending, voice.listening, wakeWord.active]);
 
   // Vision snapshot on demand from voice
   const handleVisionSnapshot = useCallback(
@@ -200,9 +206,6 @@ export default function HudPage() {
       return "Falha ao contactar agente externo.";
     }
   }, [voiceEnabled, speak]);
-
-  // ElevenLabs widget (conversational agent embed)
-  useElevenLabsWidget(config.elevenLabsAgentId || null);
 
   // Spacebar shortcut: toggle mic (when not typing in an input)
   useEffect(() => {
@@ -269,6 +272,16 @@ export default function HudPage() {
               ok={true}
             />
           )}
+          {elWidget.isCallActive && (
+            <div className="flex items-center gap-1.5 text-[10px] text-orange-400">
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-orange-400"
+                animate={{ opacity: [1, 0.3, 1], scale: [1, 1.3, 1] }}
+                transition={{ duration: 0.8, repeat: Infinity }}
+              />
+              {elWidget.state === "speaking" ? "EL Falando" : elWidget.state === "listening" ? "EL Ouvindo" : "EL Conectando"}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <span>{new Date().toLocaleTimeString()}</span>
@@ -323,6 +336,25 @@ export default function HudPage() {
           {/* Reactor */}
           <div className="flex-1 flex items-center justify-center w-full relative">
             <ArcReactor state={reactorState} size={340} />
+            {/* EL widget glow ring when active */}
+            <AnimatePresence>
+              {elWidget.isCallActive && (
+                <motion.div
+                  className="absolute rounded-full pointer-events-none"
+                  style={{ width: 360, height: 360 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{
+                    opacity: elWidget.state === "speaking" ? [0.4, 0.8, 0.4] : [0.2, 0.4, 0.2],
+                    scale: elWidget.state === "speaking" ? [1, 1.04, 1] : [1, 1.02, 1],
+                    boxShadow: elWidget.state === "speaking"
+                      ? ["0 0 40px 10px rgba(249,115,22,0.3)", "0 0 70px 20px rgba(249,115,22,0.5)", "0 0 40px 10px rgba(249,115,22,0.3)"]
+                      : ["0 0 20px 5px rgba(249,115,22,0.15)", "0 0 40px 10px rgba(249,115,22,0.25)", "0 0 20px 5px rgba(249,115,22,0.15)"],
+                  }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: elWidget.state === "speaking" ? 0.6 : 1.5, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Live transcript / reply */}
@@ -335,6 +367,29 @@ export default function HudPage() {
                     {voice.transcript}{" "}
                     <span className="text-muted-foreground italic">{voice.interim}</span>
                   </div>
+                </motion.div>
+              ) : elWidget.isCallActive ? (
+                <motion.div key="el-widget-active" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center">
+                  <div className="text-[10px] uppercase tracking-[0.4em] text-orange-400 mb-2 flex items-center justify-center gap-2">
+                    <motion.div
+                      className="w-2 h-2 rounded-full bg-orange-400"
+                      animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
+                      transition={{ duration: 0.8, repeat: Infinity }}
+                    />
+                    {elWidget.state === "speaking" ? "Jarvis Falando" : elWidget.state === "listening" ? "Jarvis Ouvindo" : "Jarvis Conectando..."}
+                  </div>
+                  {elWidget.state === "speaking" && (
+                    <div className="flex items-center justify-center gap-1 mt-2">
+                      {[0, 0.1, 0.2, 0.15, 0.05].map((delay, i) => (
+                        <motion.div
+                          key={i}
+                          className="w-1 bg-orange-400 rounded-full"
+                          animate={{ height: ["4px", "20px", "4px"] }}
+                          transition={{ duration: 0.6, repeat: Infinity, delay }}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               ) : lastReply ? (
                 <motion.div key="reply" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center max-w-2xl">
@@ -351,7 +406,9 @@ export default function HudPage() {
                     ? 'Diga "Jarvis" para ativar • ou pressione Espaço'
                     : config.spacebarMic
                     ? 'Pressione Espaço ou use o microfone abaixo'
-                    : "Press the mic or type a command below"}
+                    : config.elevenLabsAgentId
+                    ? 'Clique no botão laranja (canto inferior direito) para conversa por voz'
+                    : "Pressione o microfone ou digite um comando"}
                   </div>
                 </motion.div>
               )}
