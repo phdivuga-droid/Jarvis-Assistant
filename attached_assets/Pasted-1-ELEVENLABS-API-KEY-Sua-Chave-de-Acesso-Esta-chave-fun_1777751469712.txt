@@ -1,0 +1,22 @@
+1. ELEVENLABS_API_KEY (Sua Chave de Acesso)
+Esta chave funciona como a sua senha técnica para que o Replit ou o N8N possam se comunicar com os servidores da ElevenLabs
+.
+Onde obter: Você a encontra nas configurações do seu perfil no site da ElevenLabs.
+Como usar no Replit: No menu lateral do Replit, procure por "Secrets" (ícone de cadeado). Adicione uma nova secret com o nome ELEVENLABS_API_KEY e cole o valor da sua chave. Isso permite que seu código a utilize sem que ela fique exposta publicamente no script.
+Para que serve: Ela é necessária se você estiver fazendo chamadas de API diretas via código (Python ou Node.js) para gerar áudio ou se estiver configurando a autenticação em ferramentas externas que o Jarvis precise acessar
+.
+2. ELEVENLABS_VOICE_ID (O ID da Voz do Jarvis)
+Este é o identificador exclusivo da voz que você clonou a partir dos áudios do filme
+.
+Onde obter: Após realizar a clonagem instantânea (usando aqueles 10 a 40 segundos de áudio do filme), o ElevenLabs gera um ID único para essa voz no seu "Voice Lab"
+.
+Como usar no Replit (Integração do Widget): Segundo as fontes, o ElevenLabs fornece um código de widget de incorporação (JavaScript) para colocar no seu index.html
+. Dentro desse código, haverá um campo chamado agentId ou referências à voz. É ali que o seu ELEVENLABS_VOICE_ID será inserido para garantir que, ao carregar o site no Replit, o Jarvis responda com a voz correta do Tony Stark
+.
+Como integrar tudo perfeitamente:
+No Front-end (HTML/JS): Você usará principalmente o ID da Voz dentro do script do widget para que a interface visual saiba qual voz "chamar" quando você começar a falar
+.
+No Back-end (N8N/Automações): Se você estiver criando ferramentas customizadas no N8N para o Jarvis ler textos específicos ou enviar mensagens de voz, você usará a API KEY para autorizar o fluxo e o VOICE ID para definir que o áudio gerado deve ser o do Jarvis
+.
+Dica de mestre: Ao configurar o agente na plataforma da ElevenLabs, lembre-se de ativar o modo "Use Flash". Isso, combinado com as suas chaves configuradas no Replit, garantirá que o Jarvis responda quase instantaneamente, mantendo a fluidez necessária para uma conversa natural sem botões
+.
