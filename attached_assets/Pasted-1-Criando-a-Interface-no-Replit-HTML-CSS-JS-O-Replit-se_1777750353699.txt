@@ -1,0 +1,38 @@
+1. Criando a Interface no Replit (HTML/CSS/JS)
+O Replit será a "casa" da interface do seu Jarvis. Segundo as fontes, essa interface deve ser construída para ser bonita e funcional:
+Código Base: Use um Repl de HTML/CSS/JS. Você pode usar ferramentas como o Cursor para gerar o código inicial, focando em uma estética futurista com hologramas (que nas fontes são GIFs incorporados para facilitar o processamento)
+.
+Interação: O código deve permitir que o Jarvis comece a ouvir ao pressionar a tecla espaço ou clicar em um botão de microfone
+.
+Responsividade: Certifique-se de que o código seja responsivo para que o Jarvis funcione em diferentes tamanhos de tela
+.
+2. Integrando a "Voz" (ElevenLabs)
+Para que o Jarvis fale e ouça através do seu site no Replit, você precisará do ElevenLabs:
+Configuração do Agente: No ElevenLabs, crie um "Conversational AI" e clone a voz do Jarvis usando trechos do filme (cerca de 10 a 40 segundos de áudio)
+.
+Widget de Incorporação: O ElevenLabs fornece um código de widget (JavaScript). Você deve copiar esse código e colá-lo no arquivo index.html do seu projeto no Replit
+.
+Personalidade: Configure o prompt no ElevenLabs para que ele tenha o tom de voz clássico: humor afiado, sarcasmo sutil e ironia
+.
+3. O "Cérebro" das Ações (N8N + Webhooks)
+O Replit lidará com a interface, mas as ações reais (como enviar e-mails ou olhar o calendário) acontecem via N8N.
+Conexão: Dentro do ElevenLabs, você criará uma ferramenta de Webhook que aponta para a URL de um workflow no N8N
+.
+Agentes Especialistas: No N8N, você configura agentes para tarefas específicas:
+Gmail: Para ler e enviar e-mails
+.
+Google Calendar: Para gerenciar compromissos
+.
+Airtable: Para gerenciar sua base de contatos
+.
+Tavily: Para permitir que o Jarvis pesquise na internet em tempo real
+.
+4. Resumo da Estrutura no Replit
+Para o Jarvis funcionar perfeitamente, seu projeto no Replit terá basicamente:
+index.html: Onde ficará a estrutura visual e o script de integração do ElevenLabs
+.
+style.css: Para os efeitos visuais de "holograma" e o design inspirado no Homem de Ferro
+.
+script.js: Para gerenciar comandos de teclado (como a tecla espaço) e interações personalizadas
+.
+Dica de Segurança: Como o Jarvis processa comandos via LLM, no N8N, use modelos como o GPT-4o ou Gemini 1.5 Flash (via OpenRouter) para garantir que ele entenda o contexto das suas solicitações antes de executar as ferramentas

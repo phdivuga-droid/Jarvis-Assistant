@@ -1,0 +1,44 @@
+1. Escuta Ativa e Voz (Microfone sem Botões)
+Para que o Jarvis te escute continuamente sem que você precise apertar botões ou sensores de palma, a melhor solução é a Plataforma de Agentes da ElevenLabs
+.
+Conversação Natural: Configure o agente para "Conversational AI". Isso permite uma fala fluida onde você pode até interromper a IA enquanto ela responde
+.
+Latência Zero: No painel da ElevenLabs, ative a opção "Use Flash"
+. Isso garante que a resposta seja quase instantânea, essencial para um assistente que está sempre "ouvindo".
+Integração no Replit: O código do widget fornecido pela ElevenLabs deve ser inserido no final do seu arquivo index.html
+. Para torná-lo "invisível" ou sempre ativo, você pode configurar o script para iniciar a chamada automaticamente ou esconder o ícone flutuante via CSS, mantendo o microfone do navegador aberto
+.
+2. Visão e Compartilhamento de Tela
+Atualmente, a forma mais eficiente de dar "olhos" ao seu Jarvis é através do Google AI Studio utilizando o modelo Gemini 1.5 Flash
+.
+Modo Stream: Utilize a aba "Stream" no menu lateral do AI Studio
+.
+Acesso à Câmera: Ao permitir o acesso à webcam, o Jarvis consegue identificar objetos (como um mouse ou uma caneca), contar dedos e descrever o ambiente em tempo real
+.
+Share Screen (Compartilhamento de Tela): Esta função permite que o Jarvis veja sua área de trabalho
+. Ele pode atuar como um copiloto, vendo o que você está programando no Replit ou pesquisando no Google e oferecendo sugestões proativas
+.
+3. Controle por Gestos (Substituindo Botões e Palmas)
+Para eliminar a necessidade de botões ou sensores físicos, você pode implementar um sistema de identificação de movimentos no ar
+.
+Mão Aberta: Use para mover o cursor do mouse livremente pela tela
+.
+Gesto de Pinça: Configure para selecionar itens ou "clicar" em opções na sua interface do Replit
+.
+Mão Fechada: Pode ser programada para ativar o "modo ditado", onde o Jarvis transcreve tudo o que você diz
+.
+Troca de Modos: Você pode criar gestos específicos para alternar entre "Modo IA", "Modo Texto" ou "Modo Imagem"
+.
+4. Setup Físico: A "Mesa Holográfica"
+Se você quiser que essa visão e interação saiam da tela do computador, pode montar um setup físico
+:
+Hardware: Fixe uma webcam junto a um projetor apontado para sua mesa
+.
+Régua Virtual: Com essa configuração, o Jarvis pode usar uma "régua virtual" interna para medir o tamanho exato de objetos físicos que você colocar sobre a mesa e analisar projetos em tempo real
+.
+Resumo da Implementação no Replit:
+Front-end (Replit): Hospeda a interface visual e o código de integração (widget) da ElevenLabs
+.
+Processamento de Visão: Mantenha uma aba do Google AI Studio aberta em modo "Stream" com compartilhamento de tela/câmera ativo
+.
+Lógica de Ações: Conecte o Jarvis ao N8N via Webhooks para que, ao ouvir um comando de voz, ele execute tarefas como enviar e-mails ou gerenciar seu calendário
