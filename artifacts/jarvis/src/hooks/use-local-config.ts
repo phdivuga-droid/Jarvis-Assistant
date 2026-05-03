@@ -12,10 +12,10 @@ export interface LocalConfig {
 
 const DEFAULTS: LocalConfig = {
   elevenLabsAgentId: "",
-  n8nWebhookBase: "",
-  n8nWebhookGmail: "",
-  n8nWebhookCalendar: "",
-  n8nWebhookSearch: "",
+  n8nWebhookBase: "https://example.com/webhook/jarvis",
+  n8nWebhookGmail: "https://example.com/webhook/gmail",
+  n8nWebhookCalendar: "https://example.com/webhook/calendar",
+  n8nWebhookSearch: "https://example.com/webhook/search",
   spacebarMic: true,
   wakeWordDefault: false,
 };
