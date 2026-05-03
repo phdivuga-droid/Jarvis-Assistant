@@ -319,8 +319,8 @@ export default function HudPage() {
   useEffect(() => { return () => { cancelSpeech(); vision.stop(); }; }, []);
 
   const statusLabel = useMemo(() => {
-    if (!hud) return "INITIALIZING";
-    return hud.status.toUpperCase();
+    if (!hud) return "ATIVO";
+    return hud.status === "optimal" ? "ATIVO" : hud.status.toUpperCase();
   }, [hud]);
 
   return (
@@ -335,7 +335,7 @@ export default function HudPage() {
           <StatusPill label="System" value={statusLabel} ok={hud?.status === "optimal"} />
           <StatusPill
             label="Local Agent"
-            value={hud?.agentOnline ? "CONNECTED" : "OFFLINE"}
+            value={hud?.agentOnline ? "ONLINE" : "OFFLINE"}
             ok={!!hud?.agentOnline}
             icon={hud?.agentOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
           />
