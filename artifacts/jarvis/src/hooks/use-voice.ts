@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-interface SpeechRecognitionResult {
-  transcript: string;
-  isFinal: boolean;
-}
-
-type SR = any;
+type SR = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: unknown) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+};
 
 function getSR(): SR | null {
   if (typeof window === "undefined") return null;
-  return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
+  const w = window as Window & {
+    SpeechRecognition?: new () => SR;
+    webkitSpeechRecognition?: new () => SR;
+  };
+  return (w.SpeechRecognition || w.webkitSpeechRecognition || null) ? new (w.SpeechRecognition || w.webkitSpeechRecognition)!() : null;
 }
 
 export interface UseVoiceOptions {
@@ -26,27 +34,27 @@ export function useVoiceRecognition({
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SR | null>(null);
   const onFinalRef = useRef(onFinal);
   onFinalRef.current = onFinal;
 
   useEffect(() => {
-    const SR = getSR();
-    if (!SR) {
+    const rec = getSR();
+    if (!rec) {
       setSupported(false);
       return;
     }
     setSupported(true);
-    const rec = new SR();
     rec.lang = lang;
     rec.interimResults = true;
     rec.continuous = true;
 
-    rec.onresult = (event: any) => {
+    rec.onresult = (event: unknown) => {
+      const results = (event as { resultIndex: number; results: Array<{ isFinal: boolean; 0?: { transcript?: string } }> }).results;
       let finalText = "";
       let interimText = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const r = event.results[i];
+      for (let i = (event as { resultIndex: number }).resultIndex; i < results.length; i++) {
+        const r = results[i];
         const text = r[0]?.transcript ?? "";
         if (r.isFinal) finalText += text;
         else interimText += text;
@@ -58,7 +66,7 @@ export function useVoiceRecognition({
       setInterim(interimText);
     };
 
-    rec.onerror = (event: any) => {
+    rec.onerror = (event: { error?: string }) => {
       setError(event.error || "speech_error");
     };
 

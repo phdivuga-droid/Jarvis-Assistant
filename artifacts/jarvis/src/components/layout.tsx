@@ -86,7 +86,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const cancelEdit = (e: React.MouseEvent) => {
+  const cancelEdit = (e: React.SyntheticEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setEditingId(null);
@@ -161,7 +161,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         onChange={e => setEditTitle(e.target.value)}
                         onKeyDown={e => {
                           if (e.key === 'Enter') saveEdit();
-                          if (e.key === 'Escape') cancelEdit(e as any);
+                          if (e.key === 'Escape') cancelEdit(e);
                         }}
                         className="bg-background border border-primary/50 text-foreground px-2 py-1 rounded w-full text-xs outline-none focus:border-primary"
                       />

@@ -15,7 +15,16 @@ export function useWakeWord({
 }: UseWakeWordOptions = {}) {
   const [active, setActive] = useState(false);
   const [supported, setSupported] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<{
+    start: () => void;
+    abort: () => void;
+    lang: string;
+    interimResults: boolean;
+    continuous: boolean;
+    onresult: ((event: unknown) => void) | null;
+    onerror: (() => void) | null;
+    onend: (() => void) | null;
+  } | null>(null);
   const onWakeRef = useRef(onWake);
   onWakeRef.current = onWake;
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -33,9 +42,29 @@ export function useWakeWord({
   }, []);
 
   useEffect(() => {
-    const SR =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+    const w = window as Window & {
+      SpeechRecognition?: new () => {
+        start: () => void;
+        abort: () => void;
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: ((event: unknown) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+      };
+      webkitSpeechRecognition?: new () => {
+        start: () => void;
+        abort: () => void;
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: ((event: unknown) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+      };
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SR) {
       setSupported(false);
       return;
