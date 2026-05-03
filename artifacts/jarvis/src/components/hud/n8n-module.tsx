@@ -16,7 +16,7 @@ interface N8nAction {
 const N8N_ACTIONS: N8nAction[] = [
   {
     intent: "gmail_send",
-    label: "Email",
+    label: "E-mail",
     icon: <Mail className="w-3.5 h-3.5" />,
     placeholder: "Para quem? Sobre o que?",
     color: "hsl(200 90% 55%)",
@@ -111,7 +111,7 @@ export function N8nModule({ onAction }: Props) {
               {!isBaseConfigured && (
                 <div className="flex items-center gap-2 bg-orange-500/5 border border-orange-500/20 rounded p-2.5 text-[10px] text-orange-400/80">
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span>Configure as URLs em <strong>Neural Training → Integrações</strong> para ativar os agentes.</span>
+              <span>Configure as URLs em <strong>Treinamento Neural → Integrações</strong> para ativar os agentes.</span>
                 </div>
               )}
 
@@ -198,7 +198,7 @@ export function N8nModule({ onAction }: Props) {
 
               {/* Voice command examples */}
               <div className="pt-1 border-t border-white/5 space-y-1">
-                <div className="text-[9px] text-muted-foreground/40 font-mono uppercase tracking-widest">Exemplos de voz</div>
+                <div className="text-[9px] text-muted-foreground/40 font-mono uppercase tracking-widest">Comandos de voz</div>
                 <div className="text-[9px] text-muted-foreground/50 font-mono space-y-0.5">
                   <div>› "manda um email para o Gabriel"</div>
                   <div>› "cria evento amanhã às 14h"</div>

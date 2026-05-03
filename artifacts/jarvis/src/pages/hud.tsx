@@ -394,7 +394,7 @@ export default function HudPage() {
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <span>{new Date().toLocaleTimeString()}</span>
-          <span>{hud?.commandsToday ?? 0} cmds hoje</span>
+          <span>{hud?.commandsToday ?? 0} comandos hoje</span>
         </div>
       </div>
 
