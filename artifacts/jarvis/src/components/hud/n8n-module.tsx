@@ -52,7 +52,7 @@ export function N8nModule({ onAction }: Props) {
   const [loading, setLoading] = useState(false);
   const [lastResult, setLastResult] = useState<string | null>(null);
 
-  const isBaseConfigured = !!config.n8nWebhookBase;
+  const isBaseConfigured = !!config.n8nWebhookBase && !config.n8nWebhookBase.includes("example.com");
   const configuredCount = N8N_ACTIONS.filter((a) => !!config[a.configKey] || isBaseConfigured).length;
 
   const handleSubmit = async (intent: string) => {

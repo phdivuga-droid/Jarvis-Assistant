@@ -145,7 +145,7 @@ export function VisionModule({
               animate={{ opacity: 1 }}
               className="font-mono text-[11px] text-muted-foreground/60 italic"
             >
-              {isActive ? "Feed ativo — aguardando frame..." : "Inativo. Selecione Screen ou Camera."}
+              {isActive ? "Feed ativo — aguardando frame..." : "Inativo. Selecione Tela ou Câmera."}
             </motion.div>
           )}
         </AnimatePresence>
