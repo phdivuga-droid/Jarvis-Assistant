@@ -49,7 +49,7 @@ const QUICK_ACTIONS = [
   { label: "Editor", text: "abrir notepad" },
   { label: "Spotify", text: "spotify play pause" },
   { label: "Próxima", text: "próxima música" },
-  { label: "Screenshot", text: "tirar print da tela" },
+  { label: "Captura", text: "tirar print da tela" },
   { label: "Bloquear", text: "bloquear pc" },
   { label: "Defesa", text: "ativar protocolo de defesa", danger: true },
 ];
@@ -117,7 +117,7 @@ export default function HudPage() {
 
   // N8N action handler — passes client-configured webhook URLs to backend
   const handleN8nAction = useCallback(async (intent: string, text: string): Promise<string | null> => {
-    const webhooks = {
+  const webhooks = {
       base: config.n8nWebhookBase || undefined,
       gmail: config.n8nWebhookGmail || undefined,
       calendar: config.n8nWebhookCalendar || undefined,
@@ -135,7 +135,7 @@ export default function HudPage() {
       if (voiceEnabled) speak(reply);
       return reply;
     } catch {
-      return "Falha ao contactar agente externo.";
+    return "Falha ao contatar agente externo.";
     }
   }, [voiceEnabled, speak, config]);
 
@@ -394,7 +394,7 @@ export default function HudPage() {
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <span>{new Date().toLocaleTimeString()}</span>
-          <span>{hud?.commandsToday ?? 0} cmds today</span>
+          <span>{hud?.commandsToday ?? 0} cmds hoje</span>
         </div>
       </div>
 
@@ -471,7 +471,7 @@ export default function HudPage() {
             <AnimatePresence mode="wait">
               {voice.listening && (voice.transcript || voice.interim) ? (
                 <motion.div key="transcript" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center">
-                  <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2">Listening</div>
+                  <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2">Ouvindo</div>
                   <div className="text-lg text-foreground font-sans">
                     {voice.transcript}{" "}
                     <span className="text-muted-foreground italic">{voice.interim}</span>
@@ -485,7 +485,7 @@ export default function HudPage() {
                       animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
                       transition={{ duration: 0.8, repeat: Infinity }}
                     />
-                    {elWidget.state === "speaking" ? "Jarvis Falando" : elWidget.state === "listening" ? "Jarvis Ouvindo" : "Jarvis Conectando..."}
+                    {elWidget.state === "speaking" ? "Jarvis falando" : elWidget.state === "listening" ? "Jarvis ouvindo" : "Jarvis conectando..."}
                   </div>
                   {elWidget.state === "speaking" && (
                     <div className="flex items-center justify-center gap-1 mt-2">
@@ -509,7 +509,7 @@ export default function HudPage() {
                 </motion.div>
               ) : (
                 <motion.div key="standby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-muted-foreground text-xs">
-                  <div className="tracking-[0.4em] uppercase">Awaiting Directive</div>
+                  <div className="tracking-[0.4em] uppercase">Aguardando direção</div>
                   <div className="text-[10px] mt-1 opacity-60">
                     {wakeWordEnabled
                     ? 'Diga "Jarvis" para ativar • ou pressione Espaço'
