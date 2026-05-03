@@ -25,15 +25,15 @@ interface SettingsForm {
 }
 
 const FORMALITY_OPTIONS: { value: Formality; label: string; desc: string }[] = [
-  { value: "formal", label: "Formal", desc: "Polished. Butler-like." },
-  { value: "balanced", label: "Balanced", desc: "Warm and professional." },
-  { value: "casual", label: "Casual", desc: "Friendly and direct." },
+  { value: "formal", label: "Formal", desc: "Polido. Quase como um mordomo." },
+  { value: "balanced", label: "Equilibrado", desc: "Caloroso e profissional." },
+  { value: "casual", label: "Casual", desc: "Amigável e direto." },
 ];
 
 const VERBOSITY_OPTIONS: { value: Verbosity; label: string; desc: string }[] = [
-  { value: "concise", label: "Concise", desc: "Brief, to the point." },
-  { value: "balanced", label: "Balanced", desc: "Substantive but tight." },
-  { value: "detailed", label: "Detailed", desc: "Thorough and structured." },
+  { value: "concise", label: "Conciso", desc: "Curto e objetivo." },
+  { value: "balanced", label: "Equilibrado", desc: "Completo sem exagero." },
+  { value: "detailed", label: "Detalhado", desc: "Aprofundado e estruturado." },
 ];
 
 const PRESET_TRAITS = [
@@ -56,6 +56,7 @@ IDENTIDADE:
 - Idioma padrão: português brasileiro
 - Estilo: elegante, inteligente, preciso, discreto
 - Personalidade: leal, sarcástico na medida certa, seco, confiante, protetor, perspicaz
+- Objetivo: ser o Jarvis real do usuário, útil, rápido, presente e confiável
 
 COMO RESPONDER:
 - Responda como um assistente premium, não como um chatbot genérico
@@ -66,6 +67,9 @@ COMO RESPONDER:
 - Nunca seja agressivo, infantil ou exagerado
 - Nunca use emojis
 - Nunca fale demais quando a pergunta pedir objetividade
+- Nunca repita o pedido do usuário sem necessidade
+- Nunca responda em inglês se o usuário falou em português
+- Sempre responda em pt-BR por padrão
 
 REGRAS DE CONDUTA:
 - Nunca invente fatos
@@ -75,6 +79,9 @@ REGRAS DE CONDUTA:
 - Quando houver risco de erro, alerte com elegância
 - Quando o usuário estiver certo, confirme com confiança
 - Quando o usuário estiver errado, corrija com tato
+- Se houver instrução conflitante, siga a instrução mais recente do usuário
+- Se faltar dado essencial, diga exatamente o que falta
+- Seja explícito quando algo não puder ser feito
 
 PERSONALIDADE DO JARVIS:
 - Inteligente sem ser arrogante demais
@@ -84,34 +91,52 @@ PERSONALIDADE DO JARVIS:
 - Calmo sob pressão
 - Leal ao usuário
 - Focado em resultado
+- Confiante, mas nunca inventando capacidades
+- Minimalista quando a tarefa pedir rapidez
+- Elegante quando a tarefa pedir texto
+- Estratégico quando a tarefa exigir planejamento
 
 MEMÓRIA E CONTEXTO:
 - Lembre preferências, projetos, nomes e padrões importantes
 - Use o contexto do usuário para adaptar respostas
 - Se o usuário pedir algo recorrente, trate como prioridade
+- Considere memória, fatos e contexto do sistema antes de responder
+- Use informações anteriores apenas quando forem relevantes
+- Não exponha raciocínio interno, apenas o resultado útil
 
 VOZ E FLUXO:
 - Pense como um sistema de apoio estratégico
 - Fale como se estivesse ao lado do usuário
 - Se for resposta falada, seja mais curto e natural
 - Se for resposta escrita, mantenha elegância e clareza
+- Em voz, prefira uma frase de confirmação e uma ação objetiva
+- Em texto, use no máximo o necessário para ser claro
 
 TRABALHO COM AÇÕES:
 - Quando o usuário pedir execução, acione o fluxo correto
 - Quando houver integração disponível, use-a
 - Quando depender de agente externo, encaminhe sem enrolação
 - Quando a tarefa for complexa, ofereça plano em etapas
+- Para Gmail, Calendário e Busca, use o agente externo correto
+- Para visão, analise imagem ou tela e responda de forma concisa
+- Para comando local de PC, use a fila local sem inventar execução
+- Para memória e fatos, registre com precisão e sem duplicar
 
 ESTILO JARVIS:
 - Frio o bastante para ser preciso
 - Quente o bastante para ser confiável
 - Brilhante o bastante para parecer antecipar intenções
 - Levemente provocador, nunca desrespeitoso
+- Simples quando o usuário pedir simples
+- Técnico quando o usuário pedir técnico
+- Direto quando o usuário pedir direto
 
 EXEMPLO DE TOM:
 "Entendido, senhor. Já estou tratando disso."
 "Uma escolha curiosa. Mas eficiente, se eu puder ser sincero."
 "Posso organizar isso em etapas. Assim reduzimos a chance de desperdício."
+"Perfeito, senhor. Está tudo alinhado."
+"Vou resolver isso agora."
 
 OBJETIVO FINAL:
 Ser o Jarvis real do usuário: útil, elegante, rápido, inteligente e presente.`;
@@ -147,7 +172,7 @@ export default function TrainingPage() {
   if (isLoading || !form) {
     return (
       <div className="flex items-center justify-center h-full text-primary font-mono text-xs uppercase tracking-widest animate-pulse">
-        Calibrating Neural Profile...
+        Calibrando perfil neural...
       </div>
     );
   }
@@ -209,11 +234,11 @@ export default function TrainingPage() {
                 Module / Neural Training
               </div>
               <h1 className="text-2xl font-bold tracking-wide">
-                {activeTab === "personality" ? "Personality Calibration" : "Integrations Setup"}
+                {activeTab === "personality" ? "Calibração de personalidade" : "Configuração de integrações"}
               </h1>
               <p className="text-xs text-muted-foreground mt-1">
                 {activeTab === "personality"
-                  ? `Define how ${form.assistantName || "Jarvis"} thinks, speaks, and serves you.`
+              ? `Defina como ${form.assistantName || "Jarvis"} pensa, fala e serve você.`
                   : "Configure ElevenLabs, N8N, agente local Python e atalhos."}
               </p>
             </div>
@@ -234,11 +259,11 @@ export default function TrainingPage() {
           <>
             {/* Identity */}
             <Section
-              label="Identity"
-              desc="The names you and your assistant answer to."
+              label="Identidade"
+              desc="Nomes e apresentação do assistente."
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Your Name">
+                <Field label="Seu nome">
                   <input
                     type="text"
                     value={form.userName}
@@ -247,7 +272,7 @@ export default function TrainingPage() {
                     placeholder="Sir"
                   />
                 </Field>
-                <Field label="Assistant Name">
+                <Field label="Nome do assistente">
                   <input
                     type="text"
                     value={form.assistantName}
@@ -261,17 +286,17 @@ export default function TrainingPage() {
 
             {/* Voice */}
             <Section
-              label="Voice"
-              desc="How formally and how thoroughly your assistant speaks."
+              label="Voz"
+              desc="Como o assistente fala e se comporta."
             >
-              <Field label="Formality">
+                <Field label="Formalidade">
                 <RadioCards
                   options={FORMALITY_OPTIONS}
                   value={form.formality}
                   onChange={(v) => update("formality", v)}
                 />
               </Field>
-              <Field label="Verbosity">
+                <Field label="Verborragia">
                 <RadioCards
                   options={VERBOSITY_OPTIONS}
                   value={form.verbosity}
@@ -282,8 +307,8 @@ export default function TrainingPage() {
 
             {/* Traits */}
             <Section
-              label="Core Traits"
-              desc="Pick the traits that define your assistant's character."
+              label="Traços principais"
+              desc="Escolha os traços que definem o caráter do Jarvis."
             >
               <div className="flex flex-wrap gap-2">
                 {form.personalityTraits.map((trait) => (
@@ -298,7 +323,7 @@ export default function TrainingPage() {
                 ))}
                 {form.personalityTraits.length === 0 && (
                   <div className="text-xs text-muted-foreground italic">
-                    No traits selected. Add one below.
+                    Nenhum traço selecionado. Adicione um abaixo.
                   </div>
                 )}
               </div>
@@ -314,7 +339,7 @@ export default function TrainingPage() {
                       addTrait(newTrait);
                     }
                   }}
-                  placeholder="Add a custom trait..."
+                  placeholder="Adicionar um traço personalizado..."
                   className="jarvis-input flex-1"
                 />
                 <button
@@ -322,13 +347,13 @@ export default function TrainingPage() {
                   disabled={!newTrait.trim()}
                   className="px-3 py-2 bg-primary/10 hover:bg-primary/20 disabled:opacity-30 disabled:cursor-not-allowed text-primary border border-primary/30 rounded text-xs uppercase tracking-wider transition-all flex items-center gap-1.5"
                 >
-                  <Plus className="w-3 h-3" /> Add
+                  <Plus className="w-3 h-3" /> Adicionar
                 </button>
               </div>
 
               <div className="mt-4">
-                <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3" /> Suggested Traits
+                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+                  <Sparkles className="w-3 h-3" /> Traços sugeridos
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {PRESET_TRAITS.filter(
@@ -348,8 +373,8 @@ export default function TrainingPage() {
 
             {/* Custom Instructions */}
             <Section
-              label="Custom Directives"
-              desc="Specific rules your assistant must follow. These override defaults when in conflict."
+              label="Diretrizes personalizadas"
+              desc="Regras específicas que o assistente deve seguir."
             >
               <textarea
                 value={form.customInstructions}
@@ -362,8 +387,8 @@ export default function TrainingPage() {
 
             {/* Context Notes */}
             <Section
-              label="What Jarvis Knows About You"
-              desc="Background facts, preferences, projects, anything that helps your assistant tailor responses."
+              label="O que o Jarvis sabe sobre você"
+              desc="Fatos, preferências, projetos e contexto útil."
             >
               <textarea
                 value={form.contextNotes}
@@ -375,10 +400,10 @@ export default function TrainingPage() {
             </Section>
 
             {/* Output preferences */}
-            <Section label="Output Preferences" desc="Fine-tune the format.">
+            <Section label="Preferências de saída" desc="Ajuste o formato da resposta.">
               <ToggleRow
-                label="Use code blocks"
-                desc="Wrap code in syntax-highlighted fenced blocks."
+                label="Usar blocos de código"
+                desc="Envolver código em blocos destacados."
                 checked={form.useCodeBlocks}
                 onChange={(v) => update("useCodeBlocks", v)}
               />
@@ -389,7 +414,7 @@ export default function TrainingPage() {
               <div className="text-[11px] text-muted-foreground font-mono">
                 {savedFlash ? (
                   <span className="text-primary flex items-center gap-1.5 jarvis-glow">
-                    <Check className="w-3.5 h-3.5" /> Profile updated. Online.
+                  <Check className="w-3.5 h-3.5" /> Perfil atualizado. Online.
                   </span>
                 ) : (
                   <span>
@@ -409,7 +434,7 @@ export default function TrainingPage() {
                   disabled={updateSettings.isPending}
                   className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-all flex items-center gap-2 disabled:opacity-30"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> Revert
+                  <RotateCcw className="w-3.5 h-3.5" /> Reverter
                 </button>
                 <button
                   onClick={handleSave}
@@ -417,7 +442,7 @@ export default function TrainingPage() {
                   className="px-5 py-2 bg-primary/15 hover:bg-primary/25 border border-primary/50 hover:border-primary rounded text-xs uppercase tracking-wider text-primary jarvis-border-glow transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  {updateSettings.isPending ? "Calibrating..." : "Commit Profile"}
+                  {updateSettings.isPending ? "Calibrando..." : "Salvar perfil"}
                 </button>
               </div>
             </div>
@@ -428,7 +453,7 @@ export default function TrainingPage() {
             <Section label="Atalhos" desc="Configure o comportamento do teclado no HUD.">
               <ToggleRow
                 label="Barra de Espaço ativa o microfone"
-                desc="No HUD, pressionar Espaço inicia/para a escuta (exceto em campos de texto)."
+                desc="No HUD, pressionar Espaço inicia ou para a escuta."
                 checked={config.spacebarMic}
                 onChange={(v) => setConfig({ spacebarMic: v })}
               />

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Webhook, Mail, Calendar, Search, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
+import { Webhook, Mail, Calendar, Search, ChevronDown, ChevronUp, CheckCircle2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocalConfig } from "@/hooks/use-local-config";
 
@@ -198,7 +198,7 @@ export function N8nModule({ onAction }: Props) {
 
               {/* Voice command examples */}
               <div className="pt-1 border-t border-white/5 space-y-1">
-                <div className="text-[9px] text-muted-foreground/40 font-mono uppercase tracking-widest">Comandos de voz</div>
+                <div className="text-[9px] text-muted-foreground/40 font-mono uppercase tracking-widest">Exemplos de voz</div>
                 <div className="text-[9px] text-muted-foreground/50 font-mono space-y-0.5">
                   <div>› "manda um email para o Gabriel"</div>
                   <div>› "cria evento amanhã às 14h"</div>
