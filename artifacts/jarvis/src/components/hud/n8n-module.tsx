@@ -10,7 +10,7 @@ interface N8nAction {
   icon: React.ReactNode;
   placeholder: string;
   color: string;
-  configKey: "n8nWebhookGmail" | "n8nWebhookCalendar" | "n8nWebhookSearch";
+  configKey: "n8nWebhookGmail" | "n8nWebhookGmailRead" | "n8nWebhookCalendar" | "n8nWebhookCalendarList" | "n8nWebhookSearch";
 }
 
 const N8N_ACTIONS: N8nAction[] = [
@@ -23,12 +23,28 @@ const N8N_ACTIONS: N8nAction[] = [
     configKey: "n8nWebhookGmail",
   },
   {
+    intent: "gmail_read",
+    label: "Ler",
+    icon: <Mail className="w-3.5 h-3.5" />,
+    placeholder: "Buscar e-mails como?",
+    color: "hsl(200 90% 55%)",
+    configKey: "n8nWebhookGmailRead",
+  },
+  {
     intent: "calendar_create",
     label: "Agenda",
     icon: <Calendar className="w-3.5 h-3.5" />,
     placeholder: "Que evento criar?",
     color: "hsl(150 70% 50%)",
     configKey: "n8nWebhookCalendar",
+  },
+  {
+    intent: "calendar_list",
+    label: "Listar",
+    icon: <Calendar className="w-3.5 h-3.5" />,
+    placeholder: "Período da agenda?",
+    color: "hsl(150 70% 50%)",
+    configKey: "n8nWebhookCalendarList",
   },
   {
     intent: "web_search",
@@ -79,10 +95,10 @@ export function N8nModule({ onAction }: Props) {
           <div className={cn("text-[10px] uppercase tracking-[0.3em] font-mono", isBaseConfigured ? "text-primary" : "text-muted-foreground")}>
             Agentes N8N
           </div>
-          {isBaseConfigured ? (
+              {isBaseConfigured ? (
             <div className="flex items-center gap-1 text-[9px] text-green-400">
               <CheckCircle2 className="w-3 h-3" />
-              {configuredCount}/3
+              {configuredCount}/5
             </div>
           ) : (
             <div className="flex items-center gap-1 text-[9px] text-orange-400/70">

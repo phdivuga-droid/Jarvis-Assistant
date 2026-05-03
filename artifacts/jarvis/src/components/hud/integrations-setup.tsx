@@ -127,23 +127,37 @@ export function IntegrationsSetup({ config, setConfig }: Props) {
             />
             <ConfigField
               label="Agente Gmail (opcional)"
-              hint="URL específica para envio/leitura de e-mails"
+              hint="URL para envio de e-mails"
               value={config.n8nWebhookGmail}
-              placeholder="https://... /webhook/gmail"
+              placeholder="https://.../webhook/gmail/send"
               onChange={(v) => setConfig({ n8nWebhookGmail: v })}
+            />
+            <ConfigField
+              label="Leitura de Gmail (opcional)"
+              hint="URL para consultar e-mails"
+              value={config.n8nWebhookGmailRead}
+              placeholder="https://.../webhook/gmail/read"
+              onChange={(v) => setConfig({ n8nWebhookGmailRead: v })}
             />
             <ConfigField
               label="Agente Google Calendar (opcional)"
               hint="URL para criar e listar eventos"
               value={config.n8nWebhookCalendar}
-              placeholder="https://... /webhook/calendar"
+              placeholder="https://.../webhook/calendar/create"
               onChange={(v) => setConfig({ n8nWebhookCalendar: v })}
             />
             <ConfigField
+              label="Listagem do Calendar (opcional)"
+              hint="URL para listar eventos"
+              value={config.n8nWebhookCalendarList}
+              placeholder="https://.../webhook/calendar/list"
+              onChange={(v) => setConfig({ n8nWebhookCalendarList: v })}
+            />
+            <ConfigField
               label="Agente Busca Web (opcional)"
-              hint="URL para busca via Tavily ou similar"
+              hint="URL para busca web"
               value={config.n8nWebhookSearch}
-              placeholder="https://... /webhook/search"
+              placeholder="https://.../webhook/web/search"
               onChange={(v) => setConfig({ n8nWebhookSearch: v })}
             />
           </div>

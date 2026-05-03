@@ -120,7 +120,9 @@ export default function HudPage() {
   const webhooks = {
       base: config.n8nWebhookBase || undefined,
       gmail: config.n8nWebhookGmail || undefined,
+      gmailRead: config.n8nWebhookGmailRead || undefined,
       calendar: config.n8nWebhookCalendar || undefined,
+      calendarList: config.n8nWebhookCalendarList || undefined,
       search: config.n8nWebhookSearch || undefined,
     };
     try {

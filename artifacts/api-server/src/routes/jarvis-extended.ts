@@ -98,7 +98,7 @@ router.post("/jarvis/vision", async (req, res): Promise<void> => {
 // ─── N8N Webhook bridge ──────────────────────────────────────────────────────
 // Routes specific intents to configured N8N webhook URLs.
 // Set env vars: N8N_WEBHOOK_BASE (e.g. https://your-n8n.com/webhook)
-// Optional per-workflow overrides: N8N_WEBHOOK_GMAIL, N8N_WEBHOOK_CALENDAR, N8N_WEBHOOK_SEARCH
+// Optional per-workflow overrides: N8N_WEBHOOK_GMAIL, N8N_WEBHOOK_GMAIL_READ, N8N_WEBHOOK_CALENDAR, N8N_WEBHOOK_CALENDAR_LIST, N8N_WEBHOOK_SEARCH
 router.post("/jarvis/action", async (req, res): Promise<void> => {
   const { intent, payload, text, webhooks } = req.body ?? {};
   if (!intent) {
@@ -111,11 +111,11 @@ router.post("/jarvis/action", async (req, res): Promise<void> => {
   const base = clientWebhooks.base || process.env.N8N_WEBHOOK_BASE;
 
   const WEBHOOK_MAP: Record<string, string | undefined> = {
-    gmail_send: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
-    gmail_read: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail` : undefined),
-    calendar_create: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
-    calendar_list: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar` : undefined),
-    web_search: clientWebhooks.search || process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/search` : undefined),
+    gmail_send: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail/send` : undefined),
+    gmail_read: clientWebhooks.gmailRead || process.env.N8N_WEBHOOK_GMAIL_READ || (base ? `${base}/gmail/read` : undefined),
+    calendar_create: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar/create` : undefined),
+    calendar_list: clientWebhooks.calendarList || process.env.N8N_WEBHOOK_CALENDAR_LIST || (base ? `${base}/calendar/list` : undefined),
+    web_search: clientWebhooks.search || process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/web/search` : undefined),
     custom: process.env.N8N_WEBHOOK_CUSTOM || (base ? `${base}/custom` : undefined),
   };
 

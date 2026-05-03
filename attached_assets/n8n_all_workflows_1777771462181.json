@@ -1,0 +1,244 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "gmail/send",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Gmail Send",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 200]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "oAuth2Credential": "Google OAuth2 (Gmail)",
+        "operation": "send",
+        "resource": "message",
+        "to": "={{$json.to}}",
+        "subject": "={{$json.subject}}",
+        "text": "={{$json.text}}",
+        "html": "={{$json.html}}"
+      },
+      "name": "Gmail Send Message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [500, 200]
+    },
+    {
+      "parameters": {
+        "path": "gmail/read",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Gmail Read",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 400]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "oAuth2Credential": "Google OAuth2 (Gmail)",
+        "operation": "getAll",
+        "resource": "message",
+        "query": "={{$json.q}}",
+        "maxResults": "={{$json.maxResults}}",
+        "options": {
+          "returnAll": false
+        }
+      },
+      "name": "Gmail Read Messages",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [500, 400]
+    },
+    {
+      "parameters": {
+        "path": "calendar/create",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Calendar Create",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 600]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "oAuth2Credential": "Google OAuth2 (Calendário)",
+        "operation": "create",
+        "resource": "event",
+        "calendarId": "={{$json.calendarId}}",
+        "summary": "={{$json.summary}}",
+        "description": "={{$json.description}}",
+        "startDateTime": "={{$json.start}}",
+        "endDateTime": "={{$json.end}}",
+        "attendees": "={{$json.participantes}}",
+        "reminders": "={{$json.lembretes}}"
+      },
+      "name": "Google Calendar Create Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [500, 600]
+    },
+    {
+      "parameters": {
+        "path": "calendar/list",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Calendar List",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 800]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "oAuth2Credential": "Google OAuth2 (Calendário)",
+        "operation": "getAll",
+        "resource": "event",
+        "calendarId": "={{$json.calendarId}}",
+        "timeMin": "={{$json.timeMin}}",
+        "timeMax": "={{$json.timeMax}}",
+        "options": {
+          "returnAll": false,
+          "maxResults": "={{$json.maxResults}}"
+        }
+      },
+      "name": "Google Calendar List Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [500, 800]
+    },
+    {
+      "parameters": {
+        "path": "web/search",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Web Search",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 1000]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "method": "GET",
+        "queryParameters": [
+          {
+            "name": "q",
+            "value": "={{$json.q}}"
+          },
+          {
+            "name": "api_key",
+            "value": "={{$credentials.SerpAPI.apiKey}}"
+          },
+          {
+            "name": "num",
+            "value": "={{$json.num || 10}}"
+          }
+        ],
+        "options": {
+          "json": true
+        }
+      },
+      "name": "HTTP Request SerpAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [500, 1000]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "title",
+              "value": "={{$json.organic_results[0].title}}"
+            },
+            {
+              "name": "link",
+              "value": "={{$json.organic_results[0].link}}"
+            },
+            {
+              "name": "snippet",
+              "value": "={{$json.organic_results[0].snippet}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Extract Results",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [750, 1000]
+    }
+  ],
+  "connections": {
+    "Webhook Gmail Send": {
+      "main": [
+        [
+          {
+            "node": "Gmail Send Message",
+            "input": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Gmail Read": {
+      "main": [
+        [
+          {
+            "node": "Gmail Read Messages",
+            "input": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Calendar Create": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar Create Event",
+            "input": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Calendar List": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar List Events",
+            "input": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Web Search": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request SerpAPI",
+            "input": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request SerpAPI": {
+      "main": [
+        [
+          {
+            "node": "Extract Results",
+            "input": 0
+          }
+        ]
+      ]
+    }
+  }
+}
