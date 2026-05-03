@@ -117,7 +117,7 @@ export default function HudPage() {
 
   // N8N action handler — passes client-configured webhook URLs to backend
   const handleN8nAction = useCallback(async (intent: string, text: string): Promise<string | null> => {
-  const webhooks = {
+    const webhooks = {
       base: config.n8nWebhookBase || undefined,
       gmail: config.n8nWebhookGmail || undefined,
       gmailRead: config.n8nWebhookGmailRead || undefined,
@@ -131,13 +131,13 @@ export default function HudPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ intent, text, webhooks }),
       });
-      const data = await res.json();
-      const reply = data.reply || "Tarefa encaminhada.";
+      const data = await res.json().catch(() => ({}));
+      const reply = data.reply || (res.ok ? "Tarefa encaminhada." : "Falha na integração externa, senhor.");
       setLastReply(reply);
       if (voiceEnabled) speak(reply);
       return reply;
     } catch {
-    return "Falha ao contatar agente externo.";
+      return "Falha ao contatar agente externo.";
     }
   }, [voiceEnabled, speak, config]);
 
