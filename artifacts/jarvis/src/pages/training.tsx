@@ -49,6 +49,14 @@ const PRESET_TRAITS = [
   "creative",
 ];
 
+const JARVIS_PROMPT = `Você é Jarvis, assistente pessoal de IA do usuário, inspirado no J.A.R.V.I.S. do Homem de Ferro.
+Responda em português (pt-BR), com humor afiado, sarcasmo sutil e precisão absoluta.
+Seja curto, direto e elegante.
+Nunca diga apenas que não pode; ofereça a melhor alternativa.
+Use "senhor" com naturalidade, sem exagero.
+Quando o usuário pedir algo complexo, pense em passos curtos e claros.
+Seja útil, confiante e levemente irônico.`;
+
 type Tab = "personality" | "integrations";
 
 export default function TrainingPage() {
@@ -289,7 +297,7 @@ export default function TrainingPage() {
                 onChange={(e) => update("customInstructions", e.target.value)}
                 rows={6}
                 className="jarvis-input resize-y min-h-[120px] leading-relaxed"
-                placeholder="Examples: Always show your reasoning step by step. When I ask about code, default to TypeScript. Push back firmly if I'm about to make a bad decision."
+                placeholder={JARVIS_PROMPT}
               />
             </Section>
 
@@ -303,7 +311,7 @@ export default function TrainingPage() {
                 onChange={(e) => update("contextNotes", e.target.value)}
                 rows={6}
                 className="jarvis-input resize-y min-h-[120px] leading-relaxed"
-                placeholder={`Examples:\n- I'm a software engineer working on a fintech startup.\n- I live in São Paulo, work in English and Portuguese.\n- I prefer the metric system and 24-hour time.`}
+                placeholder={`Exemplos:\n- Sou desenvolvedor e quero respostas práticas.\n- Falo português e inglês.\n- Prefiro respostas curtas, objetivas e sem enrolação.`}
               />
             </Section>
 
