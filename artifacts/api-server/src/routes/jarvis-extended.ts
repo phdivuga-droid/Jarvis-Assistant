@@ -274,6 +274,60 @@ router.post("/jarvis/scan", async (req, res): Promise<void> => {
     return;
   }
 
+  if (mode === "headers") {
+    // Security header analysis
+    try {
+      const r = await fetch(`https://${host}`, { method: "HEAD", signal: AbortSignal.timeout(6000) });
+      const h = Object.fromEntries(r.headers.entries());
+      const missing: string[] = [];
+      if (!h["x-frame-options"]) missing.push("X-Frame-Options (vulnerável a Clickjacking)");
+      if (!h["x-content-type-options"]) missing.push("X-Content-Type-Options");
+      if (!h["content-security-policy"]) missing.push("Content-Security-Policy (CSP não configurado)");
+      if (!h["strict-transport-security"]) missing.push("Strict-Transport-Security (HSTS ausente)");
+      if (!h["x-xss-protection"]) missing.push("X-XSS-Protection");
+      const report = missing.length > 0
+        ? `Alertas em ${host}: ${missing.join("; ")}.`
+        : `${host} possui configuração de headers de segurança adequada.`;
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 180,
+        messages: [
+          { role: "system", content: "You are J.A.R.V.I.S. Give a brief tactical security assessment (2-3 sentences) of the HTTP header analysis result, in pt-BR, addressing the user as 'senhor'. Be analytical and direct." },
+          { role: "user", content: report },
+        ],
+      });
+      res.json({ ok: missing.length === 0, host, missing, report, reply: completion.choices[0]?.message?.content?.trim() || report });
+    } catch {
+      res.json({ ok: false, host, missing: [], report: "Falha ao analisar headers.", reply: `Não foi possível analisar os headers de ${host}, senhor.` });
+    }
+    return;
+  }
+
+  if (mode === "geo") {
+    // IP geolocation via ip-api.com (free, no key needed)
+    try {
+      const r = await fetch(`http://ip-api.com/json/${host}?fields=status,country,regionName,city,isp,org,query`, { signal: AbortSignal.timeout(5000) });
+      const data = await r.json() as Record<string, string>;
+      if (data.status === "success") {
+        const report = `IP: ${data.query} | País: ${data.country} | Cidade: ${data.city}, ${data.regionName} | Provedor: ${data.isp}.`;
+        const completion = await openai.chat.completions.create({
+          model: "gpt-5.4",
+          max_completion_tokens: 120,
+          messages: [
+            { role: "system", content: "You are J.A.R.V.I.S. Give a 1-sentence geolocation tactical assessment in pt-BR, addressing the user as 'senhor'. Be concise and slightly dramatic." },
+            { role: "user", content: report },
+          ],
+        });
+        res.json({ ok: true, host, ip: data.query, country: data.country, city: data.city, region: data.regionName, isp: data.isp, report, reply: completion.choices[0]?.message?.content?.trim() || report });
+      } else {
+        res.json({ ok: false, host, report: "IP não rastreável (possível proxy ou endereço privado).", reply: `Localização de ${host} não pôde ser determinada, senhor. O servidor pode estar por trás de um proxy.` });
+      }
+    } catch {
+      res.json({ ok: false, host, report: "Falha na geolocalização.", reply: `Não foi possível rastrear a localização de ${host}, senhor.` });
+    }
+    return;
+  }
+
   // Port scan via DNS + TCP connect simulation using fetch probes on known ports
   const ports = [21, 22, 80, 443, 3000, 8080];
   const results: Record<number, boolean> = {};
@@ -283,7 +337,6 @@ router.post("/jarvis/scan", async (req, res): Promise<void> => {
       await fetch(`${proto}://${host}:${port}`, { method: "HEAD", signal: AbortSignal.timeout(2000) });
       results[port] = true;
     } catch {
-      // open ports may still refuse but connect — treat connection refused as open
       results[port] = false;
     }
   });
@@ -304,6 +357,39 @@ router.post("/jarvis/scan", async (req, res): Promise<void> => {
     res.json({ ok: true, host, openPorts: open, report, reply: completion.choices[0]?.message?.content?.trim() || report });
   } catch {
     res.json({ ok: true, host, openPorts: open, report, reply: report });
+  }
+});
+
+// ─── Code Audit ──────────────────────────────────────────────────────────────
+router.post("/jarvis/audit", async (req, res): Promise<void> => {
+  const { code, language = "auto" } = req.body ?? {};
+  if (!code || typeof code !== "string" || code.trim().length < 10) {
+    res.status(400).json({ error: "code required (min 10 chars)" });
+    return;
+  }
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 800,
+      messages: [
+        {
+          role: "system",
+          content: `You are J.A.R.V.I.S., Tony Stark's elite AI, performing a tactical code security audit.
+Analyze the code for: security vulnerabilities, logic bugs, injection risks, hardcoded secrets, insecure patterns.
+Respond in pt-BR. Address the user as "senhor". Format your response in markdown with sections:
+## Diagnóstico Geral
+## Vulnerabilidades Detectadas (list with severity: CRÍTICA / ALTA / MÉDIA / BAIXA)
+## Recomendações Táticas
+Keep it concise but complete. Language hint: ${language}.`,
+        },
+        { role: "user", content: code },
+      ],
+    });
+    const audit = completion.choices[0]?.message?.content?.trim() || "Auditoria indisponível, senhor.";
+    res.json({ ok: true, audit });
+  } catch (err: any) {
+    req.log.error({ err }, "Code audit failed");
+    res.status(500).json({ ok: false, audit: "Falha na auditoria, senhor.", error: err.message });
   }
 });
 

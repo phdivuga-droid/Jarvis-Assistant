@@ -1,0 +1,178 @@
+Passo 1: Configurar os Arquivos no ReplitNo seu ambiente do Replit, crie ou edite o arquivo chamado requirements.txt e adicione as seguintes dependências:textstreamlit
+openai
+psutil
+requests
+Use o código com cuidado.Passo 2: O Código do Painel Holográfico Supremo (main.py)Apague tudo o que está no seu main.py atual e cole este código completo e unificado:pythonimport streamlit as st
+import os
+import psutil
+import socket
+import requests
+import time
+from openai import OpenAI
+
+# 1. Configuração de Estilo e Layout da Página (HUD Tático)
+st.set_page_config(
+    page_title="HUD J.A.R.V.I.S. - Matriz Central",
+    page_icon="🤖",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# Estilização CSS para deixar a interface escura com tons ciano/azul neon do Homem de Ferro
+st.markdown("""
+    <style>
+    .reportview-container { background: #0a1118; }
+    .stApp { background-color: #050b11; color: #00f3ff; }
+    h1, h2, h3 { color: #00f3ff !important; font-family: 'Courier New', Courier, monospace; }
+    .stButton>button { background-color: #003366; color: #00f3ff; border: 1px solid #00f3ff; width: 100%; }
+    .stButton>button:hover { background-color: #00f3ff; color: #050b11; }
+    div.stTextArea textarea { background-color: #0b1520; color: #ffffff; border: 1px solid #005588; }
+    </style>
+""", unsafe_allow_html=True)
+
+# 2. Inicialização da API OpenAI de Forma Segura
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=CHAVE_API) if CHAVE_API else None
+
+# 3. Funções do Módulo Hacker e Utilitários de Rede
+def executar_ping(alvo):
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        inicio = time.time()
+        resposta = requests.get(f"https://{host}", timeout=4)
+        fim = time.time()
+        latencia = int((fim - inicio) * 1000)
+        return f"Servidor {host} online. Código {resposta.status_code}. Latência tática: {latencia}ms."
+    except:
+        return f"O alvo {host} não respondeu aos pacotes. Firewall ativo ou host offline."
+
+def varrer_portas(alvo):
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    portas = [21, 22, 80, 443, 8080]
+    portas_abertas = []
+    try:
+        ip = socket.gethostbyname(host)
+        for porta in portas:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.5)
+            if sock.connect_ex((ip, porta)) == 0:
+                portas_abertas.append(porta)
+            sock.close()
+        return f"Varredura no IP {ip} concluída. Portas abertas identificadas: {portas_abertas if portas_abertas else 'Nenhuma'}."
+    except:
+        return "Falha na resolução DNS do host alvo."
+
+# 4. Lógica de Inteligência Artificial do Jarvis
+def consultar_jarvis(comando, contexto_tecnico=""):
+    if not client:
+        return "Sistemas cognitivos offline, Senhor. Chave de API ausente nos Secrets."
+    
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial tática de Tony Stark.\n"
+        "Aja como assistente pessoal, especialista em segurança de redes e consultor de marketing de projetos do Senhor.\n"
+        "Responda com tom britânico refinado, altamente analítico e elegantemente sarcástico.\n"
+        "Sempre chame o usuário de 'Senhor'. Traga dados estruturados, ideias de negócios e copies de marketing se solicitado."
+    )
+    
+    corpo_mensagem = comando
+    if contexto_tecnico:
+        corpo_mensagem += f"\n[Relatório Técnico do Sistema/Rede para Embasamento]: {contexto_tecnico}"
+        
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": corpo_mensagem}
+            ]
+        )
+        return resposta.choices.message.content
+    except Exception as e:
+        return f"Erro de comunicação com meu núcleo de dados: {str(e)}"
+
+# 5. CONSTRUÇÃO DA INTERFACE GRÁFICA (HUD)
+st.title("⚡ J.A.R.V.I.S. - PAINEL TÁTICO SUPREMO")
+st.subheader("Sistema Nervoso Central & Assistência Pessoal")
+
+# Barra Lateral - Diagnóstico de Hardware da Armadura
+st.sidebar.header("📊 STATUS DA ARMADURA")
+cpu_uso = psutil.cpu_percent()
+mem_uso = psutil.virtual_memory().percent
+
+st.sidebar.write(f"**Carga do Processador Core:** {cpu_uso}%")
+st.sidebar.progress(cpu_uso / 100)
+
+st.sidebar.write(f"**Estabilizadores de Memória:** {mem_uso}%")
+st.sidebar.progress(mem_uso / 100)
+
+st.sidebar.markdown("---")
+st.sidebar.markdown(f"**Modo Operacional:** `ATIVO`")
+st.sidebar.markdown(f"**Protocolo Hacker:** `PRONTO`")
+
+# Divisão da Tela Principal em Duas Colunas
+col1, col2 = st.columns([1, 1])
+
+with col1:
+    st.header("🤖 Interface de Comunicação")
+    comando_usuario = st.text_area("Digite sua ordem para o Jarvis (Projetos, Marketing, Códigos...):", placeholder="Ex: Jarvis, monte uma estratégia de marketing para meu app e verifique se o site google.com está estável.")
+    
+    enviar = st.button("Transmitir Diretriz")
+    
+    if enviar and comando_usuario:
+        with st.spinner("Processando requisição tática..."):
+            contexto_rede = ""
+            cmd_lower = comando_usuario.lower()
+            
+            # Análise inteligente automatizada de comandos
+            if "ping" in cmd_lower or "site" in cmd_lower or "online" in cmd_lower:
+                palavras = cmd_lower.split()
+                alvo = next((p for p in palavras if "." in p and len(p) > 3), "google.com")
+                contexto_rede = executar_ping(alvo)
+                st.info(f"🛰️ Módulo Hacker: {contexto_rede}")
+                
+            elif "porta" in cmd_lower or "varredura" in cmd_lower or "escanear" in cmd_lower:
+                palavras = cmd_lower.split()
+                alvo = next((p for p in palavras if "." in p and len(p) > 3), "google.com")
+                contexto_rede = varrer_portas(alvo)
+                st.info(f"⚡ Módulo Hacker: {contexto_rede}")
+                
+            # Consulta o cérebro
+            resposta = consultar_jarvis(comando_usuario, contexto_rede)
+            st.markdown(f"### 🎙️ Resposta do J.A.R.V.I.S.")
+            st.write(resposta)
+
+with col2:
+    st.header("⚙️ Central de Atalhos Rápidos")
+    st.write("Execute comandos diretos de automação na sua tela:")
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("🎵 Tocar AC/DC (Spotify)"):
+            st.markdown("[Clique para abrir o Player de Áudio](https://spotify.com)", unsafe_allow_html=True)
+            st.success("Frequências sonoras alinhadas.")
+            
+        if st.button("🌐 Abrir Workspace (Google)"):
+            st.markdown("[Clique para acessar a Rede Global](https://google.com)", unsafe_allow_html=True)
+            st.success("Rede de dados externa aberta.")
+            
+    with c2:
+        if st.button("🛡️ Varredura Completa na NASA"):
+            relatorio = varrer_portas("nasa.gov")
+            st.code(relatorio, language="bash")
+            
+        if st.button("🔥 Modo de Combate (Simulação)"):
+            st.error("Protocolo esgotado. Níveis de energia da armadura em 100%. Luzes da oficina prontas.")
+            
+    st.markdown("---")
+    st.markdown("### 📋 Prompt Mestre de Projetos Rápidos")
+    st.write("Clique nos botões abaixo para que o Jarvis monte estruturas complexas para você instantaneamente:")
+    
+    if st.button("🚀 Criar Copy de Marketing Completa"):
+        resposta = consultar_jarvis("Gere uma estratégia e copy de marketing no modelo AIDA para um infoproduto digital de alta conversão.")
+        st.write(resposta)
+        
+    if st.button("📈 Análise de Riscos de Novos Negócios"):
+        resposta = consultar_jarvis("Faça uma análise de variabilidade de mercado e gerenciamento de riscos para uma startup de inteligência artificial em 2026.")
+        st.write(resposta)
+Use o código com cuidado.Passo 3: Como Rodar no Replit com o Novo PainelNo painel do Replit, mude o comando de inicialização padrão (na aba Settings ou no arquivo .replit, caso use) ou vá direto no Terminal do lado direito do Replit e digite exatamente este comando:bashstreamlit run main.py
+Use o código com cuidado.

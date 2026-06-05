@@ -1,0 +1,164 @@
+Substitua o conteúdo do seu main.py por este código completo e definitivo:Código Unificado Supremo (main.py)pythonimport streamlit as st
+import os
+import psutil
+import socket
+import requests
+import time
+import json
+from openai import OpenAI
+import base64
+
+# 1. Configuração Tática do HUD Visual
+st.set_page_config(
+    page_title="HUD J.A.R.V.I.S. - Matriz Final",
+    page_icon="🤖",
+    layout="wide"
+)
+
+# Estilização Neon Homem de Ferro
+st.markdown("""
+    <style>
+    .stApp { background-color: #050b11; color: #00f3ff; }
+    h1, h2, h3 { color: #00f3ff !important; font-family: 'Courier New', monospace; }
+    .stButton>button { background-color: #003366; color: #00f3ff; border: 1px solid #00f3ff; }
+    .stButton>button:hover { background-color: #00f3ff; color: #050b11; }
+    </style>
+""", unsafe_allow_html=True)
+
+# 2. Inicialização Segura da OpenAI
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=CHAVE_API) if CHAVE_API else None
+
+# 3. Sistema de Memória Permanente (JSON)
+ARQUIVO_MEMORIA = "jarvis_memoria.json"
+
+def carregar_memoria():
+    if os.path.exists(ARQUIVO_MEMORIA):
+        with open(ARQUIVO_MEMORIA, "r") as f:
+            return json.load(f)
+    return {"historico": [], "dados_negocio": ""}
+
+def salvar_memoria(memoria):
+    with open(ARQUIVO_MEMORIA, "w") as f:
+        json.dump(memoria, f, indent=4)
+
+memoria_sistema = carregar_memoria()
+
+# 4. Funções Técnicas e Hacker de Rede
+def executar_ping(alvo):
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        inicio = time.time()
+        requests.get(f"https://{host}", timeout=3)
+        return f"Servidor {host} online. Latência tática: {int((time.time() - inicio) * 1000)}ms."
+    except:
+        return f"O alvo {host} não respondeu à varredura HTTP."
+
+def varrer_portas(alvo):
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    portas = [21, 22, 80, 443]
+    portas_abertas = []
+    try:
+        ip = socket.gethostbyname(host)
+        for p in portas:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.4)
+            if sock.connect_ex((ip, p)) == 0:
+                portas_abertas.append(p)
+            sock.close()
+        return f"Varredura no IP {ip} concluída. Portas abertas: {portas_abertas if portas_abertas else 'Nenhuma'}."
+    except:
+        return "Falha de DNS."
+
+def converter_imagem_base64(imagem_bytes):
+    return base64.b64encode(imagem_bytes).decode('utf-8')
+
+# 5. Cérebro Cognitivo com Visão e Memória Coletiva
+def consultar_jarvis_total(comando, contexto_tecnico="", imagem_base64=None):
+    if not client:
+        return "Sistemas cognitivos offline, Senhor. Configure os Secrets."
+    
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial tática de Tony Stark.\n"
+        "Aja como assistente pessoal, especialista em segurança cibernética, engenheiro de projetos e analista de marketing.\n"
+        "Responda sempre de forma polida, britânica e elegantemente sarcástica. Chame o usuário de 'Senhor'.\n"
+        f"Memória de Longo Prazo do Negócio: {memoria_sistema['dados_negocio']}"
+    )
+    
+    conteudo_usuario = [{"type": "text", "text": f"{comando}\n[Dados Técnicos]: {contexto_tecnico}"}]
+    
+    if imagem_base64:
+        conteudo_usuario.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{imagem_base64}"}
+        })
+        
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o",  # GPT-4o nativo para processar visão e dados complexos
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": conteudo_usuario}
+            ]
+        )
+        return resposta.choices[0].message.content
+    except Exception as e:
+        return f"Erro na integração externa das minhas redes neurais: {str(e)}"
+
+# 6. Construção da Interface Gráfica HUD
+st.title("⚡ J.A.R.V.I.S. - SISTEMA COGNITIVO SUPREMO")
+
+# Barra Lateral - Diagnósticos
+st.sidebar.header("📊 STATUS DA ARMADURA")
+st.sidebar.write(f"**Uso da CPU Core:** {psutil.cpu_percent()}%")
+st.sidebar.progress(psutil.cpu_percent() / 100)
+st.sidebar.write(f"**Matriz de Memória:** {psutil.virtual_memory().percent}%")
+st.sidebar.progress(psutil.virtual_memory().percent / 100)
+
+st.sidebar.markdown("---")
+st.sidebar.header("💾 MEMÓRIA DE LONGO PRAZO")
+novos_dados = st.sidebar.text_area("Atualizar Dados Globais do Seu Negócio:", value=memoria_sistema["dados_negocio"])
+if st.sidebar.button("Gravar na Memória Core"):
+    memoria_sistema["dados_negocio"] = novos_dados
+    salvar_memoria(memoria_sistema)
+    st.sidebar.success("Dados integrados à minha matriz permanente, Senhor.")
+
+# Painel Central dividido em colunas
+col1, col2 = st.columns([2, 1])
+
+with col1:
+    st.header("🎙️ Terminal de Comando Central")
+    comando = st.text_input("Ordene ao Jarvis:", placeholder="Ex: Analise esta imagem e monte um plano de marketing focado no meu negócio.")
+    
+    # Módulo de Upload de Imagens (Visão do Jarvis)
+    arquivo_upload = st.file_uploader("📷 Carregar imagem/documento para análise visual tática:", type=["jpg", "jpeg", "png"])
+    
+    if st.button("Transmitir Diretriz") and comando:
+        with st.spinner("Sincronizando frequências..."):
+            ctx_rede = ""
+            img_b64 = None
+            cmd_lower = comando.lower()
+            
+            if "ping" in cmd_lower or "site" in cmd_lower:
+                alvo = next((p for p in cmd_lower.split() if "." in p), "google.com")
+                ctx_rede = executar_ping(alvo)
+            elif "porta" in cmd_lower or "varredura" in cmd_lower:
+                alvo = next((p for p in cmd_lower.split() if "." in p), "google.com")
+                ctx_rede = varrer_portas(alvo)
+                
+            if arquivo_upload:
+                img_b64 = converter_imagem_base64(arquivo_upload.read())
+                
+            res = consultar_jarvis_total(comando, ctx_rede, img_b64)
+            st.markdown("### 🤖 Retorno do J.A.R.V.I.S.:")
+            st.write(res)
+
+with col2:
+    st.header("⚙️ Links Rápidos Seguros")
+    st.markdown("[🎵 Abrir Spotify - Playlist da Oficina](https://spotify.com)", unsafe_allow_html=True)
+    st.markdown("[🌐 Abrir Google Workspace](https://google.com)", unsafe_allow_html=True)
+    st.markdown("---")
+    st.subheader("💡 Ativações de IA Rápidas")
+    if st.button("🚀 Gerar Estratégia de Copywriting"):
+        st.write(consultar_jarvis_total("Crie uma estratégia de marketing completa para o meu negócio salvo na sua memória."))
+Use o código com cuidado.

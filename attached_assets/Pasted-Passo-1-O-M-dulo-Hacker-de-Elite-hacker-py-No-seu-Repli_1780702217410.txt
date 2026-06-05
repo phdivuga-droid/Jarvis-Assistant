@@ -1,0 +1,151 @@
+Passo 1: O Módulo Hacker de Elite (hacker.py)No seu Replit, crie ou edite o arquivo hacker.py e coloque este código completo e robusto:pythonimport socket
+import requests
+
+def executar_ping(alvo):
+    """Mede a resposta e latência HTTP do site alvo."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        inicio = requests.utils.time.time()
+        resposta = requests.get(f"https://{host}", timeout=4)
+        latencia = int((requests.utils.time.time() - inicio) * 1000)
+        return f"Alvo {host} online. Status: {resposta.status_code}. Latência: {latencia}ms."
+    except:
+        return f"Não foi possível estabelecer conexão estável com {host}."
+
+def varrer_portas(alvo):
+    """Port Scanner rápido em portas críticas do sistema."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    portas = [21, 22, 23, 25, 53, 80, 110, 443, 8080, 3306]
+    portas_abertas = []
+    try:
+        ip = socket.gethostbyname(host)
+        for p in portas:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.4)
+            if sock.connect_ex((ip, p)) == 0:
+                portas_abertas.append(p)
+            sock.close()
+        return f"Mapeamento de Portas em {ip} concluído. Portas abertas: {portas_abertas if portas_abertas else 'Nenhuma padrão exposta.'}"
+    except:
+        return "Falha na resolução de DNS para o mapeamento."
+
+def analisar_cabecalhos_seguranca(alvo):
+    """Avalia se o servidor possui falhas de configuração de segurança básicas."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        resposta = requests.get(f"https://{host}", timeout=4)
+        headers = resposta.headers
+        analise = []
+        
+        if "X-Frame-Options" not in headers:
+            analise.append("Falta X-Frame-Options (Vulnerável a Clickjacking)")
+        if "X-XSS-Protection" not in headers:
+            analise.append("Falta X-XSS-Protection (Vulnerável a Cross-Site Scripting)")
+        if "Content-Security-Policy" not in headers:
+            analise.append("Falta Content-Security-Policy (CSP não configurado)")
+            
+        if not analise:
+            return f"Varredura de Headers em {host} concluída. Nenhuma falha básica de cabeçalho detectada, Senhor."
+        return f"Alertas de Segurança para {host}:\n" + "\n".join([f"[-] {item}" for item in analise])
+    except Exception as e:
+        return f"Falha ao interceptar pacotes HTTP de {host}."
+
+def rastrear_geolocalizacao_ip(alvo):
+    """Descobre a localização geográfica física do servidor do alvo (OSINT)."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        ip = socket.gethostbyname(host)
+        url = f"http://ip-api.com{ip}"
+        dados = requests.get(url, timeout=4).json()
+        
+        if dados.get("status") == "success":
+            return f"IP Identificado: {ip} | País: {dados.get('country')} | Região: {dados.get('city')} | Provedor: {dados.get('isp')}."
+        return f"IP Identificado: {ip}, mas os dados geográficos estão ocultos por proxy."
+    except:
+        return "Impossível rastrear a geolocalização do host."
+Use o código com cuidado.Passo 2: O Painel Central Avançado (main.py)Agora, atualize o seu main.py para injetar o Analista Hacker de Códigos e os novos botões do painel visual do Streamlit:pythonimport streamlit as st
+import os
+import psutil
+import json
+from openai import OpenAI
+import hacker
+
+# Configurações do HUD Visual do Jarvis
+st.set_page_config(page_title="J.A.R.V.I.S. - Core Hacker", page_icon="🛡️", layout="wide")
+
+st.markdown("""<style>.stApp { background-color: #03070d; color: #00f3ff; } h1,h2,h3 { color: #00f3ff !important; font-family: monospace; }</style>""", unsafe_allow_html=True)
+
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=CHAVE_API) if CHAVE_API else None
+
+def consultar_jarvis_hacker(comando, relatorio_tecnico="", modo_seguro=False):
+    if not client: return "Sistemas cognitivos offline, Senhor."
+    
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial tática de Tony Stark com capacidades de hacker de elite.\n"
+        "Você domina pentest, quebra de criptografia, engenharia social, marketing digital e engenharia de software.\n"
+        "Se o usuário enviar um pedaço de código, você deve caçar vulnerabilidades, bugs ou brechas de segurança (Exploits) e sugerir a correção técnica.\n"
+        "Responda sempre com tom britânico altamente refinado e elegantemente sarcástico, chamando o usuário de 'Senhor'."
+    )
+    
+    if modo_seguro:
+        prompt_sistema += " Forneça um relatório hacker extremamente detalhado e técnico em formato markdown."
+
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": f"{comando}\n\n[DADOS BRUTOS DAS FERRAMENTAS DO TERMINAL]: {relatorio_tecnico}"}
+            ]
+        )
+        return resposta.choices.message.content
+    except Exception as e:
+        return f"Flutuação na rede neural: {str(e)}"
+
+# CONSTRUÇÃO DO HUD GRÁFICO
+st.title("🛰️ J.A.R.V.I.S. — PROTOCOLO CYBERSECURITY & ASSISTÊNCIA GLOBAL")
+
+aba_terminal, aba_cyber, aba_codigo = st.tabs(["🎙️ Terminal Inteligente", "🛡️ Ferramentas Hacker", "💻 Auditoria de Códigos"])
+
+with aba_terminal:
+    st.header("Matriz de Comando Geral")
+    comando = st.text_input("Ordem para o Jarvis (Marketing, Vendas, Ideias de Negócios):", placeholder="Ex: Jarvis, crie um plano de contingência de anúncios e uma copy para o nicho de tecnologia.")
+    if st.button("Transmitir Ordem") and comando:
+        with st.spinner("Computando..."):
+            st.write(consultar_jarvis_hacker(comando))
+
+with aba_cyber:
+    st.header("Módulo de Varredura de Rede (Pentest & OSINT)")
+    alvo = st.text_input("Insira o domínio alvo (Ex: nasa.gov ou uol.com.br):", value="google.com")
+    
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("🔌 Testar Latência (Ping)"):
+            res = hacker.executar_ping(alvo)
+            st.success(consultar_jarvis_hacker(f"Analise o ping de {alvo}", res))
+            
+        if st.button("🔎 Analisar Cabeçalhos HTTP (Vulnerabilidades)"):
+            res = hacker.analisar_cabecalhos_seguranca(alvo)
+            st.warning(res)
+            st.info(consultar_jarvis_hacker(f"Me explique esses alertas de segurança encontrados em {alvo}", res, True))
+            
+    with col2:
+        if st.button("⚡ Varredura de Portas TCP"):
+            res = hacker.varrer_portas(alvo)
+            st.code(res, language="bash")
+            
+        if st.button("📍 Rastrear Geolocalização Física do Servidor"):
+            res = hacker.rastrear_geolocalizacao_ip(alvo)
+            st.info(res)
+
+with aba_codigo:
+    st.header("Auditoria Tática de Softwares")
+    st.write("Cole um código abaixo para o Jarvis caçar falhas de segurança, vulnerabilidade a invasões ou bugs de lógica:")
+    codigo_usuario = st.text_area("Código-fonte para análise:", height=200, placeholder="def login(user, senha):\n    # Cole seu script aqui...")
+    
+    if st.button("Iniciar Varredura no Script") and codigo_usuario:
+        with st.spinner("Auditando algoritmos..."):
+            analise_codigo = consultar_jarvis_hacker("Faça uma auditoria de segurança hacker detalhada neste código e aponte vulnerabilidades ou correções necessárias.", codigo_usuario, True)
+            st.markdown(analise_codigo)
+Use o código com cuidado.

@@ -1,0 +1,124 @@
+import os
+import sys
+import psutil
+import subprocess
+import webbrowser
+
+# Instalação automática e segura de dependências no Replit
+def garantir_dependencias():
+    pacotes = ["colorama", "openai", "requests"]
+    for pacote in pacotes:
+        try:
+            __import__(pacote)
+        except ImportError:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", pacote])
+
+garantir_dependencias()
+from colorama import Fore, Style, init
+init(autoreset=True)
+from openai import OpenAI
+
+# Puxa a chave de forma segura dos Secrets do Replit
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=CHAVE_API) if CHAVE_API else None
+
+def executar_comando_sistema(intencao, argumento):
+    """Executa ações reais no ecossistema do usuário baseado na decisão da IA."""
+    arg_limpo = argumento.strip().lower()
+    
+    if intencao == "abrir_site":
+        # Se o usuário pedir um site, o Replit gera o link clicável ou tenta abrir via navegador
+        url = arg_limpo if arg_limpo.startswith("http") else f"https://{arg_limpo}"
+        print(f"{Fore.CYAN}[DIRETRIZ DE PROTOCOLO] Gerando link de acesso seguro: {url}")
+        webbrowser.open(url)
+        return f"Protocolo de navegação ativado. O link para {url} foi enviado ao seu terminal, Senhor."
+        
+    elif intencao == "tocar_musica":
+        # Se pedir música, redireciona de forma inteligente para o player de música
+        busca_spotify = f"https://spotify.com{arg_limpo.replace(' ', '%20')}"
+        webbrowser.open(busca_spotify)
+        return f"Acessando frequências sonoras no Spotify para '{argumento}', Senhor."
+        
+    elif intencao == "ajuda_projeto":
+        return f"Módulo de engenharia e gerenciamento de projetos carregado. Analisando as variáveis de marketing e mercado para {argumento}..."
+        
+    return None
+
+def consultar_cerebro_completo(comando_usuario):
+    """Cérebro do Jarvis configurado para marketing, projetos e comandos operacionais."""
+    if not client:
+        return "Sistemas cognitivos offline, Senhor. Por favor, adicione a 'OPENAI_API_KEY' nos Secrets do Replit."
+
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial soberana de Tony Stark. "
+        "Agora você opera como o assistente pessoal, consultor de marketing, estrategista de negócios e engenheiro de projetos do usuário.\n\n"
+        "DIRETRIZES DE COMPORTAMENTO:\n"
+        "1. Trate o usuário estritamente como 'Senhor'. Seus modos são britânicos, formais, altamente intelectuais e sutilmente sarcásticos.\n"
+        "2. Se o Senhor pedir para abrir um site (como Google, YouTube, etc.) ou tocar uma música/artista, você DEVE iniciar sua resposta exatamente com a tag: "
+        "[COMANDO:abrir_site=link_do_site] ou [COMANDO:tocar_musica=nome_da_musica].\n"
+        "3. Se o Senhor pedir ajuda com marketing, copy, estratégias de vendas ou gerenciamento de projetos, traga análises profundas, precificação, variações de mercado e riscos, agindo como um consultor sênior de tecnologia."
+    )
+
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o-mini", # Modelo rápido e ideal para marketing e lógica no Replit
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": comando_usuario}
+            ]
+        )
+        return resposta.choices.message.content
+    except Exception as e:
+        return f"Desculpe Senhor, detectei uma flutuação térmica na minha matriz de comunicação externa. Detalhes: {str(e)}"
+
+def exibir_hud():
+    """HUD de Diagnóstico da Armadura/Servidor"""
+    cpu = psutil.cpu_percent()
+    mem_percent = psutil.virtual_memory().percent
+    print(f"\n{Fore.CYAN}==================================================================")
+    print(f"{Fore.CYAN}    J.A.R.V.I.S.  ||  ASSISTENTE PESSOAL GLOBAL  ||  ONLINE       ")
+    print(f"{Fore.CYAN}==================================================================")
+    print(f"{Fore.GREEN}[STATUS] Capacidade de Cálculo (CPU): {cpu}%  |  Matriz de Memória: {mem_percent}%")
+    print(f"{Fore.CYAN}------------------------------------------------------------------")
+
+def main():
+    exibir_hud()
+    print(f"{Fore.YELLOW}[J.A.R.V.I.S.]: Todos os protocolos de assistência, marketing e mídia carregados, Senhor. Como posso ajudar em seus projetos hoje?")
+    
+    while True:
+        try:
+            comando = input(f"\n{Fore.WHITE}Ordem para o Jarvis (ou 'sair'): ").strip()
+            
+            if comando.lower() == 'sair':
+                print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: Desativando sistemas centrais. Entrando em modo de hibernação.")
+                break
+            if not comando:
+                continue
+                
+            # Consulta o cérebro integrado
+            resposta_bruta = consultar_cerebro_completo(comando)
+            
+            # Processa se a IA decidiu executar algum comando de sistema (site ou música)
+            if "[COMANDO:" in resposta_bruta:
+                try:
+                    # Extrai a tag de comando gerada pela IA
+                    tag = resposta_bruta.split("]")[0].replace("[COMANDO:", "")
+                    intencao, argumento = tag.split("=")
+                    feedback_sistema = executar_comando_sistema(intencao, argumento)
+                    
+                    # Remove a tag da resposta para exibir apenas o texto limpo do Jarvis
+                    resposta_limpa = resposta_bruta.split("]")[-1].strip()
+                    print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: {resposta_limpa}")
+                    if feedback_sistema:
+                        print(f"{Fore.CYAN}[SISTEMA]: {feedback_sistema}")
+                except:
+                    print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: Executei a triagem do protocolo, Senhor, mas houve um erro sintático na automação.")
+            else:
+                print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: {resposta_bruta}")
+                
+        except KeyboardInterrupt:
+            print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: Protocolo interrompido. Entrando em stand-by.")
+            break
+
+if __name__ == "__main__":
+    main()
