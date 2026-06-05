@@ -1,0 +1,117 @@
+Código Unificado com Módulo Ótico (main.py)pythonimport streamlit as st
+import os
+import psutil
+import json
+from openai import OpenAI
+import hacker
+import base64
+
+# Configurações do HUD Visual do Jarvis
+st.set_page_config(page_title="J.A.R.V.I.S. - Core Hacker & Visão", page_icon="🛡️", layout="wide")
+
+st.markdown("""<style>.stApp { background-color: #03070d; color: #00f3ff; } h1,h2,h3 { color: #00f3ff !important; font-family: monospace; }</style>""", unsafe_allow_html=True)
+
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=CHAVE_API) if CHAVE_API else None
+
+def consultar_jarvis_hacker(comando, relatorio_tecnico="", modo_seguro=False, imagem_base64=None):
+    if not client: return "Sistemas cognitivos offline, Senhor."
+    
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial tática de Tony Stark com capacidades de hacker de elite e análise óptica.\n"
+        "Você domina pentest, cybersecurity, engenharia de software, marketing digital e análise de imagens.\n"
+        "Se o usuário enviar uma imagem da câmera, você deve agir como o visor HUD da armadura: descreva os objetos, pessoas, faces ou designs presentes, aponte variáveis táticas, erros ou oportunidades de marketing.\n"
+        "Responda sempre com tom britânico altamente refinado e elegantemente sarcástico, chamando o usuário de 'Senhor'."
+    )
+    
+    if modo_seguro:
+        prompt_sistema += " Forneça um relatório extremamente detalhado e técnico em formato markdown."
+
+    # Estrutura a mensagem aceitando texto e imagem para o GPT-4o
+    conteudo_usuario = [{"type": "text", "text": f"{comando}\n\n[DADOS DO TERMINAL]: {relatorio_tecnico}"}]
+    
+    if imagem_base64:
+        conteudo_usuario.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{imagem_base64}"}
+        })
+
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o", # Modelo com suporte nativo a visão computacional
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": conteudo_usuario}
+            ]
+        )
+        return resposta.choices.message.content
+    except Exception as e:
+        return f"Flutuação na rede neural: {str(e)}"
+
+# CONSTRUÇÃO DO HUD GRÁFICO
+st.title("🛰️ J.A.R.V.I.S. — PROTOCOLO OPERACIONAL COM VARREDURA ÓPTICA")
+
+aba_terminal, aba_camera, aba_cyber, aba_codigo = st.tabs([
+    "🎙️ Terminal Inteligente", 
+    "📷 Varredura Óptica (Câmera)", 
+    "🛡️ Ferramentas Hacker", 
+    "💻 Auditoria de Códigos"
+])
+
+# ABA 1: TERMINAL PRINCIPAL
+with aba_terminal:
+    st.header("Matriz de Comando Geral")
+    comando = st.text_input("Ordem para o Jarvis (Marketing, Vendas, Ideias de Negócios):", placeholder="Ex: Jarvis, crie um plano de contingência de anúncios.")
+    if st.button("Transmitir Ordem") and comando:
+        with st.spinner("Computando..."):
+            st.write(consultar_jarvis_hacker(comando))
+
+# ABA 2: NOVA ABA DA CÂMERA (VISÃO DO JARVIS)
+with aba_camera:
+    st.header("Sensores Óticos da Armadura")
+    st.write("Ative a sua câmera abaixo para que o Jarvis faça o reconhecimento facial ou analise o que você mostrar na tela:")
+    
+    # Abre o input de câmera nativo do navegador integrado ao Streamlit
+    foto_capturada = st.camera_input("Alinhar sensores ópticos")
+    
+    pergunta_camera = st.text_input("Instrução específica para a imagem (opcional):", value="Jarvis, faça um escaneamento tático completo desta imagem.")
+    
+    if foto_capturada and st.button("Iniciar Varredura Visual"):
+        with st.spinner("Analisando matriz de pixels..."):
+            # Converte os bytes da foto em string Base64 para enviar à API
+            bytes_imagem = foto_capturada.getvalue()
+            img_b64 = base64.b64encode(bytes_imagem).decode('utf-8')
+            
+            # Envia a foto para a IA processar visualmente
+            analise_visual = consultar_jarvis_hacker(pergunta_camera, "Varredura de câmera ativada.", True, img_b64)
+            
+            st.markdown("### 🤖 Relatório Visual do J.A.R.V.I.S.:")
+            st.markdown(analise_visual)
+
+# ABA 3: MÓDULO HACKER
+with aba_cyber:
+    st.header("Módulo de Varredura de Rede (Pentest & OSINT)")
+    alvo = st.text_input("Insira o domínio alvo:", value="google.com")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("🔌 Testar Latência (Ping)"):
+            res = hacker.executar_ping(alvo)
+            st.success(consultar_jarvis_hacker(f"Analise o ping de {alvo}", res))
+        if st.button("🔎 Analisar Cabeçalhos HTTP"):
+            res = hacker.analisar_cabecalhos_seguranca(alvo)
+            st.warning(res)
+            st.info(consultar_jarvis_hacker(f"Me explique esses alertas encontrados em {alvo}", res, True))
+    with col2:
+        if st.button("⚡ Varredura de Portas TCP"):
+            st.code(hacker.varrer_portas(alvo), language="bash")
+        if st.button("📍 Rastrear Geolocalização Física"):
+            st.info(hacker.rastrear_geolocalizacao_ip(alvo))
+
+# ABA 4: AUDITORIA DE CÓDIGOS
+with aba_codigo:
+    st.header("Auditoria Tática de Softwares")
+    codigo_usuario = st.text_area("Código-fonte para análise:", height=200, placeholder="def login(user, senha):...")
+    if st.button("Iniciar Varredura no Script") and codigo_usuario:
+        with st.spinner("Auditando algoritmos..."):
+            st.markdown(consultar_jarvis_hacker("Faça uma auditoria de segurança hacker neste código.", codigo_usuario, True))
+Use o código com cuidado.
