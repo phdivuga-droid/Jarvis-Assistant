@@ -35,6 +35,7 @@ import { VisionModule } from "@/components/hud/vision-module";
 import { N8nModule } from "@/components/hud/n8n-module";
 import { TacticalScanModule } from "@/components/hud/tactical-scan-module";
 import { BusinessMemoryModule } from "@/components/hud/business-memory-module";
+import { SystemHealthPanel } from "@/components/hud/system-health-panel";
 import { TaskPlanner, type PlanStep } from "@/components/hud/task-planner";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
 import { useWakeWord } from "@/hooks/use-wake-word";
@@ -401,6 +402,8 @@ export default function HudPage() {
           <span>{hud?.commandsToday ?? 0} comandos hoje</span>
         </div>
       </div>
+
+      <SystemHealthPanel />
 
       <div className="flex-1 grid grid-cols-12 gap-3 p-3 overflow-hidden">
         {/* Left column */}

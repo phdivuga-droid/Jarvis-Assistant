@@ -135,4 +135,64 @@ router.post("/jarvis/autonomy/run", async (req, res): Promise<void> => {
   }
 });
 
+// ─── GET system health diagnostics ──────────────────────────────────────────
+router.get("/jarvis/system-health", async (req, res): Promise<void> => {
+  const checks: {
+    id: string;
+    label: string;
+    ok: boolean;
+    detail: string;
+  }[] = [];
+
+  // 1. Database connectivity
+  try {
+    await db.select().from(jarvisSettings).where(eq(jarvisSettings.id, 1));
+    checks.push({ id: "db", label: "Banco de Dados", ok: true, detail: "PostgreSQL conectado." });
+  } catch {
+    checks.push({ id: "db", label: "Banco de Dados", ok: false, detail: "Falha na conexao com o banco." });
+  }
+
+  // 2. OpenAI API key present (we test via a trivial models list call)
+  const hasOpenAiKey = !!(
+    process.env["OPENAI_API_KEY"] ||
+    process.env["REPLIT_OPENAI_API_KEY"] ||
+    process.env["OPENAI_BASE_URL"]
+  );
+  if (hasOpenAiKey) {
+    try {
+      await openai.models.list();
+      checks.push({ id: "openai", label: "OpenAI API", ok: true, detail: "Chave valida e conectada." });
+    } catch {
+      checks.push({ id: "openai", label: "OpenAI API", ok: false, detail: "Chave configurada mas nao autenticada. Verifique o valor em Secrets." });
+    }
+  } else {
+    checks.push({ id: "openai", label: "OpenAI API", ok: false, detail: "Chave OPENAI_API_KEY nao encontrada nos Secrets." });
+  }
+
+  // 3. Business memory configured
+  const settings = await getOrInitSettings().catch(() => null);
+  const hasMemory = !!(settings?.businessMemory?.trim());
+  checks.push({
+    id: "memory",
+    label: "Memoria de Negocio",
+    ok: hasMemory,
+    detail: hasMemory
+      ? "Contexto de negocio configurado e ativo."
+      : "Nenhum dado salvo ainda. Acesse o modulo Memoria de Negocio no HUD.",
+  });
+
+  // 4. Autonomy loop
+  checks.push({
+    id: "autonomy",
+    label: "Loop de Autonomia",
+    ok: settings?.autonomyEnabled ?? false,
+    detail: settings?.autonomyEnabled
+      ? `Ativo. Intervalo: ${settings?.autonomyIntervalHours}h. Webhook: ${settings?.autonomyWebhook ? "configurado" : "nao configurado"}.`
+      : "Desativado. Ative no modulo Memoria de Negocio > aba Autonomia.",
+  });
+
+  const allOk = checks.every((c) => c.ok);
+  res.json({ ok: allOk, checks });
+});
+
 export default router;
