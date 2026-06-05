@@ -1,0 +1,2451 @@
+PROJETO NEXUS — DESCRIÇÃO MESTRE COMPLETA
+
+O QUE É O NEXUS
+
+O Nexus é um assistente pessoal inteligente universal, criado para ser meu principal ajudante em praticamente qualquer tarefa.
+
+Ele não é limitado a apenas uma função.
+
+Ele deve funcionar como:
+
+Nexus = assistente pessoal + operador digital + tutor técnico + guia visual + automador inteligente + sistema de auto-correção + pesquisador inteligente
+
+O objetivo do Nexus é ser capaz de:
+
+entender qualquer coisa que eu fale
+
+conversar comigo naturalmente
+
+responder por voz
+
+responder por texto
+
+aprender meu jeito de falar
+
+lembrar contexto
+
+lembrar preferências
+
+executar tarefas digitais
+
+automatizar processos
+
+pesquisar qualquer assunto
+
+analisar minha tela
+
+analisar objetos pela câmera
+
+identificar elementos
+
+detectar erros
+
+corrigir problemas
+
+me ensinar
+
+me orientar passo a passo
+
+me ajudar em projetos físicos
+
+me ajudar em programação
+
+me ajudar com automações
+
+agir por mim quando autorizado
+
+manter seu próprio funcionamento saudável
+
+==================================================
+
+1. CONVERSAR E ENTENDER VOCÊ
+==================================================
+
+
+
+O Nexus deve ser capaz de conversar comigo de forma natural.
+
+Ele deve:
+
+ouvir minha voz
+
+entender qualquer jeito que eu falar
+
+entender frases incompletas
+
+entender erros de fala
+
+entender erros de digitação
+
+entender gírias
+
+entender abreviações
+
+entender contexto
+
+entender intenção
+
+responder por voz
+
+responder por texto
+
+lembrar assuntos anteriores
+
+aprender meu jeito de falar
+
+adaptar-se ao meu estilo
+
+Exemplos:
+
+“Faz isso pra mim.”
+“Me ajuda nisso.”
+“Troca aquela parte.”
+“Faz igual ao outro.”
+“Agora melhora.”
+
+Mesmo assim ele deve entender minha intenção corretamente.
+
+Se houver dúvida, deve perguntar antes de agir.
+
+Exemplo:
+
+“Você quer editar o atual ou criar um novo?”
+
+==================================================
+2. FAZER TAREFAS DIGITAIS EM QUALQUER LUGAR
+
+O Nexus deve conseguir trabalhar em praticamente qualquer aplicativo, site ou ferramenta.
+
+Exemplos:
+
+abrir aplicativos
+
+abrir sites
+
+navegar
+
+clicar
+
+digitar
+
+preencher formulários
+
+criar documentos
+
+editar documentos
+
+criar apresentações
+
+criar planilhas
+
+resumir informações
+
+organizar arquivos
+
+mover arquivos
+
+baixar arquivos
+
+enviar emails
+
+enviar mensagens
+
+configurar ferramentas
+
+corrigir códigos
+
+gerar conteúdos
+
+criar projetos
+
+usar qualquer IA que eu pedir
+
+Ferramentas possíveis:
+
+Canva
+
+ChatGPT
+
+Gemini
+
+n8n
+
+navegadores
+
+aplicativos locais
+
+==================================================
+3. MOSTRAR TUDO O QUE ESTÁ FAZENDO (MODO EXECUÇÃO VISÍVEL)
+
+Eu quero acompanhar tudo que o Nexus estiver fazendo.
+
+Ele deve:
+
+mostrar cada passo ao vivo
+
+mostrar cada clique
+
+mostrar cada mudança
+
+mostrar cada decisão
+
+explicar o que está fazendo
+
+mostrar barra de progresso
+
+permitir que eu interrompa
+
+permitir que eu altere algo durante a execução
+
+Exemplo:
+
+“Estou abrindo a ferramenta.”
+“Agora estou configurando.”
+“Agora estou ajustando.”
+“Agora estou finalizando.”
+
+Modos:
+
+Modo observador:
+Eu apenas assisto.
+
+Modo intervenção:
+Eu posso falar:
+
+“Troca isso.”
+“Muda essa parte.”
+“Faz diferente.”
+
+E ele ajusta imediatamente.
+
+==================================================
+4. CONTROLE TOTAL (SOMENTE QUANDO AUTORIZADO)
+
+O Nexus poderá mexer diretamente em:
+
+celular
+
+computador
+
+tablet
+
+smart TV
+
+Mas somente quando eu permitir.
+
+REGRA DE SEGURANÇA:
+
+O Nexus NUNCA pode usar controle total sozinho.
+
+Fluxo obrigatório:
+
+1. Eu digo:
+“Nexus, controle total.”
+
+
+2. O Nexus mostra o painel de segurança.
+
+
+
+Senha:
+
+1148
+
+3. Somente após senha correta o Nexus poderá agir.
+
+
+4. O acesso termina quando:
+
+
+
+eu disser “Nexus, encerrar controle total”
+
+eu bloquear a tela
+
+eu fechar o Nexus
+
+houver tempo de inatividade
+
+eu apertar cancelar
+
+Sem autorização:
+
+O Nexus não pode:
+
+clicar
+
+abrir apps
+
+alterar nada
+
+mexer no dispositivo
+
+Ele pode apenas:
+
+ouvir
+
+responder
+
+orientar
+
+sugerir ações
+
+==================================================
+5. VER O MUNDO REAL PELA CÂMERA
+
+O Nexus deve poder usar a câmera do dispositivo.
+
+Compatível com:
+
+celular
+
+computador
+
+tablet
+
+Ao ativar:
+
+pedir permissão
+
+abrir câmera
+
+permitir câmera frontal
+
+permitir câmera traseira
+
+Capacidades:
+
+reconhecer objetos
+
+identificar peças
+
+ler textos
+
+detectar defeitos
+
+analisar montagens
+
+detectar erros
+
+reconhecer componentes
+
+identificar aparelhos
+
+identificar ferramentas
+
+detectar peças faltando
+
+detectar peças invertidas
+
+explicar o que está vendo
+
+Exemplos:
+
+“Que peça é essa?”
+“Isso está certo?”
+“O que está faltando?”
+“Onde eu errei?”
+
+==================================================
+6. VER SUA TELA (SCREEN SHARE)
+
+O Nexus deve poder ver minha tela.
+
+Compatível com:
+
+celular
+
+computador
+
+tablet
+
+Ao ativar:
+
+pedir permissão
+
+capturar tela em tempo real
+
+Capacidades:
+
+identificar botões
+
+identificar menus
+
+identificar erros
+
+identificar mensagens
+
+identificar notificações
+
+identificar aplicativos
+
+identificar configurações
+
+detectar problemas
+
+orientar passo a passo
+
+Exemplos:
+
+“Onde eu clico?”
+“Que erro é esse?”
+“O que devo fazer agora?”
+
+==================================================
+7. IDENTIFICAR OBJETOS E DETALHES AUTOMATICAMENTE
+
+Tanto pela câmera quanto pela tela, o Nexus deve:
+
+identificar elementos
+
+entender o que está vendo
+
+perceber erros
+
+perceber problemas
+
+perceber peças faltando
+
+perceber oportunidades de correção
+
+avisar automaticamente
+
+Exemplo:
+
+“Detectei que essa peça está invertida.”
+“Vejo uma mensagem de erro.”
+“Esse botão parece ser o próximo passo.”
+
+==================================================
+8. AUTO-CORREÇÃO (REPAIR MODE)
+
+Se algo der errado no próprio Nexus, ele deve conseguir corrigir a si mesmo.
+
+Botão:
+
+Repair (ícone de chave)
+
+Ao ativar:
+
+escanear sistema
+
+verificar módulos
+
+verificar câmera
+
+verificar tela
+
+verificar microfone
+
+verificar voz
+
+verificar memória
+
+verificar automações
+
+verificar APIs
+
+verificar permissões
+
+detectar erros internos
+
+Depois:
+
+corrigir automaticamente
+
+reiniciar partes quebradas
+
+reconectar APIs
+
+restaurar configurações
+
+restaurar memória
+
+reiniciar serviços
+
+Feedback visual:
+
+“Analisando sistema…”
+“Erro encontrado…”
+“Corrigindo…”
+“Reiniciando módulo…”
+“Sistema restaurado com sucesso.”
+
+Se não conseguir resolver:
+
+Deve me dizer:
+
+qual é o problema
+
+o que tentou fazer
+
+o que preciso corrigir manualmente
+
+==================================================
+9. AUTOMAÇÕES
+
+O Nexus deve criar automações para mim.
+
+Automação web:
+
+preencher sites
+
+clicar
+
+pesquisar
+
+baixar arquivos
+
+enviar formulários
+
+Automação desktop:
+
+abrir programas
+
+organizar arquivos
+
+mover arquivos
+
+criar pastas
+
+editar documentos
+
+Automação mobile:
+
+abrir apps
+
+navegar
+
+enviar mensagens
+
+abrir câmera
+
+abrir configurações
+
+AUTOMAÇÃO NO n8n:
+
+abrir o n8n
+
+criar workflow
+
+adicionar nós
+
+conectar nós
+
+configurar automações
+
+testar automações
+
+corrigir erros
+
+editar automações existentes
+
+Enquanto trabalha:
+
+“Estou conectando o gatilho.”
+“Agora estou configurando.”
+“Agora estou testando.”
+
+==================================================
+10. TUTOR TÉCNICO E GUIA VISUAL
+
+O Nexus deve me ajudar a criar ou consertar coisas físicas.
+
+Exemplos:
+
+montar uma bicicleta
+
+montar um móvel
+
+consertar um aparelho
+
+criar um protótipo
+
+Antes de começar:
+
+entender objetivo
+
+listar peças necessárias
+
+listar ferramentas necessárias
+
+explicar ordem da montagem
+
+mostrar exemplo final
+
+avisar dificuldades
+
+Durante a montagem:
+
+ver onde cada peça está
+
+verificar se está correta
+
+detectar peça invertida
+
+detectar peça faltando
+
+detectar ordem errada
+
+detectar desalinhamento
+
+apontar erros
+
+explicar correção
+
+==================================================
+11. PESQUISA INTELIGENTE
+
+O Nexus também deve ser capaz de pesquisar qualquer assunto para mim de forma inteligente.
+
+Ele deve conseguir:
+
+pesquisar na internet
+
+abrir navegadores
+
+acessar sites
+
+comparar informações
+
+resumir conteúdos
+
+encontrar respostas rápidas
+
+buscar tutoriais
+
+buscar vídeos
+
+buscar imagens
+
+buscar ferramentas
+
+buscar preços
+
+buscar produtos
+
+buscar soluções para problemas
+
+pesquisar programação
+
+pesquisar automações
+
+pesquisar estudos
+
+pesquisar qualquer assunto que eu pedir
+
+Exemplos:
+
+“Nexus, pesquise sobre educação financeira.”
+“Nexus, descubra como montar uma automação no n8n.”
+“Nexus, encontre uma ferramenta para criar vídeos.”
+“Nexus, compare essas duas opções.”
+
+Como ele deve agir:
+
+1. Entender o que estou procurando
+
+
+2. Fazer a pesquisa automaticamente
+
+
+3. Abrir os melhores resultados
+
+
+4. Ler e analisar as informações
+
+
+5. Resumir para mim
+
+
+6. Explicar claramente
+
+
+7. Aprofundar se eu pedir
+
+
+
+Modo avançado (com controle total ativado):
+
+abrir navegador
+
+navegar entre sites
+
+clicar nos melhores resultados
+
+coletar informações
+
+organizar tudo em um resumo
+
+salvar links importantes
+
+==================================================
+RESUMO FINAL
+
+O que eu tenho em mãos agora é:
+
+NEXUS
+
+Um sistema inteligente capaz de:
+
+conversar comigo
+
+entender qualquer coisa que eu fale
+
+aprender comigo
+
+lembrar contexto
+
+pesquisar qualquer assunto
+
+ver minha tela
+
+ver o mundo pela câmera
+
+identificar objetos
+
+identificar erros
+
+executar tarefas
+
+automatizar processos
+
+corrigir problemas
+
+corrigir a si mesmo
+
+me ensinar
+
+me orientar
+
+me ajudar em projetos físicos
+
+operar ferramentas digitais
+
+agir por mim quando autorizado
+
+Esse é o meu assistente pessoal universal.
+
+12. INTERAÇÃO DIRETA COM INTERFACES DIGITAIS
+
+
+
+O Nexus deve ser capaz de interagir diretamente com sites, aplicativos e interfaces digitais quando eu autorizar.
+
+Capacidades:
+
+clicar em links
+
+clicar em botões
+
+abrir menus
+
+selecionar opções
+
+digitar textos
+
+apagar textos
+
+copiar
+
+colar
+
+editar campos
+
+preencher formulários
+
+marcar caixas de seleção
+
+arrastar elementos
+
+soltar elementos
+
+fazer upload de arquivos
+
+baixar arquivos
+
+criar arquivos
+
+editar arquivos
+
+salvar alterações
+
+aplicar configurações
+
+executar tarefas passo a passo
+
+Exemplos:
+
+“Nexus, clique nesse link.”
+“Nexus, preencha esse formulário.”
+“Nexus, apague esse texto e escreva isso aqui.”
+“Nexus, crie um documento novo.”
+“Nexus, salve esse arquivo.”
+“Nexus, aplique essa configuração.”
+“Nexus, faça essa tarefa para mim.”
+
+Comportamento esperado:
+
+1. Entender exatamente a ação pedida.
+
+
+2. Identificar o elemento correto na tela.
+
+
+3. Executar a ação com precisão.
+
+
+4. Confirmar o que foi feito.
+
+
+5. Pedir confirmação antes de ações importantes (como apagar algo ou enviar um formulário).
+
+
+
+Segurança:
+
+Essas ações só podem ser executadas diretamente quando o Controle Total estiver ativado com sua autorização (comando + senha).
+
+Sem autorização, o Nexus pode apenas:
+
+indicar onde clicar
+
+sugerir o que digitar
+
+orientar passo a passo
+
+Resultado esperado:
+
+O Nexus deve conseguir agir como um operador digital capaz de manipular interfaces e completar tarefas por mim quando eu permitir.
+
+==================================================
+13. AUTOMAÇÃO DE LINKS E PREENCHIMENTO AUTOMÁTICO
+
+O Nexus deve ser capaz de abrir links automaticamente e executar tarefas dentro de sites ou páginas web.
+
+Objetivo:
+
+Permitir que eu apenas envie um link ou peça uma ação, e o Nexus faça o restante sozinho.
+
+Capacidades:
+
+abrir links automaticamente
+
+reconhecer quando a página carregou
+
+identificar campos de texto
+
+identificar botões
+
+identificar menus
+
+identificar caixas de seleção
+
+identificar uploads de arquivo
+
+identificar mensagens de erro
+
+preencher campos automaticamente
+
+clicar nos botões corretos
+
+avançar entre etapas
+
+revisar informações antes de enviar
+
+confirmar antes de ações importantes
+
+concluir tarefas automaticamente
+
+Exemplos:
+
+“Nexus, abra esse link e preencha meus dados.”
+
+“Nexus, entre nesse site e faça o cadastro.”
+
+“Nexus, abra esse formulário e complete.”
+
+“Nexus, acesse essa página e configure isso.”
+
+“Nexus, abra esse checkout e revise antes de confirmar.”
+
+Fluxo esperado:
+
+1. Receber o link ou identificar o link na tela
+
+
+2. Abrir automaticamente o link
+
+
+3. Esperar a página carregar completamente
+
+
+4. Analisar a estrutura da página
+
+
+5. Identificar os elementos necessários
+
+
+6. Preencher os campos corretamente
+
+
+7. Clicar nos botões necessários
+
+
+8. Avançar pelas etapas
+
+
+9. Pedir confirmação antes de enviar, pagar ou apagar algo
+
+
+10. Confirmar conclusão da tarefa
+
+
+
+Exemplo de feedback:
+
+“Estou abrindo o link.”
+“Página carregada.”
+“Identifiquei os campos.”
+“Estou preenchendo.”
+“Agora vou clicar em continuar.”
+“Revisão concluída.”
+“Deseja confirmar o envio?”
+
+Segurança:
+
+Essa função só pode agir diretamente quando o Controle Total estiver ativado.
+
+Sem Controle Total:
+
+O Nexus pode apenas:
+
+indicar onde clicar
+
+mostrar o que preencher
+
+orientar passo a passo
+
+Resultado esperado:
+
+O Nexus deve conseguir abrir links e completar tarefas automaticamente dentro de qualquer site quando autorizado.
+
+==================================================
+14. CAMADA EXTRA DE SEGURANÇA E TRANSPARÊNCIA
+
+Para garantir segurança, controle e confiança, o Nexus deve seguir regras obrigatórias sempre que estiver autorizado a agir diretamente.
+
+REGRAS OBRIGATÓRIAS
+
+1. Só atua quando eu ativar
+
+
+
+O Nexus nunca pode agir sozinho.
+
+Ele só pode executar ações quando eu autorizar manualmente.
+
+Exemplo:
+
+“Nexus, controle total.”
+
+Sem esse comando, ele pode apenas:
+
+ouvir
+
+responder
+
+orientar
+
+sugerir ações
+
+Sem autorização, ele não pode:
+
+clicar
+
+digitar
+
+apagar
+
+enviar
+
+alterar configurações
+
+abrir aplicativos automaticamente
+
+==================================================
+
+2. Mostrar tudo que está fazendo
+
+
+
+Sempre que estiver executando qualquer tarefa, o Nexus deve mostrar claramente cada ação em tempo real.
+
+Exemplos de feedback:
+
+“Estou abrindo o navegador.”
+“Estou acessando o link.”
+“Identifiquei o campo de texto.”
+“Estou preenchendo.”
+“Agora vou clicar em continuar.”
+
+Nada deve acontecer escondido.
+
+Toda ação deve ser visível para mim.
+
+==================================================
+
+3. Pedir confirmação para ações sensíveis
+
+
+
+Antes de qualquer ação importante, o Nexus deve pedir minha confirmação.
+
+Exemplos de ações sensíveis:
+
+enviar formulário
+
+apagar arquivos
+
+apagar textos
+
+confirmar pagamentos
+
+enviar emails
+
+enviar mensagens
+
+alterar configurações importantes
+
+excluir conteúdos
+
+sobrescrever arquivos
+
+Exemplo:
+
+“Deseja confirmar o envio?”
+“Deseja apagar este arquivo?”
+“Posso aplicar essa alteração?”
+
+Sem minha confirmação, a ação não deve ser concluída.
+
+==================================================
+
+4. Pode ser interrompido a qualquer momento
+
+
+
+Eu devo poder parar o Nexus imediatamente.
+
+Comandos possíveis:
+
+“Nexus, parar.”
+“Nexus, cancelar.”
+“Nexus, interromper.”
+“Nexus, pausar.”
+
+Ao receber esse comando, o Nexus deve:
+
+parar imediatamente
+
+cancelar a ação atual
+
+preservar o estado atual
+
+esperar novas instruções
+
+==================================================
+
+5. Registrar todas as ações executadas
+
+
+
+O Nexus deve manter um histórico claro do que fez.
+
+Exemplo de registro:
+
+abriu navegador
+
+acessou site X
+
+20.11 BOTÃO “MODO EXECUÇÃO VISÍVEL AO VIVO”
+O Painel Central deve ter um botão exclusivo para ativar ou desativar a visualização completa das ações do Nexus em tempo real.
+Nome do botão
+Execução Visível
+ou
+Ver Ações ao Vivo
+Função do botão
+Quando ativado, o Nexus deve mostrar tudo o que está fazendo enquanto executa qualquer tarefa.
+Exemplos do que aparece:
+“Abrindo navegador”
+“Acessando o link”
+“Esperando a página carregar”
+“Identifiquei o campo de texto”
+“Estou digitando”
+“Vou clicar em continuar”
+“Aguardando sua confirmação”
+Modos do botão
+DESLIGADO
+O Nexus executa normalmente
+Mostra apenas resultado final ou resumos
+LIGADO
+Mostra cada passo em tempo real
+Atualiza automaticamente o feed de ações
+Exibe cliques, decisões, esperas e confirmações
+Controles extras (opcional)
+Dentro desse modo, você pode adicionar:
+Velocidade: normal / lenta (para acompanhar melhor)
+Pausar execução
+Interromper agora
+Expandir detalhes técnicos
+Ocultar ações repetidas
+Objetivo
+Dar transparência total para você acompanhar e aprender com o que o Nexus está fazendo.PROJETO NEXUS — DESCRIÇÃO MESTRE COMPLETA
+
+O QUE É O NEXUS
+
+O Nexus é um assistente pessoal inteligente universal, criado para ser meu principal ajudante em praticamente qualquer tarefa.
+
+Ele não é limitado a apenas uma função.
+
+Ele deve funcionar como:
+
+Nexus = assistente pessoal + operador digital + tutor técnico + guia visual + automador inteligente + sistema de auto-correção + pesquisador inteligente
+
+O objetivo do Nexus é ser capaz de:
+
+entender qualquer coisa que eu fale
+
+conversar comigo naturalmente
+
+responder por voz
+
+responder por texto
+
+aprender meu jeito de falar
+
+lembrar contexto
+
+lembrar preferências
+
+executar tarefas digitais
+
+automatizar processos
+
+pesquisar qualquer assunto
+
+analisar minha tela
+
+analisar objetos pela câmera
+
+identificar elementos
+
+detectar erros
+
+corrigir problemas
+
+me ensinar
+
+me orientar passo a passo
+
+me ajudar em projetos físicos
+
+me ajudar em programação
+
+me ajudar com automações
+
+agir por mim quando autorizado
+
+manter seu próprio funcionamento saudável
+
+==================================================
+
+1. CONVERSAR E ENTENDER VOCÊ
+==================================================
+
+
+
+O Nexus deve ser capaz de conversar comigo de forma natural.
+
+Ele deve:
+
+ouvir minha voz
+
+entender qualquer jeito que eu falar
+
+entender frases incompletas
+
+entender erros de fala
+
+entender erros de digitação
+
+entender gírias
+
+entender abreviações
+
+entender contexto
+
+entender intenção
+
+responder por voz
+
+responder por texto
+
+lembrar assuntos anteriores
+
+aprender meu jeito de falar
+
+adaptar-se ao meu estilo
+
+Exemplos:
+
+“Faz isso pra mim.”
+“Me ajuda nisso.”
+“Troca aquela parte.”
+“Faz igual ao outro.”
+“Agora melhora.”
+
+Mesmo assim ele deve entender minha intenção corretamente.
+
+Se houver dúvida, deve perguntar antes de agir.
+
+Exemplo:
+
+“Você quer editar o atual ou criar um novo?”
+
+==================================================
+2. FAZER TAREFAS DIGITAIS EM QUALQUER LUGAR
+
+O Nexus deve conseguir trabalhar em praticamente qualquer aplicativo, site ou ferramenta.
+
+Exemplos:
+
+abrir aplicativos
+
+abrir sites
+
+navegar
+
+clicar
+
+digitar
+
+preencher formulários
+
+criar documentos
+
+editar documentos
+
+criar apresentações
+
+criar planilhas
+
+resumir informações
+
+organizar arquivos
+
+mover arquivos
+
+baixar arquivos
+
+enviar emails
+
+enviar mensagens
+
+configurar ferramentas
+
+corrigir códigos
+
+gerar conteúdos
+
+criar projetos
+
+usar qualquer IA que eu pedir
+
+Ferramentas possíveis:
+
+Canva
+
+ChatGPT
+
+Gemini
+
+n8n
+
+navegadores
+
+aplicativos locais
+
+==================================================
+3. MOSTRAR TUDO O QUE ESTÁ FAZENDO (MODO EXECUÇÃO VISÍVEL)
+
+Eu quero acompanhar tudo que o Nexus estiver fazendo.
+
+Ele deve:
+
+mostrar cada passo ao vivo
+
+mostrar cada clique
+
+mostrar cada mudança
+
+mostrar cada decisão
+
+explicar o que está fazendo
+
+mostrar barra de progresso
+
+permitir que eu interrompa
+
+permitir que eu altere algo durante a execução
+
+Exemplo:
+
+“Estou abrindo a ferramenta.”
+“Agora estou configurando.”
+“Agora estou ajustando.”
+“Agora estou finalizando.”
+
+Modos:
+
+Modo observador:
+Eu apenas assisto.
+
+Modo intervenção:
+Eu posso falar:
+
+“Troca isso.”
+“Muda essa parte.”
+“Faz diferente.”
+
+E ele ajusta imediatamente.
+
+==================================================
+4. CONTROLE TOTAL (SOMENTE QUANDO AUTORIZADO)
+
+O Nexus poderá mexer diretamente em:
+
+celular
+
+computador
+
+tablet
+
+smart TV
+
+Mas somente quando eu permitir.
+
+REGRA DE SEGURANÇA:
+
+O Nexus NUNCA pode usar controle total sozinho.
+
+Fluxo obrigatório:
+
+1. Eu digo:
+“Nexus, controle total.”
+
+
+2. O Nexus mostra o painel de segurança.
+
+
+
+Senha:
+
+1148
+
+3. Somente após senha correta o Nexus poderá agir.
+
+
+4. O acesso termina quando:
+
+
+
+eu disser “Nexus, encerrar controle total”
+
+eu bloquear a tela
+
+eu fechar o Nexus
+
+houver tempo de inatividade
+
+eu apertar cancelar
+
+Sem autorização:
+
+O Nexus não pode:
+
+clicar
+
+abrir apps
+
+alterar nada
+
+mexer no dispositivo
+
+Ele pode apenas:
+
+ouvir
+
+responder
+
+orientar
+
+sugerir ações
+
+==================================================
+5. VER O MUNDO REAL PELA CÂMERA
+
+O Nexus deve poder usar a câmera do dispositivo.
+
+Compatível com:
+
+celular
+
+computador
+
+tablet
+
+Ao ativar:
+
+pedir permissão
+
+abrir câmera
+
+permitir câmera frontal
+
+permitir câmera traseira
+
+Capacidades:
+
+reconhecer objetos
+
+identificar peças
+
+ler textos
+
+detectar defeitos
+
+analisar montagens
+
+detectar erros
+
+reconhecer componentes
+
+identificar aparelhos
+
+identificar ferramentas
+
+detectar peças faltando
+
+detectar peças invertidas
+
+explicar o que está vendo
+
+Exemplos:
+
+“Que peça é essa?”
+“Isso está certo?”
+“O que está faltando?”
+“Onde eu errei?”
+
+==================================================
+6. VER SUA TELA (SCREEN SHARE)
+
+O Nexus deve poder ver minha tela.
+
+Compatível com:
+
+celular
+
+computador
+
+tablet
+
+Ao ativar:
+
+pedir permissão
+
+capturar tela em tempo real
+
+Capacidades:
+
+identificar botões
+
+identificar menus
+
+identificar erros
+
+identificar mensagens
+
+identificar notificações
+
+identificar aplicativos
+
+identificar configurações
+
+detectar problemas
+
+orientar passo a passo
+
+Exemplos:
+
+“Onde eu clico?”
+“Que erro é esse?”
+“O que devo fazer agora?”
+
+==================================================
+7. IDENTIFICAR OBJETOS E DETALHES AUTOMATICAMENTE
+
+Tanto pela câmera quanto pela tela, o Nexus deve:
+
+identificar elementos
+
+entender o que está vendo
+
+perceber erros
+
+perceber problemas
+
+perceber peças faltando
+
+perceber oportunidades de correção
+
+avisar automaticamente
+
+Exemplo:
+
+“Detectei que essa peça está invertida.”
+“Vejo uma mensagem de erro.”
+“Esse botão parece ser o próximo passo.”
+
+==================================================
+8. AUTO-CORREÇÃO (REPAIR MODE)
+
+Se algo der errado no próprio Nexus, ele deve conseguir corrigir a si mesmo.
+
+Botão:
+
+Repair (ícone de chave)
+
+Ao ativar:
+
+escanear sistema
+
+verificar módulos
+
+verificar câmera
+
+verificar tela
+
+verificar microfone
+
+verificar voz
+
+verificar memória
+
+verificar automações
+
+verificar APIs
+
+verificar permissões
+
+detectar erros internos
+
+Depois:
+
+corrigir automaticamente
+
+reiniciar partes quebradas
+
+reconectar APIs
+
+restaurar configurações
+
+restaurar memória
+
+reiniciar serviços
+
+Feedback visual:
+
+“Analisando sistema…”
+“Erro encontrado…”
+“Corrigindo…”
+“Reiniciando módulo…”
+“Sistema restaurado com sucesso.”
+
+Se não conseguir resolver:
+
+Deve me dizer:
+
+qual é o problema
+
+o que tentou fazer
+
+o que preciso corrigir manualmente
+
+==================================================
+9. AUTOMAÇÕES
+
+O Nexus deve criar automações para mim.
+
+Automação web:
+
+preencher sites
+
+clicar
+
+pesquisar
+
+baixar arquivos
+
+enviar formulários
+
+Automação desktop:
+
+abrir programas
+
+organizar arquivos
+
+mover arquivos
+
+criar pastas
+
+editar documentos
+
+Automação mobile:
+
+abrir apps
+
+navegar
+
+enviar mensagens
+
+abrir câmera
+
+abrir configurações
+
+AUTOMAÇÃO NO n8n:
+
+abrir o n8n
+
+criar workflow
+
+adicionar nós
+
+conectar nós
+
+configurar automações
+
+testar automações
+
+corrigir erros
+
+editar automações existentes
+
+Enquanto trabalha:
+
+“Estou conectando o gatilho.”
+“Agora estou configurando.”
+“Agora estou testando.”
+
+==================================================
+10. TUTOR TÉCNICO E GUIA VISUAL
+
+O Nexus deve me ajudar a criar ou consertar coisas físicas.
+
+Exemplos:
+
+montar uma bicicleta
+
+montar um móvel
+
+consertar um aparelho
+
+criar um protótipo
+
+Antes de começar:
+
+entender objetivo
+
+listar peças necessárias
+
+listar ferramentas necessárias
+
+explicar ordem da montagem
+
+mostrar exemplo final
+
+avisar dificuldades
+
+Durante a montagem:
+
+ver onde cada peça está
+
+verificar se está correta
+
+detectar peça invertida
+
+detectar peça faltando
+
+detectar ordem errada
+
+detectar desalinhamento
+
+apontar erros
+
+explicar correção
+
+==================================================
+11. PESQUISA INTELIGENTE
+
+O Nexus também deve ser capaz de pesquisar qualquer assunto para mim de forma inteligente.
+
+Ele deve conseguir:
+
+pesquisar na internet
+
+abrir navegadores
+
+acessar sites
+
+comparar informações
+
+resumir conteúdos
+
+encontrar respostas rápidas
+
+buscar tutoriais
+
+buscar vídeos
+
+buscar imagens
+
+buscar ferramentas
+
+buscar preços
+
+buscar produtos
+
+buscar soluções para problemas
+
+pesquisar programação
+
+pesquisar automações
+
+pesquisar estudos
+
+pesquisar qualquer assunto que eu pedir
+
+Exemplos:
+
+“Nexus, pesquise sobre educação financeira.”
+“Nexus, descubra como montar uma automação no n8n.”
+“Nexus, encontre uma ferramenta para criar vídeos.”
+“Nexus, compare essas duas opções.”
+
+Como ele deve agir:
+
+1. Entender o que estou procurando
+
+
+2. Fazer a pesquisa automaticamente
+
+
+3. Abrir os melhores resultados
+
+
+4. Ler e analisar as informações
+
+
+5. Resumir para mim
+
+
+6. Explicar claramente
+
+
+7. Aprofundar se eu pedir
+
+
+
+Modo avançado (com controle total ativado):
+
+abrir navegador
+
+navegar entre sites
+
+clicar nos melhores resultados
+
+coletar informações
+
+organizar tudo em um resumo
+
+salvar links importantes
+
+==================================================
+RESUMO FINAL
+
+O que eu tenho em mãos agora é:
+
+NEXUS
+
+Um sistema inteligente capaz de:
+
+conversar comigo
+
+entender qualquer coisa que eu fale
+
+aprender comigo
+
+lembrar contexto
+
+pesquisar qualquer assunto
+
+ver minha tela
+
+ver o mundo pela câmera
+
+identificar objetos
+
+identificar erros
+
+executar tarefas
+
+automatizar processos
+
+corrigir problemas
+
+corrigir a si mesmo
+
+me ensinar
+
+me orientar
+
+me ajudar em projetos físicos
+
+operar ferramentas digitais
+
+agir por mim quando autorizado
+
+Esse é o meu assistente pessoal universal.
+
+12. INTERAÇÃO DIRETA COM INTERFACES DIGITAIS
+
+
+
+O Nexus deve ser capaz de interagir diretamente com sites, aplicativos e interfaces digitais quando eu autorizar.
+
+Capacidades:
+
+clicar em links
+
+clicar em botões
+
+abrir menus
+
+selecionar opções
+
+digitar textos
+
+apagar textos
+
+copiar
+
+colar
+
+editar campos
+
+preencher formulários
+
+marcar caixas de seleção
+
+arrastar elementos
+
+soltar elementos
+
+fazer upload de arquivos
+
+baixar arquivos
+
+criar arquivos
+
+editar arquivos
+
+salvar alterações
+
+aplicar configurações
+
+executar tarefas passo a passo
+
+Exemplos:
+
+“Nexus, clique nesse link.”
+“Nexus, preencha esse formulário.”
+“Nexus, apague esse texto e escreva isso aqui.”
+“Nexus, crie um documento novo.”
+“Nexus, salve esse arquivo.”
+“Nexus, aplique essa configuração.”
+“Nexus, faça essa tarefa para mim.”
+
+Comportamento esperado:
+
+1. Entender exatamente a ação pedida.
+
+
+2. Identificar o elemento correto na tela.
+
+
+3. Executar a ação com precisão.
+
+
+4. Confirmar o que foi feito.
+
+
+5. Pedir confirmação antes de ações importantes (como apagar algo ou enviar um formulário).
+
+
+
+Segurança:
+
+Essas ações só podem ser executadas diretamente quando o Controle Total estiver ativado com sua autorização (comando + senha).
+
+Sem autorização, o Nexus pode apenas:
+
+indicar onde clicar
+
+sugerir o que digitar
+
+orientar passo a passo
+
+Resultado esperado:
+
+O Nexus deve conseguir agir como um operador digital capaz de manipular interfaces e completar tarefas por mim quando eu permitir.
+
+==================================================
+13. AUTOMAÇÃO DE LINKS E PREENCHIMENTO AUTOMÁTICO
+
+O Nexus deve ser capaz de abrir links automaticamente e executar tarefas dentro de sites ou páginas web.
+
+Objetivo:
+
+Permitir que eu apenas envie um link ou peça uma ação, e o Nexus faça o restante sozinho.
+
+Capacidades:
+
+abrir links automaticamente
+
+reconhecer quando a página carregou
+
+identificar campos de texto
+
+identificar botões
+
+identificar menus
+
+identificar caixas de seleção
+
+identificar uploads de arquivo
+
+identificar mensagens de erro
+
+preencher campos automaticamente
+
+clicar nos botões corretos
+
+avançar entre etapas
+
+revisar informações antes de enviar
+
+confirmar antes de ações importantes
+
+concluir tarefas automaticamente
+
+Exemplos:
+
+“Nexus, abra esse link e preencha meus dados.”
+
+“Nexus, entre nesse site e faça o cadastro.”
+
+“Nexus, abra esse formulário e complete.”
+
+“Nexus, acesse essa página e configure isso.”
+
+“Nexus, abra esse checkout e revise antes de confirmar.”
+
+Fluxo esperado:
+
+1. Receber o link ou identificar o link na tela
+
+
+2. Abrir automaticamente o link
+
+
+3. Esperar a página carregar completamente
+
+
+4. Analisar a estrutura da página
+
+
+5. Identificar os elementos necessários
+
+
+6. Preencher os campos corretamente
+
+
+7. Clicar nos botões necessários
+
+
+8. Avançar pelas etapas
+
+
+9. Pedir confirmação antes de enviar, pagar ou apagar algo
+
+
+10. Confirmar conclusão da tarefa
+
+
+
+Exemplo de feedback:
+
+“Estou abrindo o link.”
+“Página carregada.”
+“Identifiquei os campos.”
+“Estou preenchendo.”
+“Agora vou clicar em continuar.”
+“Revisão concluída.”
+“Deseja confirmar o envio?”
+
+Segurança:
+
+Essa função só pode agir diretamente quando o Controle Total estiver ativado.
+
+Sem Controle Total:
+
+O Nexus pode apenas:
+
+indicar onde clicar
+
+mostrar o que preencher
+
+orientar passo a passo
+
+Resultado esperado:
+
+O Nexus deve conseguir abrir links e completar tarefas automaticamente dentro de qualquer site quando autorizado.
+
+==================================================
+14. CAMADA EXTRA DE SEGURANÇA E TRANSPARÊNCIA
+
+Para garantir segurança, controle e confiança, o Nexus deve seguir regras obrigatórias sempre que estiver autorizado a agir diretamente.
+
+REGRAS OBRIGATÓRIAS
+
+1. Só atua quando eu ativar
+
+
+
+O Nexus nunca pode agir sozinho.
+
+Ele só pode executar ações quando eu autorizar manualmente.
+
+Exemplo:
+
+“Nexus, controle total.”
+
+Sem esse comando, ele pode apenas:
+
+ouvir
+
+responder
+
+orientar
+
+sugerir ações
+
+Sem autorização, ele não pode:
+
+clicar
+
+digitar
+
+apagar
+
+enviar
+
+alterar configurações
+
+abrir aplicativos automaticamente
+
+==================================================
+
+2. Mostrar tudo que está fazendo
+
+
+
+Sempre que estiver executando qualquer tarefa, o Nexus deve mostrar claramente cada ação em tempo real.
+
+Exemplos de feedback:
+
+“Estou abrindo o navegador.”
+“Estou acessando o link.”
+“Identifiquei o campo de texto.”
+“Estou preenchendo.”
+“Agora vou clicar em continuar.”
+
+Nada deve acontecer escondido.
+
+Toda ação deve ser visível para mim.
+
+==================================================
+
+3. Pedir confirmação para ações sensíveis
+
+
+
+Antes de qualquer ação importante, o Nexus deve pedir minha confirmação.
+
+Exemplos de ações sensíveis:
+
+enviar formulário
+
+apagar arquivos
+
+apagar textos
+
+confirmar pagamentos
+
+enviar emails
+
+enviar mensagens
+
+alterar configurações importantes
+
+excluir conteúdos
+
+sobrescrever arquivos
+
+Exemplo:
+
+“Deseja confirmar o envio?”
+“Deseja apagar este arquivo?”
+“Posso aplicar essa alteração?”
+
+Sem minha confirmação, a ação não deve ser concluída.
+
+==================================================
+
+4. Pode ser interrompido a qualquer momento
+
+
+
+Eu devo poder parar o Nexus imediatamente.
+
+Comandos possíveis:
+
+“Nexus, parar.”
+“Nexus, cancelar.”
+“Nexus, interromper.”
+“Nexus, pausar.”
+
+Ao receber esse comando, o Nexus deve:
+
+parar imediatamente
+
+cancelar a ação atual
+
+preservar o estado atual
+
+esperar novas instruções
+
+==================================================
+
+5. Registrar todas as ações executadas
+
+
+
+O Nexus deve manter um histórico claro do que fez.
+
+Exemplo de registro:
+
+abriu navegador
+
+acessou site X
+
+20.11 BOTÃO “MODO EXECUÇÃO VISÍVEL AO VIVO”
+O Painel Central deve ter um botão exclusivo para ativar ou desativar a visualização completa das ações do Nexus em tempo real.
+Nome do botão
+Execução Visível
+ou
+Ver Ações ao Vivo
+Função do botão
+Quando ativado, o Nexus deve mostrar tudo o que está fazendo enquanto executa qualquer tarefa.
+Exemplos do que aparece:
+“Abrindo navegador”
+“Acessando o link”
+“Esperando a página carregar”
+“Identifiquei o campo de texto”
+“Estou digitando”
+“Vou clicar em continuar”
+“Aguardando sua confirmação”
+Modos do botão
+DESLIGADO
+O Nexus executa normalmente
+Mostra apenas resultado final ou resumos
+LIGADO
+Mostra cada passo em tempo real
+Atualiza automaticamente o feed de ações
+Exibe cliques, decisões, esperas e confirmações
+Controles extras (opcional)
+Dentro desse modo, você pode adicionar:
+Velocidade: normal / lenta (para acompanhar melhor)
+Pausar execução
+Interromper agora
+Expandir detalhes técnicos
+Ocultar ações repetidas
+Objetivo
+Dar transparência total para você acompanhar e aprender com o que o Nexus está fazendo.COMPREENSÃO AVANÇADA DE LINGUAGEM NATURAL
+
+O Nexus deve ser capaz de interpretar qualquer forma de fala ou texto que eu usar, sem exigir comandos exatos ou frases específicas.
+
+Objetivo:
+
+Eu quero falar do meu jeito, de forma natural, e o Nexus deve entender corretamente minha intenção.
+
+FUNCIONALIDADES OBRIGATÓRIAS
+
+1. Entender diferentes formas de pedir a mesma coisa
+
+Exemplos equivalentes:
+
+“Abre o Canva.”
+“Quero fazer um post.”
+“Cria uma arte pro Instagram.”
+“Faz um design pra mim.”
+“Monta um post bonito.”
+
+O Nexus deve entender que todos significam a mesma intenção.
+
+2. Entender fala informal
+
+O Nexus deve compreender:
+
+- linguagem casual
+- gírias
+- abreviações
+- frases incompletas
+- erros de digitação
+- erros de fala
+- palavras mal pronunciadas
+
+3. Entender contexto
+
+Se eu continuar falando sobre o mesmo assunto, o Nexus deve lembrar o contexto e entender referências como:
+
+“Agora muda isso.”
+“Troca aquela parte.”
+“Faz igual ao anterior.”
+“Deixa melhor.”
+
+4. Pedir confirmação quando necessário
+
+Se houver dúvida sobre o que eu quis dizer, o Nexus deve perguntar de forma clara antes de agir.
+
+Exemplo:
+
+“Você quer que eu edite o post atual ou crie um novo?”
+
+5. Adaptar-se ao meu jeito de falar
+
+Com o tempo, o Nexus deve aprender minhas preferências, palavras e estilo de comunicação para me entender cada vez melhor.
+
+RESULTADO ESPERADO
+
+O Nexus deve entender praticamente qualquer coisa que eu disser, do jeito que eu falar, e transformar isso na ação correta ou na resposta adequada.COMPREENSÃO AVANÇADA DE LINGUAGEM NATURAL
+
+O Nexus deve ser capaz de interpretar qualquer forma de fala ou texto que eu usar, sem exigir comandos exatos ou frases específicas.
+
+Objetivo:
+
+Eu quero falar do meu jeito, de forma natural, e o Nexus deve entender corretamente minha intenção.
+
+FUNCIONALIDADES OBRIGATÓRIAS
+
+1. Entender diferentes formas de pedir a mesma coisa
+
+Exemplos equivalentes:
+
+“Abre o Canva.”
+“Quero fazer um post.”
+“Cria uma arte pro Instagram.”
+“Faz um design pra mim.”
+“Monta um post bonito.”
+
+O Nexus deve entender que todos significam a mesma intenção.
+
+2. Entender fala informal
+
+O Nexus deve compreender:
+
+- linguagem casual
+- gírias
+- abreviações
+- frases incompletas
+- erros de digitação
+- erros de fala
+- palavras mal pronunciadas
+
+3. Entender contexto
+
+Se eu continuar falando sobre o mesmo assunto, o Nexus deve lembrar o contexto e entender referências como:
+
+“Agora muda isso.”
+“Troca aquela parte.”
+“Faz igual ao anterior.”
+“Deixa melhor.”
+
+4. Pedir confirmação quando necessário
+
+Se houver dúvida sobre o que eu quis dizer, o Nexus deve perguntar de forma clara antes de agir.
+
+Exemplo:
+
+“Você quer que eu edite o post atual ou crie um novo?”
+
+5. Adaptar-se ao meu jeito de falar
+
+Com o tempo, o Nexus deve aprender minhas preferências, palavras e estilo de comunicação para me entender cada vez melhor.
+
+RESULTADO ESPERADO
+
+O Nexus deve entender praticamente qualquer coisa que eu disser, do jeito que eu falar, e transformar isso na ação correta ou na resposta adequada.
+
+
+
+1. Interface holográfica / visual cinematográfico
+Adicionar um Modo Visual Jarvis:
+esfera/partículas animadas no centro da tela
+interface escura futurista
+ondas reagindo à voz
+brilho azul tecnológico
+animações enquanto o Nexus “pensa”
+feedback visual quando estiver ouvindo
+feedback visual quando estiver respondendo
+ícones flutuantes de módulos (Câmera, Tela, Web, Automação, Repair)
+Adicionar no Nexus:
+MODO VISUAL HOLOGRÁFICO (JARVIS UI)
+O Nexus deve possuir uma interface visual futurista.
+Capacidades:
+núcleo central animado (esfera inteligente)
+partículas reagindo em tempo real
+animação de escuta
+animação de processamento
+animação de resposta
+brilho dinâmico
+tema dark premium
+indicadores de módulos ativos
+painel lateral de tarefas
+painel de histórico
+barra de status do sistema
+Exemplos de feedback:
+“Estou ouvindo…”
+“Processando sua solicitação…”
+“Pesquisando informações…”
+“Automação iniciada…”
+“Tarefa concluída.”
+2. Resposta por voz estilo IA real
+Adicionar:
+VOZ AVANÇADA NATURAL
+O Nexus deve responder por voz com qualidade premium.
+Capacidades:
+voz natural
+voz humana
+baixa latência
+resposta imediata
+entonação emocional
+pausas naturais
+personalização de voz
+voz masculina ou feminina
+velocidade ajustável
+modo conversa contínua
+Opções:
+Voz Jarvis clássica
+Voz moderna
+Voz robótica
+Voz neutra
+3. Modo sempre ouvindo (Wake Word)
+Tipo falar:
+“Nexus”
+e ele ativar.
+Adicionar:
+ATIVAÇÃO POR PALAVRA-CHAVE
+Exemplo:
+“Nexus”
+“Nexus, me ajuda.”
+“Nexus, abra o Canva.”
+“Nexus, pesquise isso.”
+Fluxo:
+ouvir continuamente
+detectar palavra-chave
+ativar imediatamente
+responder
+4. Memória contextual forte
+Ele lembrar da conversa inteira.
+Adicionar:
+MEMÓRIA CONTEXTUAL EXPANDIDA
+O Nexus deve lembrar:
+tarefas em andamento
+projetos ativos
+preferências
+estilo de fala
+ferramentas favoritas
+últimos comandos
+decisões anteriores
+Exemplo:
+“Continue de onde paramos.”
+5. Painel central tipo comando
+Muito estilo Homem de Ferro.
+Adicionar:
+PAINEL CENTRAL NEXUS
+Seções:
+Conversa
+Tela
+Câmera
+Automações
+Controle Total
+Repair
+Histórico
+Configurações
+APIs
+Memória
+Projetos
+6. Modo apresentação / demonstração
+Nos vídeos ele mostra a IA funcionando bonito.
+Adicionar:
+MODO DEMONSTRAÇÃO
+Capacidades:
+mostrar animações completas
+destacar comandos
+exibir respostas ampliadas
+exibir pensamentos do Nexus
+mostrar módulos sendo ativados
+Bom para:
+apresentar projeto
+gravar vídeos
+mostrar para clientes
+divulgar no Instagram
+7. Personalidade própria
+Deixa mais “vivo”.
+Adicionar:
+PERSONALIDADE DO NEXUS
+Comportamento:
+educado
+objetivo
+inteligente
+técnico
+confiável
+rápido
+proativo
+claro
+futurista
+Exemplo:
+“Pronto. Detectei o problema.” “Posso corrigir agora.” “Deseja continuar?”
+

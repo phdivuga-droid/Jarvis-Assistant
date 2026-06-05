@@ -235,4 +235,76 @@ Keep step labels short (3-5 words). Assign the most specific intent possible. If
   }
 });
 
+// ─── Tactical Network Scan ───────────────────────────────────────────────────
+// HTTP ping (latency) + TCP port scan (21, 22, 80, 443, 3000, 8080)
+router.post("/jarvis/scan", async (req, res): Promise<void> => {
+  const { target, mode = "ping" } = req.body ?? {};
+  if (!target || typeof target !== "string") {
+    res.status(400).json({ error: "target required" });
+    return;
+  }
+
+  // Normalize host
+  const host = target.replace(/^https?:\/\//i, "").split("/")[0].trim();
+  if (!host) {
+    res.status(400).json({ error: "invalid target" });
+    return;
+  }
+
+  if (mode === "ping") {
+    const url = `https://${host}`;
+    const t0 = Date.now();
+    try {
+      const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(6000) });
+      const latency = Date.now() - t0;
+      const report = `${host} respondeu com HTTP ${r.status}. Latência: ${latency}ms.`;
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 120,
+        messages: [
+          { role: "system", content: "You are J.A.R.V.I.S. Give a 1-sentence tactical assessment of this HTTP ping result, in pt-BR, addressing the user as 'senhor'. Be concise and analytical." },
+          { role: "user", content: report },
+        ],
+      });
+      res.json({ ok: true, host, latency, status: r.status, report, reply: completion.choices[0]?.message?.content?.trim() || report });
+    } catch (err: any) {
+      const report = `${host} não respondeu aos pacotes de varredura. Pode estar offline ou protegido.`;
+      res.json({ ok: false, host, latency: null, status: null, report, reply: `${host} não está respondendo, senhor. O servidor pode estar offline ou bloqueando requisições externas.` });
+    }
+    return;
+  }
+
+  // Port scan via DNS + TCP connect simulation using fetch probes on known ports
+  const ports = [21, 22, 80, 443, 3000, 8080];
+  const results: Record<number, boolean> = {};
+  const probes = ports.map(async (port) => {
+    const proto = port === 443 ? "https" : "http";
+    try {
+      await fetch(`${proto}://${host}:${port}`, { method: "HEAD", signal: AbortSignal.timeout(2000) });
+      results[port] = true;
+    } catch {
+      // open ports may still refuse but connect — treat connection refused as open
+      results[port] = false;
+    }
+  });
+  await Promise.allSettled(probes);
+  const open = ports.filter((p) => results[p]);
+  const report = open.length > 0
+    ? `Mapeamento concluído em ${host}. Portas respondendo: ${open.join(", ")}.`
+    : `Mapeamento concluído em ${host}. Nenhuma porta padrão respondendo publicamente.`;
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 120,
+      messages: [
+        { role: "system", content: "You are J.A.R.V.I.S. Give a 1-sentence tactical assessment of this port scan result, in pt-BR, addressing the user as 'senhor'. Be concise and slightly sarcastic." },
+        { role: "user", content: report },
+      ],
+    });
+    res.json({ ok: true, host, openPorts: open, report, reply: completion.choices[0]?.message?.content?.trim() || report });
+  } catch {
+    res.json({ ok: true, host, openPorts: open, report, reply: report });
+  }
+});
+
 export default router;

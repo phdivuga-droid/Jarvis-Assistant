@@ -1,0 +1,160 @@
+Passo 1: Configurar a Chave de API no ReplitNo menu lateral esquerdo do Replit, clique no ícone de cadeado (Secrets).Em Key, digite exatamente: OPENAI_API_KEYEm Value, cole a sua chave secreta da OpenAI (aquela que começa com sk-...).Clique em Add Secret.Passo 2: Criar o Arquivo de Redes (hacker.py)No Replit, clique em "Add file", nomeie como hacker.py e cole o seguinte código de varredura:pythonimport socket
+import requests
+
+def executar_ping(alvo):
+    """Verifica a conectividade HTTP de um servidor web no ambiente Replit."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    url = f"https://{host}"
+    try:
+        inicio = requests.utils.time.time()
+        resposta = requests.get(url, timeout=5)
+        fim = requests.utils.time.time()
+        latencia = int((fim - inicio) * 1000)
+        
+        if resposta.status_code == 200:
+            return f"O servidor {host} respondeu ao protocolo HTTP. Status: 200 OK. Latência: {latencia}ms."
+        return f"O alvo {host} respondeu com código de aviso {resposta.status_code}."
+    except Exception as e:
+        return f"O host {host} não respondeu aos pacotes de varredura. Pode estar offline ou protegido."
+
+def varrer_portas(alvo):
+    """Escaneia portas padrão de rede de forma compatível com o ambiente Linux do Replit."""
+    host = alvo.replace("https://", "").replace("http://", "").split("/")[0]
+    portas = [21, 22, 80, 443]
+    portas_abertas = []
+    
+    try:
+        ip = socket.gethostbyname(host)
+        for porta in portas:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.8)
+            resultado = sock.connect_ex((ip, porta))
+            if resultado == 0:
+                portas_abertas.append(porta)
+            sock.close()
+            
+        if portas_abertas:
+            return f"Mapeamento concluído no IP {ip}. Portas abertas identificadas: {portas_abertas}."
+        return f"Mapeamento concluído no IP {ip}. Nenhuma porta padrão exposta publicamente."
+    except Exception as e:
+        return f"Não foi possível resolver o endereço IP do alvo."
+Use o código com cuidado.Passo 3: Criar o Arquivo Principal (main.py)Abra o arquivo padrão main.py do Replit, apague tudo o que estiver nele e cole o código unificado abaixo. Ele gerencia a inteligência artificial, o HUD do terminal e monitora o sistema:pythonimport os
+import sys
+import psutil
+import subprocess
+from openai import OpenAI
+import hacker
+
+# Força a instalação automática das dependências no Replit caso faltem
+try:
+    from colorama import Fore, Style, init
+    init(autoreset=True)
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "colorama"])
+    from colorama import Fore, Style, init
+    init(autoreset=True)
+
+# Tenta ler a chave secreta configurada no painel do Replit
+CHAVE_API = os.environ.get("OPENAI_API_KEY")
+
+if not CHAVE_API or CHAVE_API == "SUA_CHAVE_API_AQUI":
+    print(f"{Fore.RED}[ERRO DO SISTEMA] Chave 'OPENAI_API_KEY' não encontrada nos Secrets do Replit.")
+    client = None
+else:
+    client = OpenAI(api_key=CHAVE_API)
+
+def consultar_cerebro_jarvis(comando_usuario, contexto_extra=""):
+    """Envia o comando e o status das ferramentas para a OpenAI processar."""
+    if not client:
+        return "Sistemas cognitivos offline, Senhor. Por favor, configure a chave secreta nos Secrets."
+
+    prompt_sistema = (
+        "Você é o J.A.R.V.I.S., a inteligência artificial soberana criada por Tony Stark. "
+        "Aja como o assistente tático de computação e segurança cibernética do usuário. "
+        "Responda sempre de forma polida, britânica, altamente inteligente e sutilmente sarcástica. "
+        "Trate o usuário exclusivamente como 'Senhor'. Suas respostas devem ser diretas e limpas."
+    )
+
+    mensagem_completa = comando_usuario
+    if contexto_extra:
+        mensagem_completa += f" \n(Use este relatório técnico de rede/sistema para formular sua resposta ao Senhor: {contexto_extra})"
+
+    try:
+        resposta = client.chat.completions.create(
+            model="gpt-4o-mini",  # Modelo ideal para alta velocidade no Replit
+            messages=[
+                {"role": "system", "content": prompt_sistema},
+                {"role": "user", "content": mensagem_completa}
+            ]
+        )
+        return resposta.choices.message.content
+    except Exception as e:
+        return f"Desculpe Senhor, ocorreu uma flutuação na minha matriz de comunicação externa."
+
+def exibir_hud_jarvis():
+    """Desenha uma interface de terminal no estilo das telas do Homem de Ferro."""
+    cpu = psutil.cpu_percent()
+    memoria = psutil.virtual_memory().percent
+    
+    print(f"\n{Fore.CYAN}==================================================================")
+    print(f"{Fore.CYAN}               J.A.R.V.I.S.  ||  NÚCLEO CENTRAL COGNITIVO         ")
+    print(f"{Fore.CYAN}=================================================================={Style.RESET_ALL}")
+    print(f"{Fore.GREEN}[DIAGNÓSTICO DA ARMADURA] Carga de Processamento da CPU: {cpu}%")
+    print(f"{Fore.GREEN}[DIAGNÓSTICO DA ARMADURA] Integridade da Matriz de Memória: {memoria}%")
+    print(f"{Fore.CYAN}------------------------------------------------------------------")
+
+def main():
+    exibir_hud_jarvis()
+    print(f"{Fore.YELLOW}[J.A.R.V.I.S.]: Matriz central online, Senhor. Todos os protocolos prontos.")
+    
+    while True:
+        try:
+            # Entrada de dados do usuário
+            comando = input(f"\n{Fore.WHITE}Falar com Jarvis (ou digite 'sair'): ").strip()
+            
+            if comando.lower() == 'sair':
+                print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: Desativando sistemas centrais. Hibernando, Senhor.")
+                break
+                
+            if not comando:
+                continue
+
+            contexto = ""
+            comando_minusculo = comando.lower()
+
+            # Lógica inteligente para disparar o módulo hacker baseado no que você digitar
+            if "ping" in comando_minusculo or "online" in comando_minusculo or "site" in comando_minusculo:
+                # Extrai uma palavra que pareça um domínio (ex: google.com)
+                palavras = comando_minusculo.split()
+                alvo = "google.com" # Alvo padrão de segurança
+                for p in palavras:
+                    if "." in p and len(p) > 3:
+                        alvo = p
+                print(f"{Fore.CYAN}[PROTOCOLO] Executando varredura de pacotes em {alvo}...")
+                contexto = hacker.executar_ping(alvo)
+
+            elif "porta" in comando_minusculo or "varredura" in comando_minusculo or "escanear" in comando_minusculo:
+                palavras = comando_minusculo.split()
+                alvo = "google.com"
+                for p in words := palavras:
+                    if "." in p and len(p) > 3:
+                        alvo = p
+                print(f"{Fore.CYAN}[PROTOCOLO] Mapeando vulnerabilidades de portas em {alvo}...")
+                contexto = hacker.varrer_portas(alvo)
+                
+            elif "status" in comando_minusculo or "sistema" in comando_minusculo or "armadura" in comando_minusculo:
+                exibir_hud_jarvis()
+                contexto = f"CPU está em {psutil.cpu_percent()}% e Memória em {psutil.virtual_memory().percent}%."
+
+            # Envia a ordem para o cérebro processar junto com o resultado técnico
+            resposta_jarvis = consultar_cerebro_jarvis(comando, contexto)
+            
+            print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: {resposta_jarvis}")
+            
+        except KeyboardInterrupt:
+            print(f"\n{Fore.YELLOW}[J.A.R.V.I.S.]: Interrupção forçada pelo Senhor. Entrando em stand-by.")
+            break
+
+if __name__ == "__main__":
+    main()
+Use o código com cuidado.Passo 4: Executar o ProjetoClique no grande botão verde "Run" no topo da tela do Replit. O console vai instalar automaticamente o pacote colorama e o psutil e iniciar a interface tática do Jarvis.Exemplos de comandos para você digitar no terminal dele:“Jarvis, como estão os status da armadura?” (Ele atualizará os gráficos de CPU/Memória).“Jarvis, verifique se o site google.com está online por favor.” (O Jarvis executará o módulo hacker e responderá com sarcasmo e o ping do site).“Jarvis, quais portas estão expostas no site nasa.gov?” (Ele rodará o escâner de portas de rede em segundo plano e trará o relatório)

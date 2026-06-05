@@ -1,0 +1,22 @@
+Atue como um Engenheiro de Software Sênior e Especialista em Inteligência Artificial. Crie um ecossistema completo em Python no Replit para um assistente virtual avançado chamado "J.A.R.V.I.S.". O projeto deve ser totalmente modular, legível e livre de erros de dependência, utilizando as práticas mais recentes de desenvolvimento.
+
+O projeto deve conter obrigatoriamente a seguinte estrutura e lógica:
+
+1. ARQUIVO `hacker.py` (MÓDULO TÁTICO DE SEGURANÇA E REDES):
+- Implemente funções que permitam ao assistente interagir com servidores e coletar informações de forma segura no ambiente Linux do Replit.
+- Crie uma função para testar conectividade web (Ping via HTTP requests) medindo a latência exata de resposta em milissegundos.
+- Crie uma função de escaneamento de portas de rede (Port Scanner) para testar conexões TCP via socket nas portas padrão (21, 22, 80, 443).
+- Trate todas as exceções para que nenhuma falha de rede quebre o script principal.
+
+2. ARQUIVO `main.py` (NÚCLEO CENTRAL COGNITIVO E INTERFACE):
+- Configure a biblioteca moderna da OpenAI (utilizando 'from openai import OpenAI'). A IA deve puxar a chave secreta diretamente do ambiente do Replit através de 'os.environ.get("OPENAI_API_KEY")'.
+- Defina o Prompt de Sistema do J.A.R.V.I.S. com a personalidade exata dos cinemas: ele deve ter um tom de voz britânico formal, ser altamente inteligente, prestativo e cirurgicamente sarcástico. Ele DEVE tratar o usuário estritamente pelo título de "Senhor". As respostas textuais geradas pela IA precisam ser limpas e diretas.
+- Implemente um HUD Tático Visual no terminal usando a biblioteca 'colorama'. Esse HUD deve limpar a tela e mostrar em tempo real um relatório técnico de diagnóstico do sistema (como uso de CPU e Memória da armadura usando a biblioteca 'psutil').
+
+3. INTERAÇÃO E INTELIGÊNCIA:
+- Crie um loop principal baseado em terminal onde o usuário digita comandos em linguagem natural (simulando voz).
+- Adicione uma lógica de checagem de palavras-chave antes de enviar a requisição para o cérebro da OpenAI. Se o usuário mencionar termos como "site", "online", "ping", "porta" ou "varredura", o script deve executar automaticamente as funções do arquivo `hacker.py` para o domínio alvo informado.
+- Envie o resultado bruto dessas varreduras de rede ou de status de hardware como "contexto extra" para a API da OpenAI. Dessa forma, a IA vai ler o relatório técnico de hacker e formular a resposta personalizada do Jarvis para o Senhor.
+
+4. DEPENDÊNCIAS:
+- Garanta que o projeto configure automaticamente todas as ferramentas necessárias para rodar direto no Replit sem erros de pacotes (como openai, psutil, colorama e requests).

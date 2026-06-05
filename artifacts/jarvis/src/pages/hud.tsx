@@ -33,6 +33,7 @@ import {
 } from "@/components/hud/system-modules";
 import { VisionModule } from "@/components/hud/vision-module";
 import { N8nModule } from "@/components/hud/n8n-module";
+import { TacticalScanModule } from "@/components/hud/tactical-scan-module";
 import { TaskPlanner, type PlanStep } from "@/components/hud/task-planner";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
 import { useWakeWord } from "@/hooks/use-wake-word";
@@ -706,6 +707,7 @@ export default function HudPage() {
           />
           <MediaModule onAction={(intent) => handleSubmit(intent, "button")} />
           <N8nModule onAction={handleN8nAction} />
+          <TacticalScanModule onReply={setLastReply} speak={voiceEnabled ? speak : undefined} />
 
           {/* Task Planner */}
           <AnimatePresence>
