@@ -1,5 +1,6 @@
 import {
   boolean,
+  integer,
   jsonb,
   pgTable,
   serial,
@@ -25,6 +26,15 @@ export const jarvisSettings = pgTable("jarvis_settings", {
   customInstructions: text("custom_instructions").notNull().default(""),
   contextNotes: text("context_notes").notNull().default(""),
   useCodeBlocks: boolean("use_code_blocks").notNull().default(true),
+  businessMemory: text("business_memory").notNull().default(""),
+  autonomyEnabled: boolean("autonomy_enabled").notNull().default(false),
+  autonomyIntervalHours: integer("autonomy_interval_hours")
+    .notNull()
+    .default(24),
+  autonomyWebhook: text("autonomy_webhook").notNull().default(""),
+  autonomyLastRunAt: timestamp("autonomy_last_run_at", {
+    withTimezone: true,
+  }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

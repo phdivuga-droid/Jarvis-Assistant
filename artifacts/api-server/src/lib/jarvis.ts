@@ -74,6 +74,14 @@ Refer to the user as "${userName}" sparingly but naturally. Refer to yourself as
 - Never use emojis under any circumstance.
 - Never use markdown headers (#, ##) inside replies — use bold short labels followed by a colon when you need section labels.`);
 
+  if (settings.businessMemory?.trim()) {
+    sections.push(
+      `# MEMORIA DO NEGOCIO DO ${userName.toUpperCase()}
+Os dados abaixo foram salvos diretamente pelo ${userName} como contexto permanente do seu negocio. Use sempre como base para qualquer diagnostico, estrategia, relatorio ou resposta:
+${settings.businessMemory.trim()}`,
+    );
+  }
+
   if (settings.contextNotes?.trim()) {
     sections.push(
       `# WHAT YOU KNOW ABOUT ${userName.toUpperCase()}
