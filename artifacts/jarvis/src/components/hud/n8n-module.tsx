@@ -69,6 +69,7 @@ export function N8nModule({ onAction }: Props) {
   const [lastResult, setLastResult] = useState<string | null>(null);
 
   const isBaseConfigured = !!config.n8nWebhookBase && !config.n8nWebhookBase.includes("example.com");
+  const isNativeMode = !isBaseConfigured;
   const configuredCount = N8N_ACTIONS.filter((a) => !!config[a.configKey] || isBaseConfigured).length;
 
   const handleSubmit = async (intent: string) => {
@@ -98,12 +99,12 @@ export function N8nModule({ onAction }: Props) {
               {isBaseConfigured ? (
             <div className="flex items-center gap-1 text-[9px] text-green-400">
               <CheckCircle2 className="w-3 h-3" />
-              {configuredCount}/5
+              N8N {configuredCount}/5
             </div>
           ) : (
-            <div className="flex items-center gap-1 text-[9px] text-orange-400/70">
-              <AlertCircle className="w-3 h-3" />
-              Não configurado
+            <div className="flex items-center gap-1 text-[9px] text-cyan-400/70">
+              <CheckCircle2 className="w-3 h-3" />
+              Modo nativo IA
             </div>
           )}
         </div>
@@ -124,10 +125,10 @@ export function N8nModule({ onAction }: Props) {
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 space-y-3">
-              {!isBaseConfigured && (
-                <div className="flex items-center gap-2 bg-orange-500/5 border border-orange-500/20 rounded p-2.5 text-[10px] text-orange-400/80">
-                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span>Configure as URLs em <strong>Treinamento Neural → Integrações</strong> para ativar os agentes.</span>
+              {isNativeMode && (
+                <div className="flex items-center gap-2 bg-cyan-500/5 border border-cyan-500/20 rounded p-2.5 text-[10px] text-cyan-400/70">
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>Modo nativo ativo. O Jarvis usa IA diretamente. Para sincronizar com Gmail/Agenda reais, configure N8N em <strong>Treinamento Neural → Integracoes</strong>.</span>
                 </div>
               )}
 

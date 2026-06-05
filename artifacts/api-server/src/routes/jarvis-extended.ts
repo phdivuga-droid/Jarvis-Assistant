@@ -121,24 +121,32 @@ router.post("/jarvis/action", async (req, res): Promise<void> => {
 
   const webhookUrl = WEBHOOK_MAP[intent];
 
-  if (!webhookUrl) {
-    // No webhook configured — use LLM to generate a useful reply
+  if (!webhookUrl || webhookUrl.includes("example.com")) {
+    // No external webhook — execute natively via OpenAI
     try {
+      const NATIVE_PROMPTS: Record<string, string> = {
+        gmail_send: `O usuário quer enviar um e-mail. Crie um rascunho completo e profissional em português baseado no pedido abaixo. Inclua: Assunto, Para (se mencionado), e o corpo do e-mail formatado. Use tom executivo e elegante. Responda como J.A.R.V.I.S. apresentando o rascunho.`,
+        gmail_read: `O usuário quer ler e-mails. Como J.A.R.V.I.S., explique que a leitura real de e-mails requer integração Gmail via N8N. Enquanto isso, ofereça ajuda para: redigir respostas, filtrar por assunto, ou organizar a caixa de entrada. Seja útil e propositivo. Responda em pt-BR.`,
+        calendar_create: `O usuário quer criar um evento na agenda. Estruture o evento com todos os detalhes: Título, Data/Hora, Local (se mencionado), Duração estimada, Descrição, Participantes (se mencionados), Lembretes sugeridos. Apresente de forma organizada como J.A.R.V.I.S. Responda em pt-BR.`,
+        calendar_list: `O usuário quer ver a agenda. Como J.A.R.V.I.S., gere um exemplo de agenda executiva para os próximos 7 dias com base no pedido, incluindo blocos de trabalho, reuniões sugeridas e horários de foco. Indique que a sincronização real com Google Calendar requer N8N configurado. Responda em pt-BR.`,
+        web_search: `O usuário quer pesquisar algo. Use seu conhecimento atual para responder de forma direta, objetiva e completa sobre o assunto. Se for algo que requer dados em tempo real (cotações, notícias do dia), indique a limitação e ofereça o que sabe. Responda como J.A.R.V.I.S. em pt-BR.`,
+      };
+
+      const systemPrompt = NATIVE_PROMPTS[intent] || `Você é J.A.R.V.I.S. Execute a ação "${intent}" com base no pedido do usuário usando sua inteligência nativa. Responda em pt-BR.`;
+
       const completion = await openai.chat.completions.create({
         model: "gpt-5.4",
-        max_completion_tokens: 200,
+        max_completion_tokens: 600,
         messages: [
-          {
-            role: "system",
-            content: `You are J.A.R.V.I.S. The user wants to perform action "${intent}" but no external webhook is configured for it. Respond in Portuguese (pt-BR) in 1-2 sentences. Tell them to go to Neural Training → Integrações to configure the N8N webhook URL. Be direct and use "senhor".`,
-          },
+          { role: "system", content: systemPrompt },
           { role: "user", content: text || intent },
         ],
       });
-      const reply = completion.choices[0]?.message?.content?.trim() || "Integração N8N não configurada, senhor.";
-      res.json({ ok: false, reply, reason: "webhook_not_configured" });
-    } catch {
-      res.json({ ok: false, reply: "N8N não configurado, senhor. Acesse Neural Training → Integrações para configurar as URLs dos agentes.", reason: "webhook_not_configured" });
+      const reply = completion.choices[0]?.message?.content?.trim() || "Processado, senhor.";
+      res.json({ ok: true, reply, native: true });
+    } catch (err: any) {
+      req.log.error({ err }, "Native AI fallback failed");
+      res.json({ ok: false, reply: "Não foi possível processar a tarefa no momento, senhor.", reason: "native_fallback_failed" });
     }
     return;
   }
