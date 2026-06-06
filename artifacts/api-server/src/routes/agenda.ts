@@ -1,15 +1,14 @@
 import { Router, type IRouter } from "express";
-import { desc, gte, lte, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, agendaEvents } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrInitSettings } from "../lib/settings";
 
 const router: IRouter = Router();
 
-// ─── List events (optional date range) ───────────────────────────────────────
+// ─── List events ──────────────────────────────────────────────────────────────
 router.get("/jarvis/agenda", async (req, res): Promise<void> => {
   try {
-    const { from, to } = req.query as { from?: string; to?: string };
     const rows = await db
       .select()
       .from(agendaEvents)
@@ -29,17 +28,21 @@ router.post("/jarvis/agenda", async (req, res): Promise<void> => {
     res.status(400).json({ error: "title, date, startTime, endTime required" });
     return;
   }
+  if (typeof title !== "string" || typeof date !== "string") {
+    res.status(400).json({ error: "Invalid field types" });
+    return;
+  }
   try {
     const [row] = await db
       .insert(agendaEvents)
       .values({
-        title,
-        date,
-        startTime,
-        endTime,
-        type: type ?? "meeting",
-        description: description ?? "",
-        color: color ?? "#00f3ff",
+        title: String(title).slice(0, 200),
+        date: String(date),
+        startTime: String(startTime),
+        endTime: String(endTime),
+        type: typeof type === "string" ? type : "meeting",
+        description: typeof description === "string" ? description.slice(0, 500) : "",
+        color: typeof color === "string" ? color : "#00f3ff",
         isAiSuggestion: isAiSuggestion ? 1 : 0,
       })
       .returning();
@@ -53,9 +56,8 @@ router.post("/jarvis/agenda", async (req, res): Promise<void> => {
 // ─── Delete event ─────────────────────────────────────────────────────────────
 router.delete("/jarvis/agenda/:id", async (req, res): Promise<void> => {
   const id = Number(req.params["id"]);
-  if (!id) { res.status(400).json({ error: "id required" }); return; }
+  if (!id || isNaN(id)) { res.status(400).json({ error: "Valid numeric id required" }); return; }
   try {
-    const { eq } = await import("drizzle-orm");
     await db.delete(agendaEvents).where(eq(agendaEvents.id, id));
     res.json({ ok: true });
   } catch (err) {
@@ -64,9 +66,37 @@ router.delete("/jarvis/agenda/:id", async (req, res): Promise<void> => {
   }
 });
 
+// ─── Upcoming events (next N minutes) — for notification polling ──────────────
+router.get("/jarvis/agenda/upcoming", async (req, res): Promise<void> => {
+  try {
+    const withinMinutes = Math.min(Number(req.query["minutes"] ?? 15), 60);
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const currentTime = now.toTimeString().slice(0, 5);
+    const futureTime = new Date(now.getTime() + withinMinutes * 60_000)
+      .toTimeString()
+      .slice(0, 5);
+
+    const rows = await db
+      .select()
+      .from(agendaEvents)
+      .where(eq(agendaEvents.date, todayStr));
+
+    const upcoming = rows.filter(
+      (e) => e.startTime >= currentTime && e.startTime <= futureTime
+    );
+
+    res.json({ ok: true, upcoming });
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch upcoming events");
+    res.status(500).json({ ok: false, upcoming: [] });
+  }
+});
+
 // ─── AI suggest blocks based on business memory ───────────────────────────────
 router.post("/jarvis/agenda/suggest", async (req, res): Promise<void> => {
-  const { weekStart } = req.body ?? {};
+  const body = req.body ?? {};
+  const weekStart = typeof body.weekStart === "string" ? body.weekStart : "";
   try {
     const settings = await getOrInitSettings();
     const businessCtx = settings.businessMemory?.trim() || "";
@@ -103,7 +133,7 @@ Gere EXATAMENTE 8-12 blocos de tempo estratégicos no seguinte formato JSON (arr
 ]
 
 Regras:
-- Distribua entre segunda (${weekStart || "hoje"}) e sexta
+- Distribua entre segunda e sexta desta semana
 - Inclua blocos de foco profundo (9h-12h), reuniões (14h-17h), revisão de métricas (18h)
 - Use cores: focus=#00f3ff, meeting=#a855f7, marketing=#f59e0b, strategy=#22c55e, review=#ef4444, break=#6b7280
 - Base nas metas do negócio quando disponíveis
@@ -113,28 +143,38 @@ Regras:
       model: "gpt-5.4",
       max_completion_tokens: 1500,
       messages: [
-        { role: "system", content: "Você é J.A.R.V.I.S., assistente tático. Responda APENAS com JSON válido, sem texto adicional." },
+        {
+          role: "system",
+          content:
+            "Você é J.A.R.V.I.S., assistente tático. Responda APENAS com JSON válido, sem texto adicional.",
+        },
         { role: "user", content: prompt },
       ],
     });
 
-    const raw = completion.choices[0]?.message?.content?.trim() || "[]";
-    const jsonMatch = raw.match(/\[[\s\S]*\]/);
-    const suggestions = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+    const raw = completion.choices[0]?.message?.content?.trim() ?? "[]";
+    let suggestions: any[] = [];
+    try {
+      const jsonMatch = raw.match(/\[[\s\S]*\]/);
+      suggestions = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+    } catch {
+      suggestions = [];
+    }
 
     const inserted = [];
     for (const s of suggestions) {
+      if (!s?.title || !s?.date || !s?.startTime || !s?.endTime) continue;
       try {
         const [row] = await db
           .insert(agendaEvents)
           .values({
-            title: s.title,
-            date: s.date,
-            startTime: s.startTime,
-            endTime: s.endTime,
-            type: s.type ?? "focus",
-            description: s.description ?? "",
-            color: s.color ?? "#00f3ff",
+            title: String(s.title).slice(0, 200),
+            date: String(s.date),
+            startTime: String(s.startTime),
+            endTime: String(s.endTime),
+            type: typeof s.type === "string" ? s.type : "focus",
+            description: typeof s.description === "string" ? s.description.slice(0, 500) : "",
+            color: typeof s.color === "string" ? s.color : "#00f3ff",
             isAiSuggestion: 1,
           })
           .returning();
@@ -147,7 +187,7 @@ Regras:
     res.json({ ok: true, inserted: inserted.length, events: inserted });
   } catch (err: any) {
     req.log.error({ err }, "Agenda suggest failed");
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: String(err?.message ?? "Unknown error") });
   }
 });
 

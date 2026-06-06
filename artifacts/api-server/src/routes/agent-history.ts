@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { db, agentActions } from "@workspace/db";
 
 const router: IRouter = Router();
@@ -7,7 +7,8 @@ const router: IRouter = Router();
 // ─── List recent agent actions ────────────────────────────────────────────────
 router.get("/jarvis/agent-history", async (req, res): Promise<void> => {
   try {
-    const limit = Math.min(Number(req.query["limit"] ?? 30), 100);
+    const rawLimit = req.query["limit"];
+    const limit = Math.min(isNaN(Number(rawLimit)) ? 30 : Number(rawLimit), 100);
     const rows = await db
       .select()
       .from(agentActions)
@@ -23,9 +24,11 @@ router.get("/jarvis/agent-history", async (req, res): Promise<void> => {
 // ─── Delete single action ─────────────────────────────────────────────────────
 router.delete("/jarvis/agent-history/:id", async (req, res): Promise<void> => {
   const id = Number(req.params["id"]);
-  if (!id) { res.status(400).json({ error: "id required" }); return; }
+  if (!id || isNaN(id)) {
+    res.status(400).json({ error: "Valid numeric id required" });
+    return;
+  }
   try {
-    const { eq } = await import("drizzle-orm");
     await db.delete(agentActions).where(eq(agentActions.id, id));
     res.json({ ok: true });
   } catch (err) {

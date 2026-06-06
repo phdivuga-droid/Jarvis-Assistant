@@ -46,6 +46,8 @@ import { useElevenLabsWidget } from "@/hooks/use-elevenlabs-widget";
 import { useVision } from "@/hooks/use-vision";
 import { useGestureControl, GESTURE_LABELS, type GestureType } from "@/hooks/use-gesture-control";
 import { useLocalConfig } from "@/hooks/use-local-config";
+import { useHudNotifications } from "@/hooks/use-hud-notifications";
+import { HudNotifications, NotificationBadge } from "@/components/hud/hud-notifications";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
@@ -88,6 +90,7 @@ export default function HudPage() {
   const [gestureEnabled, setGestureEnabled] = useState(false);
   const [activePlan, setActivePlan] = useState<{ goal: string; reply: string; steps: PlanStep[] } | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
+  const { notifications, dismiss: dismissNotif } = useHudNotifications();
 
   // TTS: ElevenLabs (high quality) or browser fallback
   const elTts = useElevenLabsTts();
@@ -398,6 +401,7 @@ export default function HudPage() {
               {elWidget.state === "speaking" ? "EL Falando" : elWidget.state === "listening" ? "EL Ouvindo" : "EL Conectando"}
             </div>
           )}
+          <NotificationBadge count={notifications.length} />
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <span>{new Date().toLocaleTimeString()}</span>
@@ -756,6 +760,7 @@ export default function HudPage() {
           </div>
         </div>
       </div>
+      <HudNotifications notifications={notifications} onDismiss={dismissNotif} />
     </div>
   );
 }
