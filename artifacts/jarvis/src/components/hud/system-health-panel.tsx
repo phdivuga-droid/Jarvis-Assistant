@@ -30,17 +30,17 @@ interface ClientCheck {
 
 const FIXES: Record<string, string> = {
   openai:
-    'Clique no icone de cadeado (Secrets) no menu lateral do Replit. Crie uma entrada com Key = OPENAI_API_KEY e cole sua chave sk-...',
+    'Se estiver no Replit, use a integracao OpenAI em Tools > Integrations. Fora do Replit, adicione OPENAI_API_KEY nos Secrets (cadeado no menu lateral).',
   db:
-    'O banco PostgreSQL deve ser provisionado automaticamente. Reinicie o servidor clicando em Stop e Run no workflow "API Server".',
+    'O banco PostgreSQL deve ser provisionado automaticamente. Reinicie o servidor no workflow "API Server".',
   memory:
-    'No HUD, clique no modulo "Memoria de Negocio", aba Memoria. Preencha os dados do seu negocio e clique em Salvar.',
+    'No HUD, abra o modulo "Memoria de Negocio", aba Memoria. Preencha os dados do seu negocio e clique em Salvar.',
   autonomy:
-    'No modulo "Memoria de Negocio", aba Autonomia: configure o webhook do N8N e ative o toggle de loop autonomo.',
+    'No modulo "Memoria de Negocio", aba Autonomia: configure o webhook e ative o loop para relatorios automaticos.',
   n8n_base:
-    'Acesse Configuracoes no HUD (engrenagem) e cole a URL do seu webhook N8N no campo correspondente.',
+    'No modulo de Agentes (N8N) no HUD, clique no icone de engrenagem e cole a URL base do seu webhook N8N.',
   elevenLabs:
-    'Em Configuracoes no HUD, cole o Agent ID do ElevenLabs. O app funciona sem ele usando a voz nativa do navegador.',
+    'No HUD, clique no botao EL (ElevenLabs) e configure o Agent ID. O Jarvis funciona perfeitamente sem ele usando a voz do navegador.',
   microphone:
     'Clique no icone de camera/microfone na barra de endereco do navegador e selecione "Sempre permitir".',
   camera:
@@ -69,7 +69,7 @@ export function SystemHealthPanel() {
   const runClientChecks = useCallback(async () => {
     const checks: ClientCheck[] = [];
 
-    // N8N base URL
+    // N8N base URL (optional — warn only, app falls back to native AI)
     const hasN8n = !!(
       config.n8nWebhookBase &&
       !config.n8nWebhookBase.includes("example.com")
@@ -77,26 +77,28 @@ export function SystemHealthPanel() {
     checks.push({
       id: "n8n_base",
       label: "N8N Webhooks",
-      ok: hasN8n,
+      ok: hasN8n ? true : null,
       detail: hasN8n
         ? "URLs de webhook configuradas."
-        : "URLs do N8N ainda com valor padrao (example.com).",
+        : "Opcional: cole sua URL do N8N para acoes avancadas. O Jarvis usa IA nativa enquanto isso.",
       fix: FIXES["n8n_base"]!,
     });
 
-    // ElevenLabs
+    // ElevenLabs (optional — warn only, browser TTS works fine)
     const hasEl = !!config.elevenLabsAgentId?.trim();
     checks.push({
       id: "elevenLabs",
       label: "ElevenLabs TTS",
-      ok: hasEl,
+      ok: hasEl ? true : null,
       detail: hasEl
         ? "Agent ID configurado. Voz premium ativa."
-        : "Sem Agent ID. Usando voz nativa do navegador (funcional).",
+        : "Opcional: voz nativa do navegador ativa e funcional. Configure o ElevenLabs para voz premium.",
       fix: FIXES["elevenLabs"]!,
     });
 
     // Microphone permission
+    // "prompt" = not yet requested = warning (null), not an error
+    // "denied" = explicitly blocked = error (false)
     try {
       const result = await navigator.permissions.query({
         name: "microphone" as PermissionName,
@@ -104,13 +106,13 @@ export function SystemHealthPanel() {
       checks.push({
         id: "microphone",
         label: "Permissao de Microfone",
-        ok: result.state === "granted",
+        ok: result.state === "granted" ? true : result.state === "denied" ? false : null,
         detail:
           result.state === "granted"
             ? "Permissao concedida. Reconhecimento de voz operacional."
             : result.state === "prompt"
-            ? "Permissao ainda nao concedida. Clique no microfone para ativar."
-            : "Permissao bloqueada. Voz por texto ainda funciona.",
+            ? "Clique no botao de microfone no HUD para ativar e conceder permissao."
+            : "Permissao bloqueada pelo navegador. Clique no cadeado na barra de endereco para liberar.",
         fix: FIXES["microphone"]!,
       });
     } catch {
@@ -118,12 +120,13 @@ export function SystemHealthPanel() {
         id: "microphone",
         label: "Permissao de Microfone",
         ok: null,
-        detail: "Nao foi possivel verificar permissao.",
+        detail: "Nao foi possivel verificar permissao. Clique no microfone para testar.",
         fix: FIXES["microphone"]!,
       });
     }
 
     // Camera permission
+    // "prompt" = not yet requested = warning, not an error (camera is optional)
     try {
       const result = await navigator.permissions.query({
         name: "camera" as PermissionName,
@@ -131,13 +134,13 @@ export function SystemHealthPanel() {
       checks.push({
         id: "camera",
         label: "Permissao de Camera",
-        ok: result.state === "granted",
+        ok: result.state === "granted" ? true : result.state === "denied" ? false : null,
         detail:
           result.state === "granted"
             ? "Permissao concedida. Modulo de Visao operacional."
             : result.state === "prompt"
-            ? "Permissao ainda nao concedida. Ative ao usar o modulo Visao."
-            : "Permissao bloqueada. Acesse as configuracoes do navegador.",
+            ? "Opcional: clique em CAM no modulo de Visao para ativar e conceder permissao."
+            : "Permissao bloqueada. Acesse o cadeado na barra de endereco para liberar.",
         fix: FIXES["camera"]!,
       });
     } catch {
@@ -145,7 +148,7 @@ export function SystemHealthPanel() {
         id: "camera",
         label: "Permissao de Camera",
         ok: null,
-        detail: "Nao foi possivel verificar permissao.",
+        detail: "Opcional: clique em CAM no modulo de Visao para usar.",
         fix: FIXES["camera"]!,
       });
     }
@@ -190,25 +193,27 @@ export function SystemHealthPanel() {
 
   const failingChecks = allChecks.filter((c) => c.ok === false);
   const warningChecks = allChecks.filter((c) => c.ok === null);
-  const allOk = failingChecks.length === 0 && warningChecks.length === 0;
+  const allOk = failingChecks.length === 0;
 
   if (dismissed) return null;
 
-  const summaryColor = allOk
+  const summaryColor = allOk && warningChecks.length === 0
     ? "border-green-500/30 bg-green-500/5"
     : failingChecks.length > 0
     ? "border-red-500/20 bg-red-500/5"
     : "border-yellow-500/20 bg-yellow-500/5";
 
-  const summaryTextColor = allOk
+  const summaryTextColor = allOk && warningChecks.length === 0
     ? "text-green-400"
     : failingChecks.length > 0
     ? "text-red-400"
     : "text-yellow-400";
 
-  const summaryLabel = allOk
-    ? "Todos os sistemas operacionais"
-    : `${failingChecks.length} problema${failingChecks.length !== 1 ? "s" : ""} detectado${failingChecks.length !== 1 ? "s" : ""}${warningChecks.length > 0 ? ` · ${warningChecks.length} aviso${warningChecks.length !== 1 ? "s" : ""}` : ""}`;
+  const summaryLabel = failingChecks.length > 0
+    ? `${failingChecks.length} problema${failingChecks.length !== 1 ? "s" : ""} critico${failingChecks.length !== 1 ? "s" : ""}${warningChecks.length > 0 ? ` · ${warningChecks.length} opcional${warningChecks.length !== 1 ? "is" : ""} nao configurado${warningChecks.length !== 1 ? "s" : ""}` : ""}`
+    : warningChecks.length > 0
+    ? `${warningChecks.length} item${warningChecks.length !== 1 ? "s" : ""} opcional${warningChecks.length !== 1 ? "is" : ""} nao configurado${warningChecks.length !== 1 ? "s" : ""}`
+    : "Todos os sistemas operacionais";
 
   return (
     <div className={`flex-shrink-0 border-b ${summaryColor} font-mono`}>
