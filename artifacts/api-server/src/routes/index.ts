@@ -4,6 +4,8 @@ import conversationsRouter from "./conversations";
 import jarvisRouter from "./jarvis";
 import jarvisExtendedRouter from "./jarvis-extended";
 import businessRouter from "./business";
+import agendaRouter from "./agenda";
+import agentHistoryRouter from "./agent-history";
 
 const router: IRouter = Router();
 
@@ -12,5 +14,7 @@ router.use(conversationsRouter);
 router.use(jarvisRouter);
 router.use(jarvisExtendedRouter);
 router.use(businessRouter);
+router.use(agendaRouter);
+router.use(agentHistoryRouter);
 
 export default router;

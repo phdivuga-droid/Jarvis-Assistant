@@ -1,7 +1,16 @@
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { db, agentActions } from "@workspace/db";
 
 const router: IRouter = Router();
+
+async function persistAction(intent: string, input: string, result: string, source = "native") {
+  try {
+    await db.insert(agentActions).values({ intent, input, result, source });
+  } catch {
+    // non-fatal
+  }
+}
 
 // ─── ElevenLabs TTS ─────────────────────────────────────────────────────────
 router.post("/jarvis/tts", async (req, res): Promise<void> => {
@@ -143,6 +152,7 @@ router.post("/jarvis/action", async (req, res): Promise<void> => {
         ],
       });
       const reply = completion.choices[0]?.message?.content?.trim() || "Processado, senhor.";
+      await persistAction(intent, text || intent, reply, "native");
       res.json({ ok: true, reply, native: true });
     } catch (err: any) {
       req.log.error({ err }, "Native AI fallback failed");
@@ -169,6 +179,7 @@ router.post("/jarvis/action", async (req, res): Promise<void> => {
     const reply = (typeof data.reply === "string" ? data.reply : undefined)
       || (typeof data.message === "string" ? data.message : undefined)
       || "Tarefa encaminhada, senhor.";
+    await persistAction(intent, text || intent, reply, "n8n");
     res.json({ ok: true, reply, data });
   } catch (err: any) {
     req.log.error({ err }, "N8N webhook call failed");

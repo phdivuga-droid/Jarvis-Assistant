@@ -36,6 +36,8 @@ import { N8nModule } from "@/components/hud/n8n-module";
 import { TacticalScanModule } from "@/components/hud/tactical-scan-module";
 import { BusinessMemoryModule } from "@/components/hud/business-memory-module";
 import { SystemHealthPanel } from "@/components/hud/system-health-panel";
+import { AgendaModule } from "@/components/hud/agenda-module";
+import { AgentHistoryPanel } from "@/components/hud/agent-history-panel";
 import { TaskPlanner, type PlanStep } from "@/components/hud/task-planner";
 import { useVoiceRecognition, useSpeechSynthesis } from "@/hooks/use-voice";
 import { useWakeWord } from "@/hooks/use-wake-word";
@@ -710,8 +712,10 @@ export default function HudPage() {
             onSnapshot={handleVisionSnapshot}
           />
           <MediaModule onAction={(intent) => handleSubmit(intent, "button")} />
+          <AgendaModule />
           <BusinessMemoryModule speak={voiceEnabled ? speak : undefined} />
           <N8nModule onAction={handleN8nAction} />
+          <AgentHistoryPanel />
           <TacticalScanModule onReply={setLastReply} speak={voiceEnabled ? speak : undefined} />
 
           {/* Task Planner */}
