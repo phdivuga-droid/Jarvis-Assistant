@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS - Painel de Controle</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #0b0f19; color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 900px; width: 100%; }
+    
+    /* HUD de Status do Sistema */
+    .hud-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+    .status-card { background: #111827; padding: 15px; border-radius: 8px; border: 1px solid #1f2937; text-align: center; }
+    .status-card h3 { margin: 0 0 5px 0; font-size: 0.85rem; color: #9ca3af; text-transform: uppercase; }
+    .status-value { font-size: 1.2rem; font-weight: bold; }
+    
+    /* Cores de Status dinâmicos */
+    .text-online { color: #10b981; }
+    .text-degraded { color: #f59e0b; animation: pulse 2s infinite; }
+    .text-offline { color: #ef4444; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    /* Módulos do Configuração */
+    .grid-modulos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid-modulos { grid-template-columns: 1fr; } }
+    .card { background: #1f2937; padding: 20px; border-radius: 10px; border: 1px solid #374151; }
+    .card h2 { margin-top: 0; font-size: 1.1rem; color: #38bdf8; display: flex; justify-content: space-between; }
+    label { display: block; margin: 10px 0 5px; color: #9ca3af; font-size: 0.85rem; }
+    input, textarea, select { width: 100%; padding: 8px; background: #0f172a; border: 1px solid #4b5563; border-radius: 6px; color: #fff; }
+    .btn-save { background: #0284c7; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; }
+    .btn-save:hover { background: #0369a1; }
+    
+    /* Terminal de Monitoramento */
+    .terminal { background: #000; border: 1px solid #334155; border-radius: 8px; padding: 15px; margin-top: 25px; font-family: 'Courier New', monospace; height: 180px; overflow-y: auto; color: #38bdf8; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 style="text-align: center; color: #38bdf8; margin-bottom: 5px;">J.A.R.V.I.S.</h1>
+    <p style="text-align: center; color: #6b7280; margin-top: 0; margin-bottom: 25px;">Assistente Operacional Nativo</p>
+
+    <!-- HUD de Diagnóstico do Sistema -->
+    <div class="hud-status">
+      <div class="status-card">
+        <h3>Core System</h3>
+        <div class="status-value text-degraded" id="status-core">DEGRADED</div>
+      </div>
+      <div class="status-card">
+        <h3>Local Agent</h3>
+        <div class="status-value text-offline" id="status-agent">OFFLINE</div>
+      </div>
+      <div class="status-card">
+        <h3>Queue (Fila)</h3>
+        <div class="status-value" id="status-queue" style="color: #f59e0b;">6 Pending</div>
+      </div>
+    </div>
+
+    <!-- Painel de Configurações para Correção -->
+    <div class="grid-modulos">
+      
+      <!-- 1. Memória de Negócio -->
+      <div class="card">
+        <h2>🧠 Memória de Negócio</h2>
+        <label>Aba Ativa</label>
+        <select id="aba-memoria" onchange="alternarAbasMemoria()">
+          <option value="memoria">Aba: Memória (Dados)</option>
+          <option value="autonomia">Aba: Autonomia (Loops)</option>
+        </select>
+        
+        <div id="corpo-aba-memoria">
+          <label>Contexto e Dados da Empresa</label>
+          <textarea id="dados-negocio" rows="3" placeholder="Insira o escopo, horários e tabelas do seu negócio..."></textarea>
+        </div>
+        <button class="btn-save" onclick="salvarMemoria()">Salvar Dados</button>
+      </div>
+
+      <!-- 2. N8N Webhooks -->
+      <div class="card">
+        <h2>🔌 Agentes (N8N)</h2>
+        <label>URL Base do Webhook N8N</label>
+        <input type="text" id="n8n-url" placeholder="https://seu-n8n.com...">
+        <button class="btn-save" onclick="salvarN8N()">Conectar Webhook</button>
+      </div>
+
+      <!-- 3. ElevenLabs TTS -->
+      <div class="card">
+        <h2>🗣️ ElevenLabs Premium (EL)</h2>
+        <label>Agent ID</label>
+        <input type="text" id="el-agent-id" placeholder="Insira o Agent ID da ElevenLabs">
+        <p style="font-size:0.75rem; color:#9ca3af; margin: 5px 0 0 0;">* Voz do navegador ativa como contingência.</p>
+        <button class="btn-save" onclick="salvarElevenLabs()">Vincular ID Premium</button>
+      </div>
+
+      <!-- 4. Painel de Controle de Voz -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <h2>🎙️ Controle do Microfone</h2>
+        <p id="mic-status" style="color: #ef4444; font-weight: bold; margin: 10px 0;">Microfone Desativado</p>
+        <button class="btn-save" id="btn-mic" style="background: #10b981;" onclick="ligarMicrofone()">Ativar Escuta do Jarvis</button>
+      </div>
+
+    </div>
+
+    <!-- Terminal de Logs em tempo real -->
+    <div class="terminal" id="log-terminal">
+      [SYSTEM] Aguardando inicialização do operador...<br>
+      [DICA] Clique em 'Ativar Escuta do Jarvis' e permita o microfone e os pop-ups do Chrome.
+    </div>
+  </div>
+
+  <script>
+    // --- FUNÇÕES DE INTERAÇÃO E LOGS ---
+    function registrarLog(mensagem) {
+      const t = document.getElementById("log-terminal");
+      t.innerHTML += `<br>[JARVIS] ${mensagem}`;
+      t.scrollTop = t.scrollHeight;
+    }
+
+    function falar(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); // Para falas anteriores
+        const mensagem = new SpeechSynthesisUtterance(texto);
+        mensagem.lang = 'pt-BR';
+        mensagem.rate = 1.1; // Velocidade natural
+        window.speechSynthesis.speak(mensagem);
+      }
+    }
+
+    // --- CORREÇÕES DOS ERROS DO SEU HUD ---
+    function alternarAbasMemoria() {
+      const select = document.getElementById("aba-memoria").value;
+      const corpo = document.getElementById("corpo-aba-memoria");
+      
+      if (select === "memoria") {
+        corpo.innerHTML = `
+          <label>Contexto e Dados da Empresa</label>
+          <textarea id="dados-negocio" rows="3" placeholder="Insira o escopo, horários e tabelas do seu negócio..."></textarea>
+        `;
+      } else {
+        corpo.innerHTML = `
+          <label>Webhook de Relatórios Automáticos</label>
+          <input type="text" id="webhook-autonomia" placeholder="https://n8n.instance">
+          <label><input type="checkbox" id="chk-loop" checked> Ativar Loop de Autonomia</label>
+        `;
+      }
+    }
+
+    function verificarStatusGeral() {
+      // Se configurou algo, o status melhora
+      const n8n = localStorage.getItem("jarvis_n8n");
+      const memoria = localStorage.getItem("jarvis_memoria");
+      
+      if (n8n && memoria) {
+        document.getElementById("status-core").innerText = "OPERATIONAL";
+        document.getElementById("status-core").className = "status-value text-online";
+        document.getElementById("status-agent").innerText = "ONLINE";
+        document.getElementById("status-agent").className = "status-value text-online";
+        document.getElementById("status-queue").innerText = "0 Pending";
+        document.getElementById("status-queue").style.color = "#10b981";
+      }
+    }
+
+    function salvarMemoria() {
+      const dados = document.getElementById("dados-negocio")?.value || "Ativado";
+      localStorage.setItem("jarvis_memoria", dados);
+      registrarLog("Memória de negócio atualizada e salva com sucesso.");
+      falar("Memória atualizada, senhor.");
+      verificarStatusGeral();
+    }
+
+    function salvarN8N() {
+      const url = document.getElementById("n8n-url").value;
+      if(url) {
+        localStorage.setItem("jarvis_n8n", url);
+        registrarLog(`Webhook do N8N configurado: ${url}`);
+        falar("Webhooks sincronizados.");
+        verificarStatusGeral();
+      }
+    }
+
+    function salvarElevenLabs() {
+      const id = document.getElementById("el-agent-id").value;
+      localStorage.setItem("jarvis_elevenlabs", id);
+      registrarLog("Agent ID da ElevenLabs configurado. Transicionando para áudio premium.");
+      falar("Voz premium vinculada.");
+    }
+
+    // --- RECONHECIMENTO DE VOZ INTEGRADO + ABERTURA DE ABAS AUTOMÁTICA ---
+    let recognition;
+    
+    function ligarMicrofone() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        registrarLog("Erro: Este navegador não suporta reconhecimento de voz. Use o Chrome.");
+        return;
+      }
+
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'pt-BR';
+        recognition.continuous = true;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          document.getElementById("mic-status").innerText = "Escutando Ativamente...";
+          document.getElementById("mic-status").style.color = "#10b981";
+          registrarLog("Microfone online. Fale comandos como 'Abra o YouTube' ou 'Pesquise IA'.");
+        };
+
+        recognition.onresult = (event) => {
+          const comandoOriginal = event.results[event.results.length - 1][0].transcript;
+          registrarLog(`Identificado: "${comandoOriginal}"`);
+          processarComandoJarvis(comandoOriginal);
+        };
+
+        recognition.onerror = (e) => {
+          registrarLog(`Erro no microfone: ${e.error}`);
+        };
+
+        recognition.onend = () => {
+          // Mantém o microfone sempre ligado, ressuscitando-o se fechar
+          recognition.start();
+        };
+      }
+
+      recognition.start();
+    }
+
+    function processarComandoJarvis(comando) {
+      const cmd = comando.toLowerCase().trim();
+

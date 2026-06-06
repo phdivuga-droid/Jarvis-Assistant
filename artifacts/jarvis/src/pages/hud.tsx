@@ -339,8 +339,8 @@ export default function HudPage() {
   useEffect(() => { return () => { cancelSpeech(); vision.stop(); }; }, []);
 
   const statusLabel = useMemo(() => {
-    if (!hud) return "ATIVO";
-    return hud.status === "optimal" ? "ATIVO" : hud.status.toUpperCase();
+    if (!hud) return "OPERATIONAL";
+    return hud.status === "optimal" ? "OPERATIONAL" : hud.status.toUpperCase();
   }, [hud]);
 
   return (

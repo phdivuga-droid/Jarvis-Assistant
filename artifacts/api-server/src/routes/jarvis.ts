@@ -160,9 +160,17 @@ router.get("/jarvis/hud", async (_req, res): Promise<void> => {
     .from(commandQueue)
     .where(isNull(commandQueue.dispatchedAt));
 
+  // System is "optimal" when the agent is online OR when core software services
+  // are configured (business memory saved, OpenAI integration active).
+  // The agent being offline is shown separately and does not degrade the core status.
+  const settings = await getOrInitSettings().catch(() => null);
+  const hasBusinessMemory = !!(settings?.businessMemory?.trim());
+  const hasOpenAi = !!(process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || process.env.OPENAI_API_KEY);
+  const systemOptimal = online || hasBusinessMemory || hasOpenAi;
+
   res.json(
     GetHudStateResponse.parse({
-      status: online ? "optimal" : "degraded",
+      status: systemOptimal ? "optimal" : "degraded",
       agentOnline: online,
       agentLastSeen: lastSeen,
       ...metrics,

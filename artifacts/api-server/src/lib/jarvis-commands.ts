@@ -37,12 +37,39 @@ const SITE_SHORTCUTS: Record<string, string> = {
   n8n: "n8n.io",
 };
 
+// ─── Filler words stripped before pattern matching ───────────────────────────
+// Handles natural speech: "Jarvis, por favor abra a página do github"
+const FILLER_PREFIXES = [
+  /^jarvis[,.]?\s*/i,
+  /^por favor[,.]?\s*/i,
+  /^pode\s+/i,
+  /^me\s+(?:abre?|abrir|mostr[ae])\s*/i,
+  /^voc[eê]\s+(?:pode\s+)?/i,
+  /^quero\s+(?:ver\s+)?/i,
+  /^abre?\s+pra\s+mim\s+/i,
+];
+
+function stripFillers(input: string): string {
+  let text = input.trim();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const re of FILLER_PREFIXES) {
+      const next = text.replace(re, "");
+      if (next !== text) { text = next.trim(); changed = true; }
+    }
+  }
+  return text;
+}
+
 function resolveUrl(raw: string): string {
   const cleaned = raw
     .toLowerCase()
     .trim()
-    .replace(/\.$/, "")                    // trailing period
-    .replace(/^(?:site|site da?o?)\s+/i, "") // "site do"
+    .replace(/\.$/, "")                              // trailing period from STT
+    .replace(/^(?:a\s+)?p[aá]gina\s+(?:d[ao]\s+)?/i, "") // "a página do"
+    .replace(/^(?:o\s+)?site\s+(?:d[ao]\s+)?/i, "")       // "o site do"
+    .replace(/^d[ao]\s+/i, "")                       // leading "do/da"
     .trim();
 
   const alias = SITE_SHORTCUTS[cleaned];
@@ -54,14 +81,16 @@ function resolveUrl(raw: string): string {
 
 export const PATTERNS: Pattern[] = [
   // ─── Open website in browser ─────────────────────────────────────────────────
-  // Matches: "abra o youtube", "abrir o github.com", "abra a netflix", "abrir site amazon"
+  // Matches (after filler-stripping):
+  //   "abra o youtube" · "abrir o github.com" · "abra a netflix"
+  //   "abra a página do notion" · "abrir o site da amazon"
   {
     intent: "open_browser_url",
-    match: /^(?:abr[ae](?:r)?)\s+(?:[ao]s?\s+)?(?:site\s+)?(?:d[ao]?\s+)?(.+)/i,
+    match: /(?:abr[ae](?:r)?)\s+(?:[ao]s?\s+)?(?:(?:a\s+)?p[aá]gina\s+)?(?:(?:o\s+)?site\s+)?(?:d[ao]?\s+)?(.+)/i,
     build: (_input, m) => {
       const raw = m[1]?.trim() ?? "";
       const url = resolveUrl(raw);
-      const label = raw.replace(/^https?:\/\//i, "");
+      const label = raw.replace(/^https?:\/\//i, "").replace(/\.$/, "").trim();
       return {
         intent: "open_browser_url",
         pcCommand: null,
@@ -75,9 +104,9 @@ export const PATTERNS: Pattern[] = [
   // Matches: "pesquise receitas de bolo", "buscar IA generativa", "procure ChatGPT"
   {
     intent: "open_browser_search",
-    match: /^(?:pesquis[ae]r?|buscar?|procur[ae]r?|googl[ae]r?)\s+(.+)/i,
+    match: /(?:pesquis[ae]r?|buscar?|procur[ae]r?|googl[ae]r?)\s+(.+)/i,
     build: (_input, m) => {
-      const query = m[1]?.trim() ?? "";
+      const query = m[1]?.trim().replace(/\.$/, "") ?? "";
       const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
       return {
         intent: "open_browser_search",
@@ -261,7 +290,10 @@ export const PATTERNS: Pattern[] = [
 ];
 
 export function matchCommand(input: string): CommandIntent | null {
-  const text = input.trim();
+  if (!input.trim()) return null;
+  // Strip common speech filler words first so natural phrases like
+  // "Jarvis, por favor abra a página do github" match correctly.
+  const text = stripFillers(input.trim());
   if (!text) return null;
   for (const p of PATTERNS) {
     const m = text.match(p.match);
