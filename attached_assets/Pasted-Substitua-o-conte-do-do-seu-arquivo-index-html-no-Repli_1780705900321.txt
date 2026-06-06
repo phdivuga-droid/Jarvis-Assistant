@@ -1,0 +1,121 @@
+Substitua o conteúdo do seu arquivo index.html no Replit pelo código abaixo:html<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Configuração</title>
+  
+  <!-- CSS do Intro.js -->
+  <link rel="stylesheet" href="https://cloudflare.com">
+  
+  <!-- Estilos da Página -->
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0f172a; color: #f8fafc; margin: 0; padding: 40px; display: flex; justify-content: center; }
+    .container { max-width: 800px; width: 100%; }
+    h1 { color: #38bdf8; text-align: center; margin-bottom: 30px; }
+    .card { background-color: #1e293b; padding: 24px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
+    .card h2 { margin-top: 0; color: #e2e8f0; font-size: 1.25rem; }
+    label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 0.9rem; }
+    input, textarea { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #fff; margin-bottom: 10px; }
+    button { background-color: #0284c7; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+    button:hover { background-color: #0369a1; }
+    .reset-btn { background-color: transparent; color: #64748b; border: 1px dashed #64748b; margin-top: 20px; font-weight: normal; }
+    .reset-btn:hover { background-color: rgba(255,255,255,0.05); color: #fff; }
+    
+    /* Customização do Intro.js para o tema escuro */
+    .introjs-tooltip { background-color: #1e293b !important; color: #f8fafc !important; border-radius: 8px; border: 1px solid #38bdf8; }
+    .introjs-arrow { border-bottom-color: #1e293b !important; border-top-color: #1e293b !important; }
+    .introjs-bullets ul li a.active { background: #38bdf8 !important; }
+    .introjs-button { text-shadow: none !important; box-shadow: none !important; border-radius: 4px !important; font-weight: bold !important; }
+    .introjs-nextbutton { background-color: #0284c7 !important; color: white !important; border: none !important; }
+    .introjs-prevbutton { background-color: #475569 !important; color: white !important; border: none !important; }
+    .introjs-skipbutton { color: #94a3b8 !important; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 id="passo1">Painel de Integrações</h1>
+
+    <!-- Módulo N8N -->
+    <div class="card" id="passo2">
+      <h2>🔌 Módulo N8N</h2>
+      <label for="n8n-url">Webhook / URL do Fluxo</label>
+      <input type="text" id="n8n-url" placeholder="https://instance.com...">
+    </div>
+
+    <!-- Módulo ElevenLabs -->
+    <div class="card" id="passo3">
+      <h2>🗣️ Módulo ElevenLabs</h2>
+      <label for="eleven-key">Chave de API (API Key)</label>
+      <input type="password" id="eleven-key" placeholder="Insira sua API Key da ElevenLabs">
+    </div>
+
+    <!-- Memória de Negócio -->
+    <div class="card" id="passo4">
+      <h2>🧠 Memória de Negócio</h2>
+      <label for="contexto">Contexto e Regras da Empresa</label>
+      <textarea id="contexto" rows="4" placeholder="Ex: Somos uma clínica de estética que atende de segunda a sexta..."></textarea>
+    </div>
+
+    <button type="button">Salvar Configurações</button>
+    <button type="button" class="reset-btn" onclick="resetTutorial()">Simular Novo Usuário (Resetar Tutorial)</button>
+  </div>
+
+  <!-- JavaScript do Intro.js -->
+  <script src="https://cloudflare.com"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Verifica se o usuário já passou pelo tutorial
+      const jaViuTutorial = localStorage.getItem("tutorial_concluido");
+
+      if (!jaViuTutorial) {
+        // Inicializa e configura os passos do tutorial
+        introJs().setOptions({
+          nextLabel: 'Próximo →',
+          prevLabel: '← Voltar',
+          doneLabel: 'Concluir 🎉',
+          dontShowAgainLabel: 'Não mostrar novamente',
+          steps: [
+            {
+              element: '#passo1',
+              intro: '👋 <strong>Boas-vindas ao seu Painel!</strong><br>Vamos configurar suas ferramentas essenciais em menos de 1 minuto.',
+              position: 'bottom'
+            },
+            {
+              element: '#passo2',
+              intro: '🔌 <strong>Módulo N8N</strong><br>Insira aqui o link do seu Webhook para conectar seus fluxos de automação externos.',
+              position: 'bottom'
+            },
+            {
+              element: '#passo3',
+              intro: '🗣️ <strong>Módulo ElevenLabs</strong><br>Adicione sua API Key para ativar a clonagem de voz e deixar seu assistente ultra-realista.',
+              position: 'bottom'
+            },
+            {
+              element: '#passo4',
+              intro: '🧠 <strong>Memória de Negócio</strong><br>Cole aqui o texto com as regras, preços e informações do seu negócio para treinar a IA.',
+              position: 'top'
+            }
+          ]
+        }).oncomplete(function() {
+          // Salva no navegador que o usuário já concluiu
+          localStorage.setItem("tutorial_concluido", "true");
+        }).onsxit(function() {
+          // Também salva se ele fechar no meio (opcional)
+          localStorage.setItem("tutorial_concluido", "true");
+        }).start();
+      }
+    });
+
+    // Função auxiliar para testar o fluxo novamente no Replit
+    function resetTutorial() {
+      localStorage.removeItem("tutorial_concluido");
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>
+Use o código com cuidado.

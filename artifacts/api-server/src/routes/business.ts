@@ -202,25 +202,25 @@ router.get("/jarvis/system-health", async (req, res): Promise<void> => {
   // 3. Business memory configured (optional enhancement — warning only)
   const settings = await getOrInitSettings().catch(() => null);
   const hasMemory = !!(settings?.businessMemory?.trim());
-  checks.push({
+  (checks as Array<{ id: string; label: string; ok: boolean | null; detail: string }>).push({
     id: "memory",
     label: "Memoria de Negocio",
     ok: hasMemory ? true : null,
     detail: hasMemory
       ? "Contexto de negocio configurado e ativo."
       : "Opcional: configure o contexto do seu negocio para respostas mais personalizadas.",
-  } as { id: string; label: string; ok: boolean | null; detail: string });
+  });
 
   // 4. Autonomy loop (optional feature — warning only when disabled)
   const autonomyEnabled = settings?.autonomyEnabled ?? false;
-  checks.push({
+  (checks as Array<{ id: string; label: string; ok: boolean | null; detail: string }>).push({
     id: "autonomy",
     label: "Loop de Autonomia",
     ok: autonomyEnabled ? true : null,
     detail: autonomyEnabled
       ? `Ativo. Intervalo: ${settings?.autonomyIntervalHours}h. Webhook: ${settings?.autonomyWebhook ? "configurado" : "nao configurado"}.`
       : "Opcional: ative no modulo Memoria de Negocio > aba Autonomia para relatorios automaticos.",
-  } as { id: string; label: string; ok: boolean | null; detail: string });
+  });
 
   const allOk = checks.every((c) => c.ok !== false);
   res.json({ ok: allOk, checks });

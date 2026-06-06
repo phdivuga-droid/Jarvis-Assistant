@@ -1,0 +1,41 @@
+Passo 1: Desbloquear o Navegador (Obrigatório)Antes de alterar o código, você precisa autorizar o Replit a abrir novas abas:Peça para o Jarvis abrir um site (o comando vai rodar, mas a aba não vai abrir).Olhe para a barra de endereços do Chrome, bem na extremidade direita (perto do ícone de favorito/estrela).Você verá um ícone de um retângulo com um X vermelho (Pop-up bloqueado).Clique nele e selecione "Sempre permitir pop-ups e redirecionamentos de [seu link do Replit]".Clique em Concluído e atualize a página.Passo 2: O Código de Automação de AbasNo arquivo JavaScript principal do seu Jarvis (ou na tag <script> onde ele processa os comandos de texto/voz), você deve implementar uma estrutura flexível usando Expressões Regulares (Regex). Isso permite que ele entenda variações como "abra o youtube", "pesquise sobre IA no google" ou "abra o site do uol".Substitua ou adicione a função abaixo no seu código do Replit:javascript// Função que processa os comandos enviados ao Jarvis
+function processarComandoJarvis(comando) {
+  // Converte o texto para letras minúsculas para evitar erros de digitação
+  const cmd = comando.toLowerCase().trim();
+
+  // 1. Comando Dinâmico para abrir QUALQUER site direto (Ex: "abra o uol.com.br", "abrir github.com")
+  if (cmd.startsWith("abra o ") || cmd.startsWith("abrir o ") || cmd.startsWith("abra a ") || cmd.startsWith("abrir a ")) {
+    // Extrai o nome do site que o usuário pediu
+    let site = cmd.replace(/^(abra o |abrir o |abra a |abrir a )/, "").trim();
+    
+    // Atalhos para sites comuns caso o usuário não fale o ".com"
+    if (site === "youtube") site = "youtube.com";
+    if (site === "google") site = "google.com";
+    if (site === "chatgpt") site = "chatgpt.com";
+    
+    // Garante que a URL tenha o protocolo correto para o navegador não falhar
+    const url Final = site.startsWith("http") ? site : `https://${site}`;
+    
+    // Abre a aba imediatamente
+    window.open(urlFinal, '_blank');
+    return `Abrindo ${site} agora mesmo.`;
+  }
+
+  // 2. Comando Dinâmico para PESQUISAR conteúdos específicos (Ex: "pesquise receitas de bolo", "buscar Jarvis AI")
+  if (cmd.startsWith("pesquise ") || cmd.startsWith("buscar ") || cmd.startsWith("procure por ")) {
+    const termoPesquisa = cmd.replace(/^(pesquise |buscar |procure por )/, "").trim();
+    const urlBusca = `https://google.com{encodeURIComponent(termoPesquisa)}`;
+    
+    window.open(urlBusca, '_blank');
+    return `Pesquisando sobre "${termoPesquisa}" no Google.`;
+  }
+
+  // 3. Caso o comando não seja de abrir abas, continua a lógica normal da IA
+  return "Comando não reconhecido para abas. Enviando para o cérebro do Jarvis...";
+}
+
+// --- EXEMPLO DE COMO TESTAR NO SEU CONSOLE DO REPLIT ---
+// console.log(processarComandoJarvis("abra o youtube"));
+// console.log(processarComandoJarvis("abra o github.com"));
+// console.log(processarComandoJarvis("pesquise como configurar o n8n"));
+Use o código com cuidado.

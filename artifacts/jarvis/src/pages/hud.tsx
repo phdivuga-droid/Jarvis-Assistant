@@ -48,6 +48,7 @@ import { useGestureControl, GESTURE_LABELS, type GestureType } from "@/hooks/use
 import { useLocalConfig } from "@/hooks/use-local-config";
 import { useHudNotifications } from "@/hooks/use-hud-notifications";
 import { HudNotifications, NotificationBadge } from "@/components/hud/hud-notifications";
+import { FirstTimeTutorial } from "@/components/hud/first-time-tutorial";
 import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
@@ -211,6 +212,12 @@ export default function HudPage() {
         }
         queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
+
+        // Open URL in new tab if backend detected a browser-open intent
+        const openUrl = (result as unknown as Record<string, unknown>).openUrl as string | undefined;
+        if (openUrl) {
+          window.open(openUrl, "_blank", "noopener");
+        }
 
         // If the backend detected an N8N intent, forward to the external agent
         if (result.intent && N8N_INTENTS.has(result.intent)) {
@@ -774,6 +781,7 @@ export default function HudPage() {
         </div>
       </div>
       <HudNotifications notifications={notifications} onDismiss={dismissNotif} />
+      <FirstTimeTutorial />
     </div>
   );
 }

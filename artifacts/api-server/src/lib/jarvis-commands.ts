@@ -1,6 +1,7 @@
 export interface CommandIntent {
   intent: string;
   pcCommand: string | null;
+  openUrl?: string;
   reply: string;
 }
 
@@ -14,7 +15,80 @@ function ptOrEn(...words: string[]): string {
   return words.join("|");
 }
 
+// ─── Site shortcuts for common names without TLD ──────────────────────────────
+const SITE_SHORTCUTS: Record<string, string> = {
+  youtube: "youtube.com",
+  google: "google.com",
+  chatgpt: "chatgpt.com",
+  gmail: "mail.google.com",
+  github: "github.com",
+  netflix: "netflix.com",
+  spotify: "open.spotify.com",
+  instagram: "instagram.com",
+  twitter: "x.com",
+  x: "x.com",
+  facebook: "facebook.com",
+  whatsapp: "web.whatsapp.com",
+  linkedin: "linkedin.com",
+  amazon: "amazon.com.br",
+  mercadolivre: "mercadolivre.com.br",
+  notion: "notion.so",
+  figma: "figma.com",
+  n8n: "n8n.io",
+};
+
+function resolveUrl(raw: string): string {
+  const cleaned = raw
+    .toLowerCase()
+    .trim()
+    .replace(/\.$/, "")                    // trailing period
+    .replace(/^(?:site|site da?o?)\s+/i, "") // "site do"
+    .trim();
+
+  const alias = SITE_SHORTCUTS[cleaned];
+  if (alias) return `https://${alias}`;
+  if (/^https?:\/\//i.test(cleaned)) return cleaned;
+  if (/\.[a-z]{2,}/.test(cleaned)) return `https://${cleaned}`;
+  return `https://${cleaned}.com`;
+}
+
 export const PATTERNS: Pattern[] = [
+  // ─── Open website in browser ─────────────────────────────────────────────────
+  // Matches: "abra o youtube", "abrir o github.com", "abra a netflix", "abrir site amazon"
+  {
+    intent: "open_browser_url",
+    match: /^(?:abr[ae](?:r)?)\s+(?:[ao]s?\s+)?(?:site\s+)?(?:d[ao]?\s+)?(.+)/i,
+    build: (_input, m) => {
+      const raw = m[1]?.trim() ?? "";
+      const url = resolveUrl(raw);
+      const label = raw.replace(/^https?:\/\//i, "");
+      return {
+        intent: "open_browser_url",
+        pcCommand: null,
+        openUrl: url,
+        reply: `Abrindo ${label} no navegador, senhor.`,
+      };
+    },
+  },
+
+  // ─── Search in browser (opens Google tab directly) ───────────────────────────
+  // Matches: "pesquise receitas de bolo", "buscar IA generativa", "procure ChatGPT"
+  {
+    intent: "open_browser_search",
+    match: /^(?:pesquis[ae]r?|buscar?|procur[ae]r?|googl[ae]r?)\s+(.+)/i,
+    build: (_input, m) => {
+      const query = m[1]?.trim() ?? "";
+      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      return {
+        intent: "open_browser_search",
+        pcCommand: null,
+        openUrl: url,
+        reply: `Pesquisando "${query}" no Google, senhor.`,
+      };
+    },
+  },
+
+  // ─── PC commands (routed to local agent) ─────────────────────────────────────
   {
     intent: "open_chrome",
     match: new RegExp(
@@ -138,11 +212,11 @@ export const PATTERNS: Pattern[] = [
     }),
   },
 
-  // ─── N8N / External agent intents ─────────────────────────────────────────
+  // ─── N8N / External agent intents ────────────────────────────────────────────
   {
     intent: "gmail_send",
     match: /(?:manda|mandar|enviar?|send|escreve|escrever|redige|redigir|compõe|compor)\s+(?:um\s+)?(?:email|e-mail|mensagem|correio)/i,
-    build: (input) => ({
+    build: () => ({
       intent: "gmail_send",
       pcCommand: null,
       reply: "Encaminhando para o agente de email, senhor.",
@@ -150,7 +224,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     intent: "gmail_read",
-    match: /(?:ler?|lê|checar?|checa|verificar?|verifica|abrir?)\s+(?:(?:meus?|os?|as?)\s+)?(?:emails?|e-mails?|caixa de entrada|inbox)/i,
+    match: /(?:ler?|lê|checar?|checa|verificar?|verifica)\s+(?:(?:meus?|os?|as?)\s+)?(?:emails?|e-mails?|caixa de entrada|inbox)/i,
     build: () => ({
       intent: "gmail_read",
       pcCommand: null,
@@ -168,7 +242,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     intent: "calendar_list",
-    match: /(?:(?:quais?|quê|que)\s+)?(?:eventos?|compromissos?|reuniões?|reunioes?|agenda|meetings?)\s+(?:tenho|terei|existem|tem)?\s*(?:hoje|amanhã|amanha|essa semana|this week)?/i,
+    match: /(?:(?:quais?|quê|que)\s+)?(?:eventos?|compromissos?|reuniões?|reunioes?|meetings?)\s+(?:tenho|terei|existem|tem)?\s*(?:hoje|amanhã|amanha|essa semana|this week)?/i,
     build: () => ({
       intent: "calendar_list",
       pcCommand: null,
@@ -200,17 +274,9 @@ export const QUICK_ACTIONS = [
   { id: "open_chrome", label: "Abrir Chrome", text: "abrir chrome" },
   { id: "open_calc", label: "Calculadora", text: "abrir calculadora" },
   { id: "open_notepad", label: "Editor", text: "abrir notepad" },
-  {
-    id: "media_play_pause",
-    label: "Play / Pause",
-    text: "spotify play pause",
-  },
+  { id: "media_play_pause", label: "Play / Pause", text: "spotify play pause" },
   { id: "media_next", label: "Próxima", text: "próxima música" },
   { id: "screenshot", label: "Screenshot", text: "tirar print da tela" },
   { id: "lock_pc", label: "Bloquear PC", text: "bloquear pc" },
-  {
-    id: "defense_mode",
-    label: "Protocolo de Defesa",
-    text: "ativar protocolo de defesa",
-  },
+  { id: "defense_mode", label: "Protocolo de Defesa", text: "ativar protocolo de defesa" },
 ] as const;

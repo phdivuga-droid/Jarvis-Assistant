@@ -1,0 +1,81 @@
+Vamos integrar essa função diretamente com a Web Speech API para que o Jarvis escute a sua voz em tempo real e abra as abas automaticamente.No Replit, você pode criar um arquivo chamado script.js ou colar o código abaixo dentro da sua tag <script> no index.html. Ele ativa o microfone de forma contínua e processa os comandos assim que você termina de falar.javascript// 1. Configuração da Web Speech API (reconhecimento de voz)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+  console.error("A API de voz não é suportada neste navegador. Use o Google Chrome.");
+} else {
+  const recognition = new SpeechRecognition();
+  
+  // Configurações para o Jarvis
+  recognition.lang = 'pt-BR';          // Idioma em Português do Brasil
+  recognition.continuous = true;       // Mantém o microfone ativo continuamente
+  recognition.interimResults = false;  // Só processa quando você terminar a frase
+
+  // Inicializa o reconhecimento de voz ao carregar a página
+  window.addEventListener('DOMContentLoaded', () => {
+    recognition.start();
+    console.log("🎙️ Jarvis está ouvindo... Fale algo como 'Abra o YouTube' ou 'Pesquise sobre IA'.");
+  });
+
+  // 2. Evento disparado quando o Jarvis entende o que você falou
+  recognition.onresult = function(event) {
+    // Pega o texto da última frase falada
+    const ultimaFrase = event.results[event.results.length - 1][0].transcript;
+    console.log("Você disse: " + ultimaFrase);
+    
+    // Executa o comando de voz
+    const respostaJarvis = processarComandoJarvis(ultimaFrase);
+    console.log("Jarvis: " + respostaJarvis);
+  };
+
+  // Reinicia o microfone automaticamente caso ele desligue sozinho por inatividade
+  recognition.onend = function() {
+    console.log("🎙️ Reiniciando microfone do Jarvis...");
+    recognition.start();
+  };
+}
+
+// 3. O Cérebro de Automação de Abas (Lógica que você pediu)
+function processarComandoJarvis(comando) {
+  // Limpa o texto (remove espaços extras e deixa em minúsculo)
+  const cmd = comando.toLowerCase().trim();
+
+  // COMANDO: Abrir sites específicos (Ex: "Jarvis, abra o youtube", "abrir github.com")
+  if (cmd.includes("abra o") || cmd.includes("abrir o") || cmd.includes("abra a") || cmd.includes("abrir a")) {
+    
+    // Extrai o nome do site removendo o gatilho da frase
+    let site = cmd.replace(/.*(abra o|abrir o|abra a|abrir a)\s+/, "").trim();
+    
+    // Remove o ponto final que o reconhecimento de voz costuma colocar
+    site = site.replace(/\.$/, "");
+
+    // Atalhos inteligentes para o usuário não precisar falar ".com"
+    if (site === "youtube" || site === "uol" || site === "google" || site === "github" || site === "chatgpt") {
+      site = site + ".com";
+    }
+    
+    // Monta a URL correta
+    const urlFinal = site.startsWith("http") ? site : `https://${site}`;
+    
+    // Abre a nova aba no Chrome
+    window.open(urlFinal, '_blank');
+    return `Abrindo o site ${site} agora.`;
+  }
+
+  // COMANDO: Pesquisar conteúdos livres (Ex: "pesquise receitas de bolo", "buscar notícias de hoje")
+  if (cmd.includes("pesquise") || cmd.includes("buscar") || cmd.includes("procure por")) {
+    
+    // Extrai o termo de busca removendo o gatilho da frase
+    const termoPesquisa = cmd.replace(/.*(pesquise|buscar|procure por)\s+/, "").trim().replace(/\.$/, "");
+    
+    // Monta o link oficial de busca do Google
+    const urlBusca = `https://google.com{encodeURIComponent(termoPesquisa)}`;
+    
+    // Abre a pesquisa
+    window.open(urlBusca, '_blank');
+    return `Pesquisando por "${termoPesquisa}" no Google.`;
+  }
+
+  return "Aguardando comando válido de navegação...";
+}
+Use o código com cuidado.
