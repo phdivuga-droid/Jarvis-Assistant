@@ -48,6 +48,8 @@ import { useGestureControl, GESTURE_LABELS, type GestureType } from "@/hooks/use
 import { useLocalConfig } from "@/hooks/use-local-config";
 import { useHudNotifications } from "@/hooks/use-hud-notifications";
 import { HudNotifications, NotificationBadge } from "@/components/hud/hud-notifications";
+import { useBriefing } from "@/hooks/use-briefing";
+import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
@@ -91,6 +93,7 @@ export default function HudPage() {
   const [activePlan, setActivePlan] = useState<{ goal: string; reply: string; steps: PlanStep[] } | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
   const { notifications, dismiss: dismissNotif } = useHudNotifications();
+  const briefing = useBriefing();
 
   // TTS: ElevenLabs (high quality) or browser fallback
   const elTts = useElevenLabsTts();
@@ -667,6 +670,16 @@ export default function HudPage() {
                   <Send className="w-4 h-4" />
                 </button>
               </form>
+            </div>
+
+            {/* Briefing Mode */}
+            <div className="w-full px-1">
+              <BriefingButton
+                state={briefing.state}
+                script={briefing.script}
+                onStart={briefing.start}
+                onCancel={briefing.cancel}
+              />
             </div>
 
             {/* Quick actions */}

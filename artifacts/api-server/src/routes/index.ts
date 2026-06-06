@@ -6,6 +6,7 @@ import jarvisExtendedRouter from "./jarvis-extended";
 import businessRouter from "./business";
 import agendaRouter from "./agenda";
 import agentHistoryRouter from "./agent-history";
+import briefingRouter from "./briefing";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(jarvisExtendedRouter);
 router.use(businessRouter);
 router.use(agendaRouter);
 router.use(agentHistoryRouter);
+router.use(briefingRouter);
 
 export default router;
