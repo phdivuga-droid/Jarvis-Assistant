@@ -49,6 +49,7 @@ import { useLocalConfig } from "@/hooks/use-local-config";
 import { useHudNotifications } from "@/hooks/use-hud-notifications";
 import { HudNotifications, NotificationBadge } from "@/components/hud/hud-notifications";
 import { FirstTimeTutorial } from "@/components/hud/first-time-tutorial";
+import { CapabilitiesModule } from "@/components/hud/capabilities-module";
 import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
@@ -219,23 +220,55 @@ export default function HudPage() {
           window.open(openUrl, "_blank", "noopener");
         }
 
-        // Server-side fetch/summarize: fetch_url_content or news_search
+        // Dispatch server-side capability based on fetchUrl prefix
         const fetchUrl = (result as unknown as Record<string, unknown>).fetchUrl as string | undefined;
         if (fetchUrl) {
           // Fire async — speak initial reply first, then speak the real content
           (async () => {
             try {
-              const isSearch = fetchUrl.startsWith("__search__:");
-              const endpoint = isSearch ? "/api/jarvis/search" : "/api/jarvis/web-fetch";
-              const body = isSearch
-                ? { query: fetchUrl.replace("__search__:", "") }
-                : { url: fetchUrl };
+              let endpoint = "";
+              let body: Record<string, unknown> = {};
+
+              if (fetchUrl.startsWith("__search__:")) {
+                endpoint = "/api/jarvis/search";
+                body = { query: fetchUrl.replace("__search__:", "") };
+              } else if (fetchUrl.startsWith("__weather__:")) {
+                endpoint = "/api/jarvis/weather";
+                body = { city: fetchUrl.replace("__weather__:", "") };
+              } else if (fetchUrl.startsWith("__translate__:")) {
+                const [langPart, ...textParts] = fetchUrl.replace("__translate__:", "").split("||");
+                endpoint = "/api/jarvis/translate";
+                body = { targetLanguage: langPart?.trim(), text: textParts.join("||").trim() };
+              } else if (fetchUrl.startsWith("__lifestyle__:")) {
+                const [typePart, ...dataParts] = fetchUrl.replace("__lifestyle__:", "").split("||");
+                endpoint = "/api/jarvis/lifestyle";
+                body = { type: typePart?.trim(), input: dataParts.join("||").trim() };
+              } else if (fetchUrl.startsWith("__finance__:")) {
+                const [actionPart, amountPart, ...catParts] = fetchUrl.replace("__finance__:", "").split("||");
+                const action = actionPart?.trim();
+                if (action === "log") {
+                  endpoint = "/api/jarvis/finance";
+                  body = { action: "log", amount: amountPart?.trim(), category: catParts.join(" ").trim() };
+                } else {
+                  endpoint = "/api/jarvis/finance";
+                  body = { action: "summary" };
+                }
+              } else if (fetchUrl.startsWith("__iot__:")) {
+                const [typePart, ...cmdParts] = fetchUrl.replace("__iot__:", "").split("||");
+                endpoint = "/api/jarvis/iot";
+                body = { type: typePart?.trim(), command: cmdParts.join("||").trim() };
+              } else {
+                // Plain URL fetch
+                endpoint = "/api/jarvis/web-fetch";
+                body = { url: fetchUrl };
+              }
+
               const fetchRes = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
               });
-              const data = await fetchRes.json().catch(() => ({ reply: "Erro ao processar conteúdo, senhor." })) as { reply?: string };
+              const data = await fetchRes.json().catch(() => ({ reply: "Erro ao processar, senhor." })) as { reply?: string };
               const deepReply = data.reply ?? "Não foi possível obter o conteúdo, senhor.";
               setLastReply(deepReply);
               if (voiceEnabled) {
@@ -244,7 +277,7 @@ export default function HudPage() {
               }
               queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
             } catch {
-              const errMsg = "Falha ao acessar o conteúdo solicitado, senhor.";
+              const errMsg = "Falha ao executar o comando, senhor.";
               setLastReply(errMsg);
               if (voiceEnabled) speak(errMsg);
             }
@@ -772,6 +805,7 @@ export default function HudPage() {
           <BusinessMemoryModule speak={voiceEnabled ? speak : undefined} />
           <N8nModule onAction={handleN8nAction} />
           <AgentHistoryPanel />
+          <CapabilitiesModule onCommand={(text) => handleSubmit(text, "button")} />
           <TacticalScanModule onReply={setLastReply} speak={voiceEnabled ? speak : undefined} />
 
           {/* Task Planner */}

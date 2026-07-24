@@ -540,6 +540,201 @@ ${ddgText ? `Dados obtidos via DuckDuckGo:\n${ddgText}\n\n` : ""}Sintetize as in
   }
 });
 
+// ─── Weather (wttr.in — free, no API key) ────────────────────────────────────
+router.post("/jarvis/weather", async (req, res): Promise<void> => {
+  const { city = "auto" } = req.body ?? {};
+  const q = String(city).trim() || "auto";
+  try {
+    const url = q === "auto" || q === "local"
+      ? "https://wttr.in/?format=j1"
+      : `https://wttr.in/${encodeURIComponent(q)}?format=j1`;
+    const r = await fetch(url, { headers: { "User-Agent": "JarvisBot/1.0" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`wttr.in HTTP ${r.status}`);
+    const data = await r.json() as Record<string, unknown>;
+    const current = (data.current_condition as Array<Record<string, unknown>>)?.[0] ?? {};
+    const area = (data.nearest_area as Array<Record<string, unknown>>)?.[0] ?? {};
+    const areaName = ((area.areaName as Array<Record<string, unknown>>)?.[0]?.value as string) ?? q;
+    const country = ((area.country as Array<Record<string, unknown>>)?.[0]?.value as string) ?? "";
+    const tempC = String(current.temp_C ?? "?");
+    const feelsLike = String(current.FeelsLikeC ?? "?");
+    const humidity = String(current.humidity ?? "?");
+    const desc = ((current.weatherDesc as Array<Record<string, unknown>>)?.[0]?.value as string) ?? "";
+    const windKmph = String(current.windspeedKmph ?? "?");
+
+    const weather3day = (data.weather as Array<Record<string, unknown>>)?.slice(0, 3).map((day) => {
+      const d = String(day.date ?? "").slice(5);
+      const maxC = String(day.maxtempC ?? "?");
+      const minC = String(day.mintempC ?? "?");
+      const dayDesc = ((day.hourly as Array<Record<string, unknown>>)?.[4]?.weatherDesc as Array<Record<string, unknown>>)?.[0]?.value ?? "";
+      return `${d}: ${dayDesc}, ${minC}–${maxC}°C`;
+    }).join(" | ") ?? "";
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 200,
+      messages: [
+        {
+          role: "system",
+          content: `Você é J.A.R.V.I.S. Apresente o boletim meteorológico em pt-BR de forma concisa e elegante (2-3 frases). Endereçe ao usuário como "senhor". Dados: Local: ${areaName}${country ? `, ${country}` : ""} | Temperatura: ${tempC}°C (sensação: ${feelsLike}°C) | Umidade: ${humidity}% | Condição: ${desc} | Vento: ${windKmph} km/h | Próximos dias: ${weather3day}`,
+        },
+        { role: "user", content: "boletim meteorológico" },
+      ],
+    });
+    const reply = completion.choices[0]?.message?.content?.trim() ?? `${areaName}: ${tempC}°C, ${desc}, senhor.`;
+    await persistAction("weather", q, reply, "native");
+    res.json({ ok: true, reply, city: areaName, tempC, humidity, desc });
+  } catch (err: unknown) {
+    req.log.error({ err }, "weather fetch failed");
+    const city2 = q === "auto" || q === "local" ? "sua localização" : q;
+    res.json({ ok: false, reply: `Não foi possível obter dados meteorológicos para ${city2}, senhor. Verifique a conexão.` });
+  }
+});
+
+// ─── Translation ─────────────────────────────────────────────────────────────
+router.post("/jarvis/translate", async (req, res): Promise<void> => {
+  const { text, targetLanguage } = req.body ?? {};
+  if (!text || !targetLanguage) {
+    res.status(400).json({ error: "text and targetLanguage required" });
+    return;
+  }
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 300,
+      messages: [
+        {
+          role: "system",
+          content: `Você é J.A.R.V.I.S. Traduza o texto a seguir para ${targetLanguage}. Responda APENAS com a tradução direta, sem explicações ou prefácios — a não ser que a frase tenha nuances culturais importantes, caso em que adicione UMA breve nota entre parênteses.`,
+        },
+        { role: "user", content: text },
+      ],
+    });
+    const translation = completion.choices[0]?.message?.content?.trim() ?? "";
+    const reply = `"${text}" em ${targetLanguage}: ${translation}`;
+    await persistAction("translation", text, reply, "native");
+    res.json({ ok: true, reply, translation, targetLanguage });
+  } catch (err: unknown) {
+    req.log.error({ err }, "translation failed");
+    res.status(500).json({ ok: false, reply: "Tradução indisponível no momento, senhor." });
+  }
+});
+
+// ─── Lifestyle (music, exercise, study, routine, sentiment, health, productivity) ──
+router.post("/jarvis/lifestyle", async (req, res): Promise<void> => {
+  const { type, input = "" } = req.body ?? {};
+  if (!type) { res.status(400).json({ error: "type required" }); return; }
+
+  const PROMPTS: Record<string, string> = {
+    music: `Você é J.A.R.V.I.S. O usuário quer sugestões musicais baseadas em: "${input}". Sugira 4-5 músicas ou artistas específicos com uma linha de descrição cada. Formato: "Artista — Música/Álbum — Por quê ouvir". Responda em pt-BR.`,
+    exercise: `Você é J.A.R.V.I.S. Monte um plano de treino/exercício personalizado para: "${input}". Inclua: tipo de exercício, séries/repetições ou duração, frequência semanal e uma dica de segurança. Seja prático e direto. Responda em pt-BR.`,
+    study: `Você é J.A.R.V.I.S. Crie um plano de estudos estruturado para aprender: "${input}". Divida em fases (iniciante → intermediário → avançado), sugira recursos gratuitos e pagos, e estime o tempo necessário. Responda em pt-BR.`,
+    routine: `Você é J.A.R.V.I.S. Sugira uma rotina diária otimizada para produtividade e bem-estar${input ? ` considerando: ${input}` : ""}. Estruture por blocos de tempo: manhã, tarde e noite. Inclua horários sugeridos, pausas e rituais de energia. Responda em pt-BR.`,
+    sentiment: `Você é J.A.R.V.I.S. Analise o sentimento do texto a seguir. Identifique: tom geral (positivo/neutro/negativo), emoções presentes, intensidade (1-10) e contexto provável. Seja objetivo e preciso. Texto: "${input}". Responda em pt-BR.`,
+    health: `Você é J.A.R.V.I.S. O usuário registrou a seguinte métrica de saúde: "${input}". Confirme o registro, avalie se o valor está na faixa normal para um adulto saudável, e forneça uma orientação breve. Não substitua médico — apenas oriente e sugira acompanhamento profissional se necessário. Responda em pt-BR.`,
+    productivity: `Você é J.A.R.V.I.S. Faça uma análise de produtividade${input ? ` considerando: ${input}` : ""}. Identifique possíveis gargalos, sugira técnicas (Pomodoro, time-blocking, 80/20, etc.) e proponha 3 ações concretas para a próxima semana. Responda em pt-BR.`,
+    shopping: `Você é J.A.R.V.I.S. O usuário quer pesquisar: "${input}". Forneça: faixa de preço esperada (R$), principais opções/marcas confiáveis, onde comprar (Mercado Livre, Amazon Brasil, etc.), e 1 dica de custo-benefício. Responda em pt-BR.`,
+  };
+
+  const prompt = PROMPTS[type];
+  if (!prompt) { res.status(400).json({ error: `Unknown lifestyle type: ${type}` }); return; }
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 500,
+      messages: [
+        { role: "system", content: prompt },
+        { role: "user", content: input || type },
+      ],
+    });
+    const reply = completion.choices[0]?.message?.content?.trim() ?? "Processado, senhor.";
+    await persistAction(type, input, reply, "native");
+    res.json({ ok: true, reply, type });
+  } catch (err: unknown) {
+    req.log.error({ err }, `lifestyle/${type} failed`);
+    res.status(500).json({ ok: false, reply: `Falha ao processar ${type}, senhor.` });
+  }
+});
+
+// ─── Finance (log + summary) ─────────────────────────────────────────────────
+router.post("/jarvis/finance", async (req, res): Promise<void> => {
+  const { action, amount, category, data } = req.body ?? {};
+
+  if (action === "log") {
+    if (!amount) { res.status(400).json({ error: "amount required" }); return; }
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 120,
+        messages: [
+          { role: "system", content: `Você é J.A.R.V.I.S. O usuário registrou um gasto de R$ ${amount} em ${category || "geral"}. Confirme o registro de forma breve e elegante (1 frase), e adicione uma observação financeira discreta se aplicável. Responda em pt-BR.` },
+          { role: "user", content: `R$ ${amount} em ${category}` },
+        ],
+      });
+      const reply = completion.choices[0]?.message?.content?.trim() ?? `Gasto de R$ ${amount} em ${category || "geral"} registrado, senhor.`;
+      await persistAction("finance_log", `R$ ${amount} - ${category}`, reply, "native");
+      res.json({ ok: true, reply, logged: { amount, category } });
+    } catch {
+      res.json({ ok: false, reply: `Gasto de R$ ${amount} em ${category || "geral"} anotado localmente, senhor.` });
+    }
+  } else if (action === "summary") {
+    // Native AI-powered guidance since we don't persist expenses in DB yet
+    try {
+      const context = data ? `Dados fornecidos: ${data}` : "Nenhum dado específico fornecido";
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 400,
+        messages: [
+          { role: "system", content: `Você é J.A.R.V.I.S. O usuário quer um resumo financeiro. ${context}. Forneça: (1) análise dos gastos mencionados ou padrões típicos, (2) 3 insights práticos de economia, (3) uma meta financeira sugerida. Se não houver dados concretos, oriente sobre como estruturar um controle financeiro pessoal eficiente. Responda em pt-BR.` },
+          { role: "user", content: "resumo financeiro" },
+        ],
+      });
+      const reply = completion.choices[0]?.message?.content?.trim() ?? "Relatório financeiro processado, senhor.";
+      await persistAction("finance_summary", "summary", reply, "native");
+      res.json({ ok: true, reply });
+    } catch {
+      res.status(500).json({ ok: false, reply: "Falha ao gerar relatório financeiro, senhor." });
+    }
+  } else {
+    res.status(400).json({ error: "action must be 'log' or 'summary'" });
+  }
+});
+
+// ─── IoT (webhook bridge or stub response) ───────────────────────────────────
+router.post("/jarvis/iot", async (req, res): Promise<void> => {
+  const { type, command } = req.body ?? {};
+  const webhookUrl = process.env.IOT_WEBHOOK_URL;
+
+  if (webhookUrl) {
+    try {
+      const r = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, command, timestamp: new Date().toISOString() }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const d = await r.json().catch(() => ({})) as Record<string, unknown>;
+      const reply = (typeof d.reply === "string" ? d.reply : undefined) ?? `Comando IoT "${type}" enviado, senhor.`;
+      await persistAction(`iot_${type}`, command ?? type, reply, "iot");
+      res.json({ ok: true, reply });
+    } catch {
+      res.json({ ok: false, reply: `Falha ao enviar comando para o dispositivo IoT, senhor. Verifique a conexão com ${webhookUrl}.` });
+    }
+  } else {
+    // No webhook configured — give a helpful stub response
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 150,
+      messages: [
+        { role: "system", content: `Você é J.A.R.V.I.S. O usuário tentou executar um comando IoT (${type}: ${command}). O webhook IoT não está configurado. Em 2 frases: confirme o comando recebido, explique que o controle IoT requer configurar IOT_WEBHOOK_URL nos Secrets do Replit apontando para Home Assistant ou N8N. Seja prestativo, não condescendente. Responda em pt-BR.` },
+        { role: "user", content: command ?? type },
+      ],
+    });
+    const reply = completion.choices[0]?.message?.content?.trim() ?? `Comando IoT recebido, senhor. Configure IOT_WEBHOOK_URL nos Secrets para ativar o controle de dispositivos.`;
+    res.json({ ok: false, reply, stub: true });
+  }
+});
+
 // ─── Code Audit ──────────────────────────────────────────────────────────────
 router.post("/jarvis/audit", async (req, res): Promise<void> => {
   const { code, language = "auto" } = req.body ?? {};

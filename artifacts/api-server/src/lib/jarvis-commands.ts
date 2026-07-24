@@ -242,6 +242,265 @@ export const PATTERNS: Pattern[] = [
     }),
   },
 
+  // ─── Weather ─────────────────────────────────────────────────────────────────
+  {
+    intent: "weather",
+    match: /(?:(?:como\s+(?:está|tá|vai|fica)\s+(?:o\s+)?(?:clima|tempo))|(?:clima|tempo|previsão|temperatura|vai\s+chover))\s+(?:em|de|para|hoje|amanhã)?\s*(.+)?/i,
+    build: (_input, m) => {
+      const city = (m[1] ?? "").trim().replace(/\.$/, "") || "local";
+      return {
+        intent: "weather",
+        pcCommand: null,
+        fetchUrl: `__weather__:${city}`,
+        reply: `Consultando condições meteorológicas${city !== "local" ? ` para ${city}` : ""}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "weather",
+    match: /(?:previsão\s+do\s+tempo|previsão\s+(?:para|de))\s*(.+)?/i,
+    build: (_input, m) => {
+      const city = (m[1] ?? "").trim().replace(/\.$/, "") || "local";
+      return {
+        intent: "weather",
+        pcCommand: null,
+        fetchUrl: `__weather__:${city}`,
+        reply: `Buscando previsão do tempo${city !== "local" ? ` para ${city}` : ""}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Translation ─────────────────────────────────────────────────────────────
+  {
+    intent: "translation",
+    match: /(?:traduzir?|traduza|translate)\s+(.+?)\s+(?:para|into|to|em)\s+([\wÀ-ú\s]+)$/i,
+    build: (_input, m) => {
+      const text = (m[1] ?? "").trim();
+      const lang = (m[2] ?? "").trim();
+      return {
+        intent: "translation",
+        pcCommand: null,
+        fetchUrl: `__translate__:${lang}||${text}`,
+        reply: `Traduzindo para ${lang}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "translation",
+    match: /como\s+(?:se\s+)?(?:diz|fala|escreve)\s+["']?(.+?)["']?\s+em\s+([\wÀ-ú\s]+)$/i,
+    build: (_input, m) => {
+      const text = (m[1] ?? "").trim();
+      const lang = (m[2] ?? "").trim();
+      return {
+        intent: "translation",
+        pcCommand: null,
+        fetchUrl: `__translate__:${lang}||${text}`,
+        reply: `Consultando a tradução em ${lang}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Shopping / Prices ───────────────────────────────────────────────────────
+  {
+    intent: "shopping",
+    match: /(?:preço|valor|quanto\s+custa?|onde\s+comprar|buscar?\s+preços?\s+(?:de|do|da)?|sugest[aã]o\s+de\s+compra)\s+(.+)/i,
+    build: (_input, m) => {
+      const query = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "shopping",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:shopping||${query}`,
+        reply: `Pesquisando preços e opções para ${query}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Routes / Navigation ─────────────────────────────────────────────────────
+  {
+    intent: "routes",
+    match: /(?:rota|caminho|direç[õo]es?|como\s+(?:chegar|ir)|navegar)\s+(?:para|até|pra)\s+(.+)/i,
+    build: (_input, m) => {
+      const dest = (m[1] ?? "").trim().replace(/\.$/, "");
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+      return {
+        intent: "routes",
+        pcCommand: null,
+        openUrl: url,
+        reply: `Abrindo rota para ${dest} no Google Maps, senhor.`,
+      };
+    },
+  },
+
+  // ─── Music suggestions ───────────────────────────────────────────────────────
+  {
+    intent: "music_suggest",
+    match: /(?:recomendar?|sugerir?|sugest[aã]o\s+de|indicar?)\s+(?:música|musica|playlist|som|artista|banda)\s*(?:de|para|sobre)?\s*(.+)?/i,
+    build: (_input, m) => {
+      const context = (m[1] ?? "").trim().replace(/\.$/, "") || "bom gosto";
+      return {
+        intent: "music_suggest",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:music||${context}`,
+        reply: `Gerando sugestões musicais para ${context}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Exercise ────────────────────────────────────────────────────────────────
+  {
+    intent: "exercise",
+    match: /(?:exerc[ií]cio|treino|atividade\s+f[ií]sica|sugest[aã]o\s+de\s+exerc[ií]cio|workout)\s*(?:para|de)?\s*(.+)?/i,
+    build: (_input, m) => {
+      const goal = (m[1] ?? "").trim().replace(/\.$/, "") || "saúde geral";
+      return {
+        intent: "exercise",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:exercise||${goal}`,
+        reply: `Montando plano de exercícios para ${goal}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Study / Learning ────────────────────────────────────────────────────────
+  {
+    intent: "study",
+    match: /(?:plano\s+de\s+estudos?|sugest[aã]o\s+de\s+estudo|estudar|aprender|curriculum)\s+(?:de|sobre|para)?\s+(.+)/i,
+    build: (_input, m) => {
+      const topic = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "study",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:study||${topic}`,
+        reply: `Criando plano de estudos para ${topic}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Daily Routine ───────────────────────────────────────────────────────────
+  {
+    intent: "routine",
+    match: /(?:rotina\s+di[aá]ria|minha\s+rotina|sugerir?\s+rotina|organizar\s+meu\s+dia|montar\s+rotina)/i,
+    build: () => ({
+      intent: "routine",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:routine||`,
+      reply: "Elaborando sugestão de rotina personalizada, senhor.",
+    }),
+  },
+
+  // ─── Sentiment analysis ──────────────────────────────────────────────────────
+  {
+    intent: "sentiment",
+    match: /(?:analisar?\s+sentimento|qual\s+(?:o|é\s+o)\s+sentimento|tom\s+(?:emocional|de))\s+(?:d[aeo]\s+)?(.+)/i,
+    build: (_input, m) => {
+      const text = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "sentiment",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:sentiment||${text}`,
+        reply: "Analisando o sentimento do texto, senhor.",
+      };
+    },
+  },
+
+  // ─── Finance / Spending ──────────────────────────────────────────────────────
+  {
+    intent: "finance_log",
+    match: /(?:gastei|gasto|despesa|registrar?\s+gasto|anotar?\s+despesa)\s+(?:r\$\s*)?(\d+(?:[,. ]\d+)?)\s*(?:reais|R\$)?\s*(?:(?:n?[oa]|em)\s+)?(.+)?/i,
+    build: (_input, m) => {
+      const amount = (m[1] ?? "0").replace(",", ".");
+      const category = (m[2] ?? "geral").trim().replace(/\.$/, "");
+      return {
+        intent: "finance_log",
+        pcCommand: null,
+        fetchUrl: `__finance__:log||${amount}||${category}`,
+        reply: `Registrando gasto de R$ ${amount} em ${category}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "finance_summary",
+    match: /(?:resumo|relat[oó]rio)\s+(?:d[eo]s?\s+)?(?:gastos?|despesas?|finanças?|financeiro)/i,
+    build: () => ({
+      intent: "finance_summary",
+      pcCommand: null,
+      fetchUrl: `__finance__:summary||`,
+      reply: "Gerando relatório financeiro, senhor.",
+    }),
+  },
+
+  // ─── Health monitoring ───────────────────────────────────────────────────────
+  {
+    intent: "health_log",
+    match: /(?:registrar?|anotar?)\s+(?:meu\s+)?(?:peso|press[aã]o|glicemia|batimento|sono|humor|calorias)\s+(.+)/i,
+    build: (_input, m) => {
+      const data = (m[0] ?? "").replace(/^(?:registrar?|anotar?)\s+(?:meu\s+)?/i, "").trim();
+      return {
+        intent: "health_log",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:health||${data}`,
+        reply: `Registrando métrica de saúde: ${data}, senhor.`,
+      };
+    },
+  },
+
+  // ─── Productivity analysis ───────────────────────────────────────────────────
+  {
+    intent: "productivity",
+    match: /(?:an[aá]lise|analisar?)\s+(?:de\s+)?(?:produtividade|minha\s+semana|meu\s+desempenho|minha\s+performance)/i,
+    build: () => ({
+      intent: "productivity",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:productivity||`,
+      reply: "Analisando seus padrões de produtividade, senhor.",
+    }),
+  },
+
+  // ─── IoT stubs (routes to N8N or webhook) ────────────────────────────────────
+  {
+    intent: "iot_lights",
+    match: /(?:ligar?|desligar?|acender?|apagar?|dimmer?|ajustar?)\s+(?:a\s+)?(?:luz|lâmpada|iluminação)\s*(?:d[aeo]\s+)?(.+)?/i,
+    build: (_input, m) => {
+      const room = (m[1] ?? "").trim().replace(/\.$/, "") || "ambiente";
+      return {
+        intent: "iot_lights",
+        pcCommand: null,
+        fetchUrl: `__iot__:lights||${(m[0] ?? "").toLowerCase()}`,
+        reply: `Enviando comando de iluminação para ${room}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "iot_thermostat",
+    match: /(?:ajustar?|configurar?|mudar?)\s+(?:a\s+)?(?:temperatura|termostato|ar.condiciona[do])\s*(?:para)?\s*(\d+)?/i,
+    build: (_input, m) => {
+      const temp = m[1] ?? "";
+      return {
+        intent: "iot_thermostat",
+        pcCommand: null,
+        fetchUrl: `__iot__:thermostat||${temp}`,
+        reply: temp
+          ? `Ajustando temperatura para ${temp}°C, senhor.`
+          : "Consultando configuração do termostato, senhor.",
+      };
+    },
+  },
+
+  // ─── Multiple users ───────────────────────────────────────────────────────────
+  {
+    intent: "switch_user",
+    match: /(?:mudar|trocar|alternar)\s+(?:para\s+)?(?:o\s+)?(?:usu[aá]rio|perfil|conta)\s+(.+)/i,
+    build: (_input, m) => {
+      const user = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "switch_user",
+        pcCommand: null,
+        reply: `Alternando para o perfil de ${user}. Acesse o painel de Treinamento para gerenciar perfis, senhor.`,
+        openUrl: undefined,
+      };
+    },
+  },
+
   // ─── WhatsApp ─────────────────────────────────────────────────────────────────
   // "enviar mensagem no whatsapp para 11999998888 Olá, tudo bem?"
   // "mandar zap para João: oi"

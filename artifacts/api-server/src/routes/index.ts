@@ -7,6 +7,7 @@ import businessRouter from "./business";
 import agendaRouter from "./agenda";
 import agentHistoryRouter from "./agent-history";
 import briefingRouter from "./briefing";
+import pluginsRouter from "./plugins";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(businessRouter);
 router.use(agendaRouter);
 router.use(agentHistoryRouter);
 router.use(briefingRouter);
+router.use(pluginsRouter);
 
 export default router;
