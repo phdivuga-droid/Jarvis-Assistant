@@ -213,10 +213,42 @@ export default function HudPage() {
         queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
 
-        // Open URL in new tab if backend detected a browser-open intent
+        // Open URL in new tab if backend detected a browser-open / WhatsApp intent
         const openUrl = (result as unknown as Record<string, unknown>).openUrl as string | undefined;
         if (openUrl) {
           window.open(openUrl, "_blank", "noopener");
+        }
+
+        // Server-side fetch/summarize: fetch_url_content or news_search
+        const fetchUrl = (result as unknown as Record<string, unknown>).fetchUrl as string | undefined;
+        if (fetchUrl) {
+          // Fire async — speak initial reply first, then speak the real content
+          (async () => {
+            try {
+              const isSearch = fetchUrl.startsWith("__search__:");
+              const endpoint = isSearch ? "/api/jarvis/search" : "/api/jarvis/web-fetch";
+              const body = isSearch
+                ? { query: fetchUrl.replace("__search__:", "") }
+                : { url: fetchUrl };
+              const fetchRes = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              });
+              const data = await fetchRes.json().catch(() => ({ reply: "Erro ao processar conteúdo, senhor." })) as { reply?: string };
+              const deepReply = data.reply ?? "Não foi possível obter o conteúdo, senhor.";
+              setLastReply(deepReply);
+              if (voiceEnabled) {
+                cancelSpeech();
+                speak(deepReply);
+              }
+              queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
+            } catch {
+              const errMsg = "Falha ao acessar o conteúdo solicitado, senhor.";
+              setLastReply(errMsg);
+              if (voiceEnabled) speak(errMsg);
+            }
+          })();
         }
 
         // If the backend detected an N8N intent, forward to the external agent

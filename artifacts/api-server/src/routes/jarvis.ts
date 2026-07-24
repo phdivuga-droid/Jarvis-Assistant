@@ -59,6 +59,7 @@ router.post("/jarvis", async (req, res): Promise<void> => {
   let intent = matched?.intent ?? "chat";
   let pcCommand: string | null = matched?.pcCommand ?? null;
   let openUrl: string | undefined = matched?.openUrl;
+  let fetchUrl: string | undefined = matched?.fetchUrl;
   let reply: string;
 
   if (matched) {
@@ -119,7 +120,10 @@ RESPONSE RULES:
     pcCommand,
     timestamp: new Date().toISOString(),
   });
-  res.json(openUrl ? { ...parsed, openUrl } : parsed);
+  const extra: Record<string, string> = {};
+  if (openUrl) extra.openUrl = openUrl;
+  if (fetchUrl) extra.fetchUrl = fetchUrl;
+  res.json(Object.keys(extra).length ? { ...parsed, ...extra } : parsed);
 });
 
 router.get("/jarvis/log", async (_req, res): Promise<void> => {

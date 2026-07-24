@@ -2,6 +2,7 @@ export interface CommandIntent {
   intent: string;
   pcCommand: string | null;
   openUrl?: string;
+  fetchUrl?: string;
   reply: string;
 }
 
@@ -239,6 +240,89 @@ export const PATTERNS: Pattern[] = [
       pcCommand: "lock_pc",
       reply: "Bloqueando a estação, senhor.",
     }),
+  },
+
+  // ─── WhatsApp ─────────────────────────────────────────────────────────────────
+  // "enviar mensagem no whatsapp para 11999998888 Olá, tudo bem?"
+  // "mandar zap para João: oi"
+  {
+    intent: "whatsapp_send",
+    match:
+      /(?:(?:enviar?|envie|manda|mandar|send)\s+)?(?:mensagem|msg|zap|wpp)\s+(?:no\s+)?(?:whatsapp|zap|wpp)?\s*(?:para?|pra)\s+([+\d\s().,-]+|[\wÀ-ú\s]+?)\s*[,:][ ]?(.+)/i,
+    build: (_input, m) => {
+      const contact = (m[1] ?? "").trim();
+      const message = (m[2] ?? "").trim();
+      const digits = contact.replace(/\D/g, "");
+      const phone = digits.length >= 8
+        ? (digits.startsWith("55") ? digits : `55${digits}`)
+        : null;
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+        : `https://web.whatsapp.com/`;
+      const spoken = phone
+        ? `Abrindo conversa com ${contact} no WhatsApp, senhor. A mensagem "${message}" está pré-preenchida.`
+        : `Abrindo WhatsApp Web, senhor. Selecione o contato "${contact}" e envie: "${message}"`;
+      return { intent: "whatsapp_send", pcCommand: null, openUrl: url, reply: spoken };
+    },
+  },
+  // "abrir whatsapp com João" / "abrir zap para 11999998888"
+  {
+    intent: "whatsapp_open",
+    match:
+      /(?:abrir?|abre|open)\s+(?:o\s+)?(?:whatsapp|zap|wpp)\s+(?:com|para?|pra)\s+(.+)/i,
+    build: (_input, m) => {
+      const contact = (m[1] ?? "").trim();
+      const digits = contact.replace(/\D/g, "");
+      const phone = digits.length >= 8
+        ? (digits.startsWith("55") ? digits : `55${digits}`)
+        : null;
+      const url = phone
+        ? `https://wa.me/${phone}`
+        : `https://web.whatsapp.com/`;
+      return {
+        intent: "whatsapp_open",
+        pcCommand: null,
+        openUrl: url,
+        reply: phone
+          ? `Abrindo WhatsApp com ${contact}, senhor.`
+          : `Abrindo WhatsApp Web, senhor. Procure "${contact}" na lista de contatos.`,
+      };
+    },
+  },
+
+  // ─── Fetch & summarize a URL server-side ──────────────────────────────────────
+  // "o que diz o site globo.com" / "resumir página da bbc.com" / "leia o artigo em ..."
+  {
+    intent: "fetch_url_content",
+    match:
+      /(?:(?:o\s+que|o\s+quê)\s+(?:diz|fala|tem|está)\s+(?:n?[oa]\s+)?(?:site\s+)?|conteúdo\s+d[aeo]\s+|resumi[rr]?\s+(?:[ao]\s+)?(?:site|página|artigo|conteúdo)\s+d[ae]\s+|lei[ae]?\s+(?:[ao]\s+)?(?:site|artigo|página)\s+)(.+)/i,
+    build: (_input, m) => {
+      const raw = (m[1] ?? "").trim().replace(/\.$/, "");
+      const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+      return {
+        intent: "fetch_url_content",
+        pcCommand: null,
+        fetchUrl: url,
+        reply: `Acessando e analisando ${raw}, senhor. Aguarde um momento.`,
+      };
+    },
+  },
+
+  // ─── Smart news/source search (server-side, validated) ───────────────────────
+  // "notícias da Rede Globo" / "últimas notícias sobre IA" / "buscar notícias de tecnologia"
+  {
+    intent: "news_search",
+    match:
+      /(?:(?:últimas?\s+)?notícias?\s+(?:d[aeo]\s+|sobre\s+|de\s+)?(.+)|buscar?\s+notícias?\s+(?:d[aeo]\s+|sobre\s+)?(.+)|pesquisar?\s+notícias?\s+(?:sobre\s+)?(.+))/i,
+    build: (_input, m) => {
+      const query = ((m[1] ?? m[2] ?? m[3]) || "").trim().replace(/\.$/, "");
+      return {
+        intent: "news_search",
+        pcCommand: null,
+        fetchUrl: `__search__:${query}`,
+        reply: `Pesquisando notícias sobre "${query}" com validação de fontes, senhor.`,
+      };
+    },
   },
 
   // ─── N8N / External agent intents ────────────────────────────────────────────

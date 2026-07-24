@@ -379,6 +379,167 @@ router.post("/jarvis/scan", async (req, res): Promise<void> => {
   }
 });
 
+// ─── Trusted news source whitelist ────────────────────────────────────────────
+const TRUSTED_DOMAINS = new Set([
+  "globo.com", "g1.globo.com", "gshow.globo.com",
+  "bbc.com", "bbc.co.uk", "bbcbrasil.com",
+  "reuters.com", "apnews.com", "agenciabrasil.ebc.com.br",
+  "folha.uol.com.br", "estadao.com.br", "uol.com.br",
+  "exame.com", "veja.abril.com.br", "cartacapital.com.br",
+  "correiobraziliense.com.br", "r7.com", "cnn.com", "cnnbrasil.com.br",
+  "gov.br", "ibge.gov.br", "portal.fiocruz.br",
+]);
+
+function sourceTrust(url: string): "trusted" | "unknown" {
+  try {
+    const hostname = new URL(url).hostname.replace(/^www\./, "");
+    for (const domain of TRUSTED_DOMAINS) {
+      if (hostname === domain || hostname.endsWith(`.${domain}`)) return "trusted";
+    }
+  } catch { /* ignore */ }
+  return "unknown";
+}
+
+/** Strip HTML tags and collapse whitespace. Returns at most maxChars chars. */
+function stripHtml(html: string, maxChars = 4000): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .slice(0, maxChars);
+}
+
+// ─── Web Fetch & Summarize ────────────────────────────────────────────────────
+// Fetches a URL server-side, strips HTML, returns an AI summary with source trust info.
+router.post("/jarvis/web-fetch", async (req, res): Promise<void> => {
+  const { url } = req.body ?? {};
+  if (!url || typeof url !== "string") {
+    res.status(400).json({ error: "url required" });
+    return;
+  }
+
+  // Validate URL shape
+  let parsedUrl: URL;
+  try { parsedUrl = new URL(url); } catch {
+    res.status(400).json({ error: "URL inválida" });
+    return;
+  }
+  if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+    res.status(400).json({ error: "Apenas URLs http/https são suportadas" });
+    return;
+  }
+
+  const trust = sourceTrust(url);
+
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; JarvisBot/1.0)" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      res.json({ ok: false, reply: `O site respondeu com erro ${response.status}, senhor. Pode estar bloqueando acesso automático.`, trust });
+      return;
+    }
+    const html = await response.text();
+    const text = stripHtml(html, 4000);
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 500,
+      messages: [
+        {
+          role: "system",
+          content: `Você é J.A.R.V.I.S. Analise o conteúdo de texto a seguir extraído de uma página web e forneça um resumo objetivo em pt-BR. Destaque os pontos mais importantes em 3-5 frases. Se for uma notícia, mencione os fatos principais. Seja preciso e direto. Fonte: ${url}. Confiabilidade da fonte: ${trust === "trusted" ? "VERIFICADA (domínio confiável)" : "NÃO VERIFICADA (fonte desconhecida — apresente com cautela)"}.`,
+        },
+        { role: "user", content: text },
+      ],
+    });
+    const summary = completion.choices[0]?.message?.content?.trim() ?? "Não foi possível gerar o resumo, senhor.";
+    await persistAction("fetch_url_content", url, summary, "native");
+    res.json({ ok: true, reply: summary, trust, url });
+  } catch (err: unknown) {
+    req.log.error({ err }, "web-fetch failed");
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("timeout") || msg.includes("abort")) {
+      res.json({ ok: false, reply: `O site ${parsedUrl.hostname} demorou demais para responder, senhor. Pode estar offline ou muito lento.`, trust });
+    } else {
+      res.json({ ok: false, reply: `Não foi possível acessar ${parsedUrl.hostname}, senhor. O servidor pode estar bloqueando requisições externas.`, trust });
+    }
+  }
+});
+
+// ─── News Search (DuckDuckGo Instant Answer + AI synthesis) ──────────────────
+router.post("/jarvis/search", async (req, res): Promise<void> => {
+  const { query } = req.body ?? {};
+  if (!query || typeof query !== "string") {
+    res.status(400).json({ error: "query required" });
+    return;
+  }
+
+  let ddgData: Record<string, unknown> = {};
+  let ddgText = "";
+
+  try {
+    // DuckDuckGo Instant Answer API — free, no key required
+    const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+    const ddgRes = await fetch(ddgUrl, { signal: AbortSignal.timeout(6000) });
+    ddgData = await ddgRes.json() as Record<string, unknown>;
+
+    const abstract = typeof ddgData.AbstractText === "string" ? ddgData.AbstractText : "";
+    const abstractSource = typeof ddgData.AbstractSource === "string" ? ddgData.AbstractSource : "";
+    const abstractUrl = typeof ddgData.AbstractURL === "string" ? ddgData.AbstractURL : "";
+
+    const relatedTopics = Array.isArray(ddgData.RelatedTopics)
+      ? (ddgData.RelatedTopics as Array<Record<string, unknown>>)
+          .slice(0, 5)
+          .map((t) => (typeof t.Text === "string" ? `- ${t.Text}` : ""))
+          .filter(Boolean)
+          .join("\n")
+      : "";
+
+    const results = Array.isArray(ddgData.Results)
+      ? (ddgData.Results as Array<Record<string, unknown>>)
+          .slice(0, 3)
+          .map((r) => `${r.Text ?? ""} (${r.FirstURL ?? ""})`)
+          .join("\n")
+      : "";
+
+    ddgText = [
+      abstract ? `Resumo (${abstractSource}): ${abstract}\nFonte: ${abstractUrl}` : "",
+      relatedTopics ? `Tópicos relacionados:\n${relatedTopics}` : "",
+      results ? `Resultados:\n${results}` : "",
+    ].filter(Boolean).join("\n\n");
+  } catch {
+    ddgText = ""; // proceed with LLM-only answer
+  }
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5.4",
+      max_completion_tokens: 500,
+      messages: [
+        {
+          role: "system",
+          content: `Você é J.A.R.V.I.S. O usuário fez uma busca por: "${query}".
+${ddgText ? `Dados obtidos via DuckDuckGo:\n${ddgText}\n\n` : ""}Sintetize as informações de forma clara e precisa em pt-BR. Se houver fontes confiáveis, cite-as brevemente. Se os dados forem de treino e não em tempo real, indique isso com uma frase curta. Alerte se a busca parecer relacionada a desinformação — não amplifique fake news. Máximo de 4 frases.`,
+        },
+        { role: "user", content: query },
+      ],
+    });
+    const reply = completion.choices[0]?.message?.content?.trim() ?? "Não foi possível processar a busca, senhor.";
+    await persistAction("news_search", query, reply, "native");
+    res.json({ ok: true, reply, hasDdgData: !!ddgText });
+  } catch (err: unknown) {
+    req.log.error({ err }, "search failed");
+    res.status(500).json({ ok: false, reply: "Falha na busca, senhor. Tente novamente." });
+  }
+});
+
 // ─── Code Audit ──────────────────────────────────────────────────────────────
 router.post("/jarvis/audit", async (req, res): Promise<void> => {
   const { code, language = "auto" } = req.body ?? {};
