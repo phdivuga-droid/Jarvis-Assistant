@@ -242,6 +242,47 @@ export const PATTERNS: Pattern[] = [
     }),
   },
 
+  // ─── Goal / Project memory registration ──────────────────────────────────────
+  {
+    intent: "goal_register",
+    match:
+      /(?:registrar?|anotar?|salvar?|guardar?|memorizar?)\s+(?:(?:meu|este|esse|novo)\s+)?(?:objetivo|meta|propósito|alvo)\s*[:\-]?\s*(.+)/i,
+    build: (_input, m) => {
+      const goal = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "goal_register",
+        pcCommand: null,
+        fetchUrl: `__goal__:${goal}`,
+        reply: `Objetivo registrado na memória de longo prazo: "${goal}", senhor.`,
+      };
+    },
+  },
+  {
+    intent: "project_register",
+    match:
+      /(?:registrar?|anotar?|salvar?|guardar?|memorizar?)\s+(?:(?:meu|este|esse|novo)\s+)?(?:projeto|projeto)\s*[:\-]?\s*(.+)/i,
+    build: (_input, m) => {
+      const project = (m[1] ?? "").trim().replace(/\.$/, "");
+      return {
+        intent: "project_register",
+        pcCommand: null,
+        fetchUrl: `__goal__:projeto||${project}`,
+        reply: `Projeto "${project}" adicionado à memória de longo prazo, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "goals_list",
+    match:
+      /(?:meus?\s+(?:objetivos?|metas?|projetos?)|listar?\s+(?:objetivos?|metas?|projetos?)|o\s+que\s+(?:eu\s+quero|estou\s+buscando|tenho\s+planejado))/i,
+    build: () => ({
+      intent: "goals_list",
+      pcCommand: null,
+      fetchUrl: `__goal__:list`,
+      reply: "Consultando seus objetivos e projetos registrados, senhor.",
+    }),
+  },
+
   // ─── Weather ─────────────────────────────────────────────────────────────────
   {
     intent: "weather",

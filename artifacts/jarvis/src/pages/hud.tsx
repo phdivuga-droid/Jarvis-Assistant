@@ -214,10 +214,37 @@ export default function HudPage() {
         queryClient.invalidateQueries({ queryKey: getListJarvisLogQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetHudStateQueryKey() });
 
-        // Open URL in new tab if backend detected a browser-open / WhatsApp intent
+        // Smart browser open — checks connection, handles popup block, reports errors
         const openUrl = (result as unknown as Record<string, unknown>).openUrl as string | undefined;
+        const agentOnlineNow = (result as unknown as Record<string, unknown>).agentOnline as boolean | undefined;
         if (openUrl) {
-          window.open(openUrl, "_blank", "noopener");
+          if (!navigator.onLine) {
+            const offlineMsg = "Senhor, a conexão de rede está inativa. Reconectando ao canal antes de abrir o site.";
+            setLastReply(offlineMsg);
+            if (voiceEnabled) { cancelSpeech(); speak(offlineMsg); }
+          } else {
+            const win = window.open(openUrl, "_blank", "noopener");
+            if (!win) {
+              // Popup was blocked by browser
+              const blockedMsg = `Senhor, o navegador bloqueou a abertura da página. Clique no ícone de pop-up na barra de endereços e selecione "Sempre permitir" para este domínio.`;
+              setLastReply(blockedMsg);
+              if (voiceEnabled) { cancelSpeech(); speak(blockedMsg); }
+            } else if (agentOnlineNow === false) {
+              // Agent was offline — browser fallback was used, notify user briefly
+              const fallbackMsg = result.reply + " (Agente local offline — usando navegador diretamente.)";
+              setLastReply(fallbackMsg);
+            }
+          }
+        }
+
+        // When agent is offline and a PC-only command was sent, warn the user
+        const pcCmd = result.pcCommand;
+        if (pcCmd && agentOnlineNow === false && !openUrl) {
+          const pcOfflineMsg = `Senhor, o agente local está offline. O comando "${result.intent}" requer a aplicação desktop em execução no seu PC.`;
+          setTimeout(() => {
+            setLastReply(pcOfflineMsg);
+            if (voiceEnabled) speak(pcOfflineMsg);
+          }, 2000);
         }
 
         // Dispatch server-side capability based on fetchUrl prefix
@@ -257,6 +284,16 @@ export default function HudPage() {
                 const [typePart, ...cmdParts] = fetchUrl.replace("__iot__:", "").split("||");
                 endpoint = "/api/jarvis/iot";
                 body = { type: typePart?.trim(), command: cmdParts.join("||").trim() };
+              } else if (fetchUrl.startsWith("__goal__:")) {
+                endpoint = "/api/jarvis/goals";
+                const payload = fetchUrl.replace("__goal__:", "");
+                if (payload === "list") {
+                  body = { action: "list" };
+                } else if (payload.startsWith("projeto||")) {
+                  body = { action: "add", type: "projeto", text: payload.replace("projeto||", "") };
+                } else {
+                  body = { action: "add", type: "objetivo", text: payload };
+                }
               } else {
                 // Plain URL fetch
                 endpoint = "/api/jarvis/web-fetch";

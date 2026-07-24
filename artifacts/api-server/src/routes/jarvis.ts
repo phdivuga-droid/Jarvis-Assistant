@@ -62,8 +62,36 @@ router.post("/jarvis", async (req, res): Promise<void> => {
   let fetchUrl: string | undefined = matched?.fetchUrl;
   let reply: string;
 
+  // ── Smart browser fallback ──────────────────────────────────────────────────
+  // When agent is offline and command requires local PC, auto-promote to browser
+  // so the user can still navigate without the local agent running.
+  const { online: agentOnline } = await getAgentStatus();
+  if (pcCommand && !agentOnline) {
+    if (pcCommand.startsWith("open_web:")) {
+      // open_web:URL → direct browser open
+      const targetUrl = pcCommand.replace("open_web:", "").trim();
+      openUrl = /^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`;
+      pcCommand = null;
+      intent = "open_browser_url";
+    } else if (pcCommand === "open_chrome") {
+      // Chrome command but agent offline → open Google in browser
+      openUrl = "https://www.google.com";
+      pcCommand = null;
+      intent = "open_browser_url";
+    }
+    // Other PC commands (calc, lock, screenshot, media) have no browser equivalent;
+    // the frontend will inform the user via the agentOnline flag.
+  }
+
   if (matched) {
     reply = matched.reply;
+    // Adjust reply when we promoted a PC command to browser fallback
+    if (!agentOnline && matched.pcCommand && !pcCommand) {
+      reply = reply.replace(
+        /agente local|pc|computador/i,
+        "navegador (agente local offline)"
+      );
+    }
   } else {
     const settings = await getOrInitSettings();
     const userName = settings.userName?.trim() || "Sir";
@@ -120,10 +148,11 @@ RESPONSE RULES:
     pcCommand,
     timestamp: new Date().toISOString(),
   });
-  const extra: Record<string, string> = {};
+  const extra: Record<string, unknown> = {};
   if (openUrl) extra.openUrl = openUrl;
   if (fetchUrl) extra.fetchUrl = fetchUrl;
-  res.json(Object.keys(extra).length ? { ...parsed, ...extra } : parsed);
+  extra.agentOnline = agentOnline;
+  res.json({ ...parsed, ...extra });
 });
 
 router.get("/jarvis/log", async (_req, res): Promise<void> => {

@@ -379,6 +379,70 @@ router.post("/jarvis/scan", async (req, res): Promise<void> => {
   }
 });
 
+// ─── Goals / Project memory ──────────────────────────────────────────────────
+// Stores objectives and projects as learned_facts with [OBJETIVO] / [PROJETO] prefixes.
+import { learnedFacts } from "@workspace/db";
+import { like } from "drizzle-orm";
+
+router.post("/jarvis/goals", async (req, res): Promise<void> => {
+  const { action, type = "objetivo", text } = req.body ?? {};
+
+  if (action === "add") {
+    if (!text || typeof text !== "string") { res.status(400).json({ error: "text required" }); return; }
+    const prefix = type === "projeto" ? "[PROJETO]" : "[OBJETIVO]";
+    const fact = `${prefix} ${text.trim()}`;
+    try {
+      await db.insert(learnedFacts).values({ fact });
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 120,
+        messages: [
+          { role: "system", content: `Você é J.A.R.V.I.S. O usuário acabou de registrar um ${type} na memória de longo prazo: "${text}". Confirme de forma elegante em 1 frase, e adicione UMA observação estratégica ou próximo passo sugerido. Responda em pt-BR.` },
+          { role: "user", content: text },
+        ],
+      });
+      const reply = completion.choices[0]?.message?.content?.trim() ?? `${prefix} "${text}" registrado na memória, senhor.`;
+      await persistAction(`goal_${type}`, text, reply, "native");
+      res.json({ ok: true, reply, stored: fact });
+    } catch {
+      res.json({ ok: false, reply: `${prefix} "${text}" anotado, senhor.` });
+    }
+    return;
+  }
+
+  if (action === "list") {
+    try {
+      const all = await db.select().from(learnedFacts)
+        .where(like(learnedFacts.fact, "[OBJETIVO]%"))
+        .limit(30);
+      const projects = await db.select().from(learnedFacts)
+        .where(like(learnedFacts.fact, "[PROJETO]%"))
+        .limit(30);
+      const combined = [...all, ...projects];
+      if (!combined.length) {
+        res.json({ ok: true, reply: "Nenhum objetivo ou projeto registrado ainda, senhor. Diga 'registrar objetivo: [seu objetivo]' para começar.", goals: [] });
+        return;
+      }
+      const lines = combined.map((r) => `- ${r.fact}`).join("\n");
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 300,
+        messages: [
+          { role: "system", content: `Você é J.A.R.V.I.S. Liste de forma organizada os seguintes objetivos e projetos do usuário. Para cada item, adicione uma observação breve sobre o próximo passo ou risco relevante. Responda em pt-BR.\n${lines}` },
+          { role: "user", content: "listar objetivos" },
+        ],
+      });
+      const reply = completion.choices[0]?.message?.content?.trim() ?? lines;
+      res.json({ ok: true, reply, goals: combined.map((r) => r.fact) });
+    } catch {
+      res.status(500).json({ ok: false, reply: "Falha ao consultar objetivos, senhor." });
+    }
+    return;
+  }
+
+  res.status(400).json({ error: "action must be 'add' or 'list'" });
+});
+
 // ─── Trusted news source whitelist ────────────────────────────────────────────
 const TRUSTED_DOMAINS = new Set([
   "globo.com", "g1.globo.com", "gshow.globo.com",
