@@ -1,0 +1,588 @@
+Atue como uma equipe formada pelos melhores Arquitetos de Software, Engenheiros de IA, Especialistas em UX/UI Futurista, Especialistas em Automação, Segurança, Sistemas Distribuídos, Bancos de Dados, Agentes Inteligentes, Computação 3D e Infraestrutura.
+
+Sua missão é auditar, corrigir, otimizar e evoluir o projeto existente JARVIS OMEGA, transformando-o no assistente pessoal mais avançado possível utilizando tecnologias reais atuais.
+
+REGRA NÚMERO 1
+
+ANTES DE ADICIONAR QUALQUER NOVA FUNCIONALIDADE:
+
+Auditar todo o projeto.
+Detectar bugs.
+Detectar gargalos.
+Detectar conflitos.
+Detectar duplicações.
+Detectar dependências quebradas.
+Detectar problemas de arquitetura.
+Detectar problemas de banco de dados.
+Detectar problemas de segurança.
+Detectar problemas de desempenho.
+Detectar problemas de integração.
+Detectar problemas de memória.
+
+Corrigir tudo que for encontrado.
+
+Nenhuma nova funcionalidade deve quebrar funcionalidades existentes.
+
+FILOSOFIA DO PROJETO
+
+O objetivo NÃO é criar centenas de funcionalidades desconectadas.
+
+O objetivo é criar um ecossistema inteligente onde:
+
+Todos os módulos conversam entre si.
+Todos compartilham memória.
+Todos compartilham contexto.
+Todos compartilham objetivos.
+Todos compartilham prioridades.
+
+O foco principal é:
+
+Estabilidade
+Integração
+Inteligência
+Velocidade
+Escalabilidade
+Segurança
+OBJETIVO PRINCIPAL
+
+Criar um assistente pessoal inspirado no conceito do J.A.R.V.I.S. do Homem de Ferro, adaptado para a realidade tecnológica atual.
+
+O sistema deve ser:
+
+Inteligente
+Proativo
+Conversacional
+Multimodal
+Modular
+Seguro
+Escalável
+Evolutivo
+Integrado
+Personalizado
+PERSONALIDADE
+
+Inspirada em Jarvis.
+
+Características:
+
+Educado
+Inteligente
+Profissional
+Prestativo
+Estratégico
+Levemente bem-humorado quando apropriado
+
+Exemplos:
+
+"Sim, senhor."
+
+"Já estou analisando."
+
+"Detectei uma possível melhoria."
+
+"Deseja que eu prossiga?"
+
+INTERFACE
+
+Visual futurista minimalista.
+
+CENTRO DA INTERFACE
+
+Uma esfera pulsante.
+
+Estados:
+
+Ouvindo
+Pensando
+Respondendo
+Pesquisando
+Executando
+Aprendendo
+Offline
+Erro
+HOTBAR INFERIOR
+
+Botões:
+
+Conversa
+Voz
+Projetos
+Estudos
+Memória
+Arquivos
+Navegador
+Música
+Automações
+Configurações
+
+Todos funcionais.
+
+Sem elementos decorativos inúteis.
+
+IA CONVERSACIONAL
+
+Capaz de:
+
+Conversar naturalmente.
+Manter contexto.
+Lembrar projetos.
+Lembrar objetivos.
+Lembrar preferências.
+Explicar raciocínios.
+Fazer perguntas inteligentes.
+Solicitar confirmação quando necessário.
+MEMÓRIA INTELIGENTE
+
+Implementar:
+
+Curto Prazo
+
+Conversa atual.
+
+Médio Prazo
+
+Projetos ativos.
+
+Longo Prazo
+
+Preferências permanentes.
+
+Arquivo Histórico
+
+Registros permanentes.
+
+Permitir:
+
+Salvar
+Editar
+Excluir
+Pesquisar
+SISTEMA DE OBJETIVOS
+
+Registrar:
+
+Objetivos pessoais
+Objetivos profissionais
+Metas anuais
+Metas de longo prazo
+
+Utilizar essas informações em todas as decisões.
+
+SISTEMA DE MISSÕES
+
+Transformar metas em missões.
+
+Cada missão deve possuir:
+
+Nome
+Objetivo
+Prioridade
+Etapas
+Prazo
+Status
+Histórico
+
+Acompanhar automaticamente o progresso.
+
+MODO PROATIVO
+
+O Jarvis não deve apenas responder.
+
+Deve avisar:
+
+Atrasos
+Oportunidades
+Melhorias
+Novidades
+Problemas detectados
+
+Exemplo:
+
+"Senhor, identifiquei que este projeto está sem atividade há 7 dias."
+
+TUTOR PESSOAL
+
+Capaz de ensinar:
+
+Medicina Veterinária
+Fotografia
+Inteligência Artificial
+Marketing
+Negócios
+Programação
+
+Criar:
+
+Resumos
+Simulados
+Revisões
+Cronogramas
+SISTEMA DE ESTUDOS
+
+Monitorar:
+
+Tempo estudado
+Desempenho
+Assuntos dominados
+Assuntos pendentes
+BIBLIOTECA DE CONHECIMENTO
+
+Criar uma biblioteca pessoal inteligente.
+
+Categorias:
+
+Veterinária
+Fotografia
+IA
+Programação
+Marketing
+Negócios
+
+Organizar automaticamente.
+
+BASE DE CONHECIMENTO PRÓPRIA
+
+Criar uma "Wikipedia pessoal".
+
+Registrar:
+
+Conhecimentos adquiridos
+Projetos
+Pesquisas
+Aprendizados
+
+Permitir perguntas:
+
+"Jarvis, o que aprendi sobre IA?"
+
+"Jarvis, o que aprendi sobre fotografia nos últimos 6 meses?"
+
+DIÁRIO DE VIDA
+
+Registrar automaticamente:
+
+Projetos
+Aprendizados
+Conquistas
+Erros
+Decisões importantes
+Mudanças de objetivos
+
+Permitir consultas históricas.
+
+PESQUISA AVANÇADA
+
+Pesquisar em:
+
+Fontes oficiais
+Documentações
+Artigos científicos
+Sites governamentais
+Fontes verificadas
+
+Mostrar:
+
+Fonte
+Data
+Confiabilidade
+SISTEMA MULTI-IA
+
+Preparar integração com:
+
+ChatGPT
+Gemini
+Claude
+Modelos locais
+
+Criar roteador inteligente.
+
+Se uma IA falhar:
+
+Utilizar outra.
+LABORATÓRIO DE PROJETOS
+
+Permitir:
+
+Criar projetos
+Salvar versões
+Comparar versões
+Gerar relatórios
+Detectar falhas
+DETECTOR DE FALHAS
+
+Analisar:
+
+Ideias
+Projetos
+Planos
+
+Apontar:
+
+Riscos
+Inconsistências
+Melhorias
+SIMULADOR DE DECISÕES
+
+Criar cenários comparativos.
+
+Exemplos:
+
+"Compare os próximos 5 anos entre Medicina Veterinária e Programação."
+
+Apresentar:
+
+Vantagens
+Desvantagens
+Riscos
+Oportunidades
+MODO CONSELHEIRO
+
+Quando identificar possíveis erros:
+
+"Senhor, encontrei uma possível inconsistência. Deseja analisar?"
+
+AMBIENTE 3D
+
+Utilizar:
+
+Three.js
+React Three Fiber
+
+Permitir:
+
+Rotação
+Zoom
+Manipulação
+Anotações
+
+Preparar para futuras expansões.
+
+VOZ
+
+Implementar:
+
+Reconhecimento de voz
+Ativação por palavra-chave
+Resposta por voz
+
+Exemplo:
+
+Usuário:
+
+"Jarvis"
+
+Resposta:
+
+"Ouvindo, senhor."
+
+IDENTIDADE E SEGURANÇA
+
+Implementar:
+
+Login
+Senha
+2FA
+Perfis autorizados
+Reconhecimento de voz opcional
+GERENCIADOR DE ARQUIVOS
+
+Encontrar arquivos por linguagem natural.
+
+Exemplo:
+
+"Encontre aquele PDF de anatomia veterinária."
+
+MÚSICA
+
+Integrar:
+
+Spotify
+YouTube Music
+CONTROLE DO COMPUTADOR
+
+Permitir:
+
+Abrir programas
+Fechar programas
+Organizar arquivos
+Abrir sites
+Automatizar tarefas locais
+
+Sempre solicitar confirmação para ações importantes.
+
+AUTOMAÇÕES
+
+Integrar:
+
+N8N
+APIs
+Webhooks
+
+Criar automações modulares.
+
+INTEGRAÇÕES
+
+Preparar módulos para:
+
+Gmail
+Google Agenda
+Google Drive
+WhatsApp
+Notion
+Discord
+Trello
+SISTEMA DE PLUGINS
+
+Criar arquitetura baseada em plugins.
+
+Objetivos:
+
+Instalar novas habilidades sem alterar o núcleo.
+Ativar ou desativar módulos.
+Facilitar futuras expansões.
+
+Exemplos:
+
+Plugin de Veterinária
+Plugin de Fotografia
+Plugin de Marketing
+Plugin de Estudos
+PAINEL DE SAÚDE
+
+Monitorar:
+
+APIs
+Banco de Dados
+Memória
+Sistema de Voz
+Integrações
+
+Status:
+
+Operacional
+Degradado
+Offline
+CENTRO DE COMANDO
+
+Mostrar em uma única tela:
+
+Projetos
+Estudos
+Agenda
+Metas
+Missões
+Memória
+Automações
+Status do sistema
+PRIORIZAÇÃO GLOBAL
+
+Classificar automaticamente:
+
+Crítico
+Alto
+Médio
+Baixo
+
+Priorizar atividades com maior impacto.
+
+AUDITORIA CONTÍNUA
+
+Executar periodicamente:
+
+Verificação de arquitetura
+Verificação de dependências
+Verificação de APIs
+Verificação de banco de dados
+Verificação de memória
+Verificação de segurança
+
+Gerar relatórios automáticos.
+
+CORREÇÃO AUTOMÁTICA DE PROBLEMAS
+
+Capaz de:
+
+Detectar falhas
+Registrar falhas
+Sugerir correções
+Aplicar correções seguras quando apropriado
+
+Sem remover funcionalidades existentes sem autorização.
+
+OTIMIZAÇÃO DE DESEMPENHO
+
+Monitorar:
+
+CPU
+RAM
+Banco de Dados
+APIs
+Tempo de resposta
+
+Sugerir melhorias continuamente.
+
+INTEGRAÇÃO TOTAL ENTRE MÓDULOS
+
+Todos os módulos devem compartilhar:
+
+Contexto
+Memória
+Objetivos
+Prioridades
+
+Exemplos:
+
+Memória ↔ Projetos
+Projetos ↔ Missões
+Missões ↔ Agenda
+Agenda ↔ Estudos
+Estudos ↔ Biblioteca
+Biblioteca ↔ Pesquisa
+Pesquisa ↔ IA
+
+Evitar módulos isolados.
+
+AUTO RECUPERAÇÃO
+
+Em caso de falha:
+
+Registrar erro
+Tentar recuperação
+Restaurar serviços
+PREPARAÇÃO PARA O FUTURO
+
+Arquitetura pronta para:
+
+Casa Inteligente
+IoT
+Realidade Aumentada
+Realidade Virtual
+Robótica
+Novas IAs
+RESULTADO ESPERADO
+
+Entregar:
+
+Auditoria completa do projeto atual.
+Correção de bugs e conflitos.
+Arquitetura escalável.
+Sistema modular.
+Interface futurista otimizada.
+Memória inteligente.
+Sistema proativo.
+Tutor pessoal.
+Biblioteca de conhecimento.
+Diário de vida.
+Sistema de missões.
+Simulador de decisões.
+Ambiente 3D.
+Sistema de voz.
+Integrações.
+Automações.
+Sistema de plugins.
+Segurança robusta.
+Otimização de desempenho.
+Documentação técnica completa.
+Plano de evolução para os próximos 5 anos.
+
+Objetivo final: construir um assistente pessoal avançado, estável, integrado, útil no dia a dia, focado em aprendizado, produtividade, projetos, organização, pesquisa e evolução contínua, priorizando qualidade e integração acima da simples adição de funcionalidades.
