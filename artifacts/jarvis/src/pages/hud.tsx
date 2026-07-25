@@ -50,19 +50,27 @@ import { useHudNotifications } from "@/hooks/use-hud-notifications";
 import { HudNotifications, NotificationBadge } from "@/components/hud/hud-notifications";
 import { FirstTimeTutorial } from "@/components/hud/first-time-tutorial";
 import { CapabilitiesModule } from "@/components/hud/capabilities-module";
+import { SuitStatusPanel } from "@/components/hud/suit-status-panel";
+import { VitalSignsPanel } from "@/components/hud/vital-signs-panel";
+import { ThreatAnalysisPanel } from "@/components/hud/threat-analysis-panel";
+import { LabModule } from "@/components/hud/lab-module";
+import { SmartHomePanel } from "@/components/hud/smart-home-panel";
+import { EnergyMonitor } from "@/components/hud/energy-monitor";
+import { EnvironmentPanel } from "@/components/hud/environment-panel";
+import { SecurityPanel } from "@/components/hud/security-panel";
 import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
-  { label: "Chrome", text: "abrir chrome" },
-  { label: "Calculadora", text: "abrir calculadora" },
-  { label: "Editor", text: "abrir notepad" },
-  { label: "Spotify", text: "spotify play pause" },
-  { label: "Próxima", text: "próxima música" },
-  { label: "Captura", text: "tirar print da tela" },
-  { label: "Bloquear", text: "bloquear pc" },
-  { label: "Defesa", text: "ativar protocolo de defesa", danger: true },
+  { label: "STATUS",    text: "status da armadura" },
+  { label: "REATOR",   text: "verificar reator de arco" },
+  { label: "AMEAÇAS",  text: "análise de ameaças" },
+  { label: "CLIMA",    text: "como está o tempo hoje" },
+  { label: "NOTÍCIAS", text: "resumo de notícias" },
+  { label: "SCREEN",   text: "tirar print da tela" },
+  { label: "LEGION",   text: "ativar iron legion" },
+  { label: "PROTOCOLO", text: "ativar protocolo de emergência", danger: true },
 ];
 
 export default function HudPage() {
@@ -526,6 +534,8 @@ export default function HudPage() {
       <div className="flex-1 grid grid-cols-12 gap-3 p-3 overflow-hidden">
         {/* Left column */}
         <div className="col-span-3 flex flex-col gap-3 overflow-y-auto pr-1 scrollbar-thin">
+          <SuitStatusPanel />
+          <VitalSignsPanel />
           {hud && (
             <>
               <SystemModule
@@ -569,7 +579,7 @@ export default function HudPage() {
 
           {/* Reactor */}
           <div className="flex-1 flex items-center justify-center w-full relative">
-            <ArcReactor state={reactorState} size={340} />
+            <ArcReactor state={reactorState} size={340} powerPercent={87} />
             {/* EL widget glow ring when active */}
             <AnimatePresence>
               {elWidget.isCallActive && (
@@ -826,6 +836,11 @@ export default function HudPage() {
 
         {/* Right column */}
         <div className="col-span-3 flex flex-col gap-3 overflow-y-auto pr-1 scrollbar-thin">
+          <ThreatAnalysisPanel />
+          <SecurityPanel />
+          <SmartHomePanel />
+          <EnergyMonitor />
+          <EnvironmentPanel />
           <VisionModule
             mode={vision.mode}
             lastAnalysis={vision.lastAnalysis}
@@ -842,6 +857,7 @@ export default function HudPage() {
           <BusinessMemoryModule speak={voiceEnabled ? speak : undefined} />
           <N8nModule onAction={handleN8nAction} />
           <AgentHistoryPanel />
+          <LabModule onCommand={(text) => handleSubmit(text, "button")} />
           <CapabilitiesModule onCommand={(text) => handleSubmit(text, "button")} />
           <TacticalScanModule onReply={setLastReply} speak={voiceEnabled ? speak : undefined} />
 

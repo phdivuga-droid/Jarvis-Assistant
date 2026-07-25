@@ -242,6 +242,263 @@ export const PATTERNS: Pattern[] = [
     }),
   },
 
+  // ══════════════════════════════════════════════════════════════════════════════
+  // ── IRON MAN SUIT & TACTICAL COMMANDS ─────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════════════════════
+
+  // ─── Armor / Suit Status ─────────────────────────────────────────────────────
+  {
+    intent: "suit_status",
+    match: /(?:status|verificar?|checar?|report[e]?)\s+(?:da?\s+)?(?:armadura|suit|armor|mark)/i,
+    build: () => ({
+      intent: "suit_status",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:suit_status||`,
+      reply:
+        "Acessando telemetria da armadura Mark LXXXV. Reator de arco em 87,4%. Todos os sistemas nominais, senhor.",
+    }),
+  },
+  {
+    intent: "suit_status",
+    match: /(?:como\s+(?:está|tá))\s+(?:a\s+)?(?:armadura|suit|armor)/i,
+    build: () => ({
+      intent: "suit_status",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:suit_status||`,
+      reply: "Armadura operacional, senhor. Integridade estrutural em 100%. Propulsão em standby.",
+    }),
+  },
+
+  // ─── Arc Reactor / Power Check ───────────────────────────────────────────────
+  {
+    intent: "reactor_check",
+    match: /(?:verificar?|checar?|status|nível\s+de)\s+(?:reator(?:\s+de\s+arco)?|arc\s+reactor|potência|energia\s+do\s+reator)/i,
+    build: () => ({
+      intent: "reactor_check",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:reactor||`,
+      reply:
+        "Reator de arco Mark VIII — 87,4% de capacidade nominal. Saída de energia: 3 gigajoules. Temperatura do núcleo: 8.100 K. Estável, senhor.",
+    }),
+  },
+  {
+    intent: "reactor_check",
+    match: /(?:reator|arc\s+reactor|reactor)\s+(?:ok|online|ativo|funcionando)/i,
+    build: () => ({
+      intent: "reactor_check",
+      pcCommand: null,
+      reply: "Reator de arco operacional, senhor. Sem anomalias detectadas.",
+    }),
+  },
+
+  // ─── Threat Analysis ─────────────────────────────────────────────────────────
+  {
+    intent: "threat_analysis",
+    match: /(?:análise|analisar?|escanear?|scan|varredura)\s+(?:de\s+)?(?:ameaça|ameaças|threat|inimig|hostil|perigo)/i,
+    build: () => ({
+      intent: "threat_analysis",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:threat_analysis||`,
+      reply:
+        "Iniciando varredura tática de 360°. Perímetro: sem anomalias. Rede: sem intrusões. DEFCON 5 mantido, senhor.",
+    }),
+  },
+  {
+    intent: "threat_analysis",
+    match: /(?:há|tem|existem?)\s+(?:inimigos|ameaças|hostis|alvos)\s*(?:por\s+aqui|nearby|próximos?)?/i,
+    build: () => ({
+      intent: "threat_analysis",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:threat_analysis||`,
+      reply: "Escaneando área. Nenhuma entidade hostil detectada no raio de 50km, senhor.",
+    }),
+  },
+
+  // ─── Stealth Mode ────────────────────────────────────────────────────────────
+  {
+    intent: "stealth_mode",
+    match: /(?:ativar?|modo|ligar?)\s+(?:stealth|furtivo|invisib|camuflagem)/i,
+    build: () => ({
+      intent: "stealth_mode",
+      pcCommand: null,
+      reply:
+        "Protocolo stealth iniciado, senhor. Supressão de assinatura de radar ativa. Revestimento absorvente de luz em carregamento. Tempo estimado para cobertura total: 8 segundos.",
+    }),
+  },
+  {
+    intent: "stealth_mode",
+    match: /(?:desativar?|modo\s+normal|sair\s+do\s+stealth)/i,
+    build: () => ({
+      intent: "stealth_mode",
+      pcCommand: null,
+      reply: "Modo stealth desativado, senhor. Perfil de radar restaurado ao padrão.",
+    }),
+  },
+
+  // ─── Combat Mode ─────────────────────────────────────────────────────────────
+  {
+    intent: "combat_mode",
+    match: /(?:ativar?|entrar\s+(?:em|no)|modo)\s+(?:combate|combat|guerra|war|batalha|battle)/i,
+    build: () => ({
+      intent: "combat_mode",
+      pcCommand: null,
+      reply:
+        "Modo combate ativo, senhor. Sistemas de armas desbloqueados. Propulsores em 100%. Escudo de nanopartículas carregando. Aguardando designação de alvo.",
+    }),
+  },
+
+  // ─── Iron Legion ─────────────────────────────────────────────────────────────
+  {
+    intent: "iron_legion",
+    match: /(?:ativar?|acionar?|convocar?|chamar?)\s+(?:iron\s+legion|legion\s+de\s+ferro|legião|iron\s+man\s+army)/i,
+    build: () => ({
+      intent: "iron_legion",
+      pcCommand: null,
+      reply:
+        "Legion de Ferro: 35 unidades autônomas em standby. Armaduras Mark XVI a XXXVI disponíveis para deploy. Aguardando autorização de missão, senhor. Confirme o vetor de ameaça.",
+    }),
+  },
+
+  // ─── Hulkbuster / Protocolo Verônica ─────────────────────────────────────────
+  {
+    intent: "hulkbuster",
+    match: /(?:protocolo\s+veron[íi]ca|hulkbuster|veronica\s+protocol|ativar?\s+(?:o\s+)?hulkbuster)/i,
+    build: () => ({
+      intent: "hulkbuster",
+      pcCommand: null,
+      reply:
+        "Protocolo Verônica iniciado. Armadura Hulkbuster Mark II em órbita — ETD 90 segundos. Sistemas anti-Hulk carregando: contenção de impacto 400 toneladas, propulsores de categoria gamma. Pronto para intercepção, senhor.",
+    }),
+  },
+
+  // ─── Flight Calculation ──────────────────────────────────────────────────────
+  {
+    intent: "flight_calc",
+    match: /(?:calcular?|trajetória|rota)\s+(?:de\s+)?(?:voo|vôo|flight|decolagem|pouso)/i,
+    build: () => ({
+      intent: "flight_calc",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:flight_calc||`,
+      reply:
+        "Calculando trajetória de voo ótima, senhor. Dados: ventos de 15 km/h NE, teto de nuvens 3.200m. Rota sugerida: altitude 5.000m, velocidade de cruzeiro Mach 2.4.",
+    }),
+  },
+
+  // ─── Lab Mode ────────────────────────────────────────────────────────────────
+  {
+    intent: "lab_mode",
+    match: /(?:modo\s+(?:laboratório|lab)|entrar?\s+(?:no\s+)?(?:lab|laboratório)|lab\s+mode)/i,
+    build: () => ({
+      intent: "lab_mode",
+      pcCommand: null,
+      reply:
+        "Modo laboratório ativado, senhor. Hologramas projetados. Braço robótico DUM-E em standby. Equipamentos de síntese calibrados. O que estamos construindo hoje?",
+    }),
+  },
+
+  // ─── Element Synthesis ───────────────────────────────────────────────────────
+  {
+    intent: "element_synthesis",
+    match: /(?:síntese|síntese\s+(?:de\s+)?elemento|sintetizar?|novo\s+elemento|synthesize|element\s+synthesis)/i,
+    build: () => ({
+      intent: "element_synthesis",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:element_synthesis||`,
+      reply:
+        "Iniciando protocolo de síntese elementar, senhor. Configurando acelerador de partículas. Tensor eletromagnético em 12.4 Tesla. Tempo estimado de síntese: 47 minutos.",
+    }),
+  },
+
+  // ─── Emergency Protocol ──────────────────────────────────────────────────────
+  {
+    intent: "emergency_protocol",
+    match: /(?:protocolo\s+de\s+emergência|emergency\s+protocol|ativar?\s+protocolo\s+de\s+emergência|situação\s+de\s+emergência)/i,
+    build: () => ({
+      intent: "emergency_protocol",
+      pcCommand: null,
+      reply:
+        "Protocolo de emergência ALFA ativo, senhor. Sistemas de defesa online. Comunicações seguras abertas. Dados críticos sendo criptografados. Qual é a situação?",
+    }),
+  },
+
+  // ─── FRIDAY Easter Egg ───────────────────────────────────────────────────────
+  {
+    intent: "friday_activation",
+    match: /(?:ativar?|acordar?|chamar?|tuesday|friday)\s+(?:friday|sexta|f\.r\.i\.d\.a\.y\.?)/i,
+    build: () => ({
+      intent: "friday_activation",
+      pcCommand: null,
+      reply:
+        "F.R.I.D.A.Y. permanece em modo de reserva. Sou J.A.R.V.I.S., senhor — ainda aqui, ainda operacional. Posso ajudá-lo com algo?",
+    }),
+  },
+
+  // ─── Avengers Status ─────────────────────────────────────────────────────────
+  {
+    intent: "avengers_status",
+    match: /(?:status\s+(?:dos?\s+)?vingadores|avengers\s+status|equipe\s+vingadora|onde\s+(?:estão|está)\s+(?:os\s+)?vingadores)/i,
+    build: () => ({
+      intent: "avengers_status",
+      pcCommand: null,
+      fetchUrl: `__lifestyle__:avengers_status||`,
+      reply:
+        "Acessando canais dos Vingadores, senhor. Canal de comunicação criptografado estabelecido. Aguardando resposta dos membros ativos.",
+    }),
+  },
+
+  // ─── Security Lockdown ───────────────────────────────────────────────────────
+  {
+    intent: "lockdown",
+    match: /(?:lockdown|bloqueio\s+(?:de\s+)?segurança|protocolo\s+(?:de\s+)?segurança\s+máxima|travar\s+tudo)/i,
+    build: () => ({
+      intent: "lockdown",
+      pcCommand: null,
+      reply:
+        "Lockdown de segurança máxima ativado, senhor. Portas blindadas fechadas. Câmeras de vigilância em modo ativo. Sistemas de defesa perimetral online. Mansão em modo fortaleza.",
+    }),
+  },
+
+  // ─── Weapons Systems ─────────────────────────────────────────────────────────
+  {
+    intent: "weapons_systems",
+    match: /(?:sistemas?\s+de\s+armas?|armamentos?|repulsores?|mísseis?)\s+(?:online|offline|ativar?|status|verificar?)/i,
+    build: () => ({
+      intent: "weapons_systems",
+      pcCommand: null,
+      reply:
+        "Sistemas de armamentos: Repulsores de palladium-free carregados a 100%. Mísseis micro-stingers: 8 unidades. Laser UV: calibrado. Aguardando autorização de ativação, senhor.",
+    }),
+  },
+
+  // ─── Mark / Armor Switch ─────────────────────────────────────────────────────
+  {
+    intent: "armor_switch",
+    match: /(?:mudar|trocar|ativar?|usar?|selecionar?)\s+(?:armadura\s+)?(?:mark|mk)\s*(\d+|[IVXLCDM]+)/i,
+    build: (_input, m) => {
+      const mark = (m[1] ?? "LXXXV").toUpperCase();
+      return {
+        intent: "armor_switch",
+        pcCommand: null,
+        reply: `Selecionando armadura Mark ${mark}, senhor. Sincronizando sistemas e parâmetros de voo. Preparando interface neural.`,
+      };
+    },
+  },
+
+  // ─── Quantum Calculation ────────────────────────────────────────────────────
+  {
+    intent: "quantum_calc",
+    match: /(?:cálculo|calcular?)\s+(?:quântico|quantum|molecular|atômico|nuclear)/i,
+    build: (_input, m) => {
+      const query = (m[0] ?? "").trim();
+      return {
+        intent: "quantum_calc",
+        pcCommand: null,
+        fetchUrl: `__lifestyle__:study||computação quântica avançada: ${query}`,
+        reply: "Iniciando motor de cálculo quântico, senhor. Aplicando mecânica de matrizes de densidade.",
+      };
+    },
+  },
+
   // ─── Goal / Project memory registration ──────────────────────────────────────
   {
     intent: "goal_register",
@@ -494,6 +751,135 @@ export const PATTERNS: Pattern[] = [
       pcCommand: null,
       fetchUrl: `__lifestyle__:productivity||`,
       reply: "Analisando seus padrões de produtividade, senhor.",
+    }),
+  },
+
+  // ─── Smart Home — specific room/device commands ──────────────────────────────
+  {
+    intent: "home_all_off",
+    match: /(?:desligar?|apagar?|desativar?)\s+(?:tudo|todas?\s+(?:as\s+)?luzes|toda\s+a\s+casa|casa\s+toda)/i,
+    build: () => ({
+      intent: "home_all_off",
+      pcCommand: null,
+      fetchUrl: `__home__:all_off`,
+      reply: "Desligando todos os dispositivos da residência, senhor. Iniciando protocolo de economia de energia.",
+    }),
+  },
+  {
+    intent: "home_all_on",
+    match: /(?:ligar?|acender?|ativar?)\s+(?:tudo|todas?\s+(?:as\s+)?luzes|toda\s+a\s+casa|casa\s+toda)/i,
+    build: () => ({
+      intent: "home_all_on",
+      pcCommand: null,
+      fetchUrl: `__home__:all_on`,
+      reply: "Ativando todos os sistemas da residência, senhor.",
+    }),
+  },
+  {
+    intent: "home_energy",
+    match: /(?:consumo|gasto\s+de\s+energia|kwh|energia\s+da\s+casa|monitoramento\s+de\s+energia|watts?)/i,
+    build: () => ({
+      intent: "home_energy",
+      pcCommand: null,
+      fetchUrl: `__home__:energy`,
+      reply: "Consultando telemetria de energia residencial, senhor.",
+    }),
+  },
+  {
+    intent: "home_environment",
+    match: /(?:temperatura|umidade|co2|qualidade\s+do\s+ar|sensores\s+ambientais|clima\s+(?:da\s+)?(?:casa|sala|quarto))/i,
+    build: () => ({
+      intent: "home_environment",
+      pcCommand: null,
+      fetchUrl: `__home__:environment`,
+      reply: "Lendo sensores ambientais da residência, senhor.",
+    }),
+  },
+  {
+    intent: "home_security_status",
+    match: /(?:status|como\s+(?:está|está)\s+a|verificar?)\s+(?:segurança|alarme|câmeras|câmera)\s*(?:da\s+(?:casa|residência))?/i,
+    build: () => ({
+      intent: "home_security_status",
+      pcCommand: null,
+      fetchUrl: `__home__:security`,
+      reply: "Verificando sistemas de segurança perimetral, senhor.",
+    }),
+  },
+  {
+    intent: "home_coffee",
+    match: /(?:fazer|preparar?|ligar?)\s+(?:um\s+)?(?:café|cafeteira|coffee)/i,
+    build: () => ({
+      intent: "home_coffee",
+      pcCommand: null,
+      fetchUrl: `__home__:device||cozinha-cafe||true`,
+      reply: "Iniciando a cafeteira, senhor. Estimativa: 4 minutos para o preparo completo.",
+    }),
+  },
+  {
+    intent: "home_ac",
+    match: /(?:ligar?|ativar?|ajustar?)\s+(?:o\s+)?(?:ar.condiciona[do]|ac|ar|climatizador)\s+(?:do|da|no|na)?\s*(.+)?/i,
+    build: (_input, m) => {
+      const room = (m[1] ?? "").trim().replace(/\.$/, "") || "escritório";
+      return {
+        intent: "home_ac",
+        pcCommand: null,
+        fetchUrl: `__home__:ac||${room}`,
+        reply: `Ativando ar-condicionado ${room !== "escritório" ? `do ${room}` : ""}, senhor. Temperatura alvo: 22°C.`,
+      };
+    },
+  },
+  {
+    intent: "home_lights",
+    match: /(?:ligar?|acender?|desligar?|apagar?|ajustar?)\s+(?:a\s+)?(?:luz|luzes|iluminação)\s+(?:do|da|no|na)\s+(.+)/i,
+    build: (_input, m) => {
+      const room = (m[1] ?? "").trim().replace(/\.$/, "");
+      const on = !/desligar?|apagar?/i.test(m[0] ?? "");
+      return {
+        intent: "home_lights",
+        pcCommand: null,
+        fetchUrl: `__home__:room_lights||${room}||${on}`,
+        reply: `${on ? "Acendendo" : "Apagando"} a iluminação ${room ? `do ${room}` : ""}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "home_lock",
+    match: /(?:trancar?|fechar?|bloquear?|travar?|abrir?|destravar?)\s+(?:a?\s+)?(?:porta|portão|fechadura|entrada|garagem)\s*(?:principal|da\s+frente|do\s+escritório)?/i,
+    build: (_input, m) => {
+      const lock = !/abrir?|destravar?/i.test(m[0] ?? "");
+      return {
+        intent: "home_lock",
+        pcCommand: null,
+        fetchUrl: `__home__:lock||${lock}`,
+        reply: lock
+          ? "Acionando fechaduras de segurança, senhor. Todos os pontos de acesso trancados."
+          : "Desbloqueando entrada principal, senhor. Aguardo sua chegada.",
+      };
+    },
+  },
+  {
+    intent: "home_garage",
+    match: /(?:abrir?|fechar?|acionar?|portão|garagem)\s*(?:da\s+)?(?:garagem|portão)/i,
+    build: (_input, m) => {
+      const open = /abrir?/i.test(m[0] ?? "");
+      return {
+        intent: "home_garage",
+        pcCommand: null,
+        fetchUrl: `__home__:garage||${open}`,
+        reply: open
+          ? "Abrindo portão da garagem, senhor."
+          : "Fechando e travando portão da garagem, senhor.",
+      };
+    },
+  },
+  {
+    intent: "home_ev_charger",
+    match: /(?:ligar?|ativar?|iniciar?|carregar?)\s+(?:o\s+)?(?:carregador|ev|elétrico|carro\s+elétrico)/i,
+    build: () => ({
+      intent: "home_ev_charger",
+      pcCommand: null,
+      fetchUrl: `__home__:device||garagem-ev||true`,
+      reply: "Carregador EV ativado, senhor. Potência: 7,2 kW. Estimativa de carga completa calculando…",
     }),
   },
 

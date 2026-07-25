@@ -8,6 +8,7 @@ import agendaRouter from "./agenda";
 import agentHistoryRouter from "./agent-history";
 import briefingRouter from "./briefing";
 import pluginsRouter from "./plugins";
+import smartHomeRouter from "./smart-home";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(agendaRouter);
 router.use(agentHistoryRouter);
 router.use(briefingRouter);
 router.use(pluginsRouter);
+router.use(smartHomeRouter);
 
 export default router;
