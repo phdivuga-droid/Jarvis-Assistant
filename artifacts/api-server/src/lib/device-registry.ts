@@ -52,6 +52,12 @@ export interface AccessEvent {
   granted: boolean;
 }
 
+interface OptionalMqttClient {
+  on(event: string, handler: (...args: unknown[]) => void): void;
+  subscribe(topic: string): void;
+  publish(topic: string, payload: string): void;
+}
+
 // ─── Initial Device Registry ─────────────────────────────────────────────────
 
 const DEVICES: Device[] = [
@@ -133,20 +139,29 @@ class DeviceRegistrySingleton {
     const brokerUrl = process.env.MQTT_BROKER_URL;
     if (!brokerUrl) return;
     try {
-      // Dynamic import to avoid crash when mqtt package not installed
-      const mqtt = await import("mqtt").catch(() => null);
-      if (!mqtt) return;
+      // Keep MQTT optional. Dynamic import avoids making the core server depend
+      // on a broker client when no broker is configured.
+      const loadOptionalModule = new Function(
+        "specifier",
+        "return import(specifier)",
+      ) as (specifier: string) => Promise<{ connect?: (url: string, options?: Record<string, string>) => OptionalMqttClient }>;
+      const mqtt = await loadOptionalModule("mqtt").catch(() => null);
+      if (!mqtt?.connect) return;
       this.mqttClient = mqtt.connect(brokerUrl, { clientId: `jarvis-${Date.now()}` });
-      (this.mqttClient as mqtt.MqttClient).on("connect", () => {
+      (this.mqttClient as OptionalMqttClient).on("connect", () => {
         console.log("[JARVIS IoT] MQTT connected:", brokerUrl);
-        (this.mqttClient as mqtt.MqttClient).subscribe("jarvis/home/+/+/state");
+        (this.mqttClient as OptionalMqttClient).subscribe("jarvis/home/+/+/state");
       });
-      (this.mqttClient as mqtt.MqttClient).on("message", (topic: string, payload: Buffer) => {
+      (this.mqttClient as OptionalMqttClient).on("message", (...args: unknown[]) => {
         // e.g. jarvis/home/sala/sala-luz-main/state
+        const topic = String(args[0] ?? "");
+        const payload = args[1] instanceof Uint8Array
+          ? Buffer.from(args[1]).toString()
+          : String(args[1] ?? "");
         const parts = topic.split("/");
         const deviceId = parts[4];
         if (deviceId) {
-          const val = payload.toString();
+          const val = payload;
           this.applyState(deviceId, val === "ON" ? true : val === "OFF" ? false : parseFloat(val));
         }
       });

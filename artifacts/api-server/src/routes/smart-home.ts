@@ -46,6 +46,16 @@ router.post("/home/rooms/:room/toggle", (req, res) => {
   res.json({ ok: true, affected: affected.length, devices: affected });
 });
 
+// ─── Whole-home scene control ────────────────────────────────────────────────
+router.post("/home/all/toggle", (req, res) => {
+  const { on } = req.body ?? {};
+  const rooms: RoomId[] = ["sala", "escritorio", "quarto", "cozinha", "garagem"];
+  const devices = rooms.flatMap((room) =>
+    deviceRegistry.toggleRoom(room, Boolean(on)),
+  );
+  res.json({ ok: true, on: Boolean(on), affected: devices.length, devices });
+});
+
 // ─── Energy monitoring ───────────────────────────────────────────────────────
 router.get("/home/energy", (req, res) => {
   const totalW  = deviceRegistry.getTotalPowerW();

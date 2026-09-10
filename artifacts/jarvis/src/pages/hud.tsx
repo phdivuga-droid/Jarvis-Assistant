@@ -292,6 +292,57 @@ export default function HudPage() {
                 const [typePart, ...cmdParts] = fetchUrl.replace("__iot__:", "").split("||");
                 endpoint = "/api/jarvis/iot";
                 body = { type: typePart?.trim(), command: cmdParts.join("||").trim() };
+              } else if (fetchUrl.startsWith("__home__:")) {
+                const [actionPart, ...dataParts] = fetchUrl.replace("__home__:", "").split("||");
+                const action = actionPart?.trim();
+                const data = dataParts.map((part) => part.trim());
+
+                if (action === "energy") {
+                  endpoint = "/api/home/energy";
+                } else if (action === "environment") {
+                  endpoint = "/api/home/environment";
+                } else if (action === "security") {
+                  endpoint = "/api/home/security/log";
+                } else if (action === "all_on" || action === "all_off") {
+                  endpoint = "/api/home/all/toggle";
+                  body = { on: action === "all_on" };
+                } else if (action === "device") {
+                  endpoint = `/api/home/devices/${encodeURIComponent(data[0] ?? "")}/state`;
+                  body = { value: data[1] === "true" };
+                } else if (action === "room_lights") {
+                  const roomAliases: Record<string, string> = {
+                    sala: "sala",
+                    "sala de estar": "sala",
+                    escritório: "escritorio",
+                    escritorio: "escritorio",
+                    lab: "escritorio",
+                    quarto: "quarto",
+                    cozinha: "cozinha",
+                    garagem: "garagem",
+                  };
+                  const room = roomAliases[data[0]?.toLowerCase() ?? ""] ?? "sala";
+                  endpoint = `/api/home/rooms/${room}/toggle`;
+                  body = { on: data[1] === "true" };
+                } else if (action === "ac") {
+                  const roomAliases: Record<string, string> = {
+                    sala: "sala-ac",
+                    "sala de estar": "sala-ac",
+                    escritório: "lab-ac",
+                    escritorio: "lab-ac",
+                    lab: "lab-ac",
+                    quarto: "quarto-ac",
+                  };
+                  endpoint = `/api/home/devices/${roomAliases[data[0]?.toLowerCase() ?? ""] ?? "lab-ac"}/thermostat`;
+                  body = { target: 22 };
+                } else if (action === "lock") {
+                  endpoint = "/api/home/devices/seg-lock-main/state";
+                  body = { value: data[0] === "true" };
+                } else if (action === "garage") {
+                  endpoint = "/api/home/devices/garagem-portao/state";
+                  body = { value: data[0] !== "true" };
+                } else {
+                  throw new Error(`Unknown home action: ${action}`);
+                }
               } else if (fetchUrl.startsWith("__goal__:")) {
                 endpoint = "/api/jarvis/goals";
                 const payload = fetchUrl.replace("__goal__:", "");

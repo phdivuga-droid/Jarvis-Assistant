@@ -797,7 +797,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     intent: "home_security_status",
-    match: /(?:status|como\s+(?:está|está)\s+a|verificar?)\s+(?:segurança|alarme|câmeras|câmera)\s*(?:da\s+(?:casa|residência))?/i,
+    match: /(?:status|como\s+está|verificar?)\s+(?:(?:d[aeo]s?|n[ao]s?)\s+)?(?:segurança|alarme|câmeras?|sistema\s+de\s+segurança)\s*(?:(?:d[aeo])\s+(?:casa|residência))?/i,
     build: () => ({
       intent: "home_security_status",
       pcCommand: null,
@@ -838,7 +838,7 @@ export const PATTERNS: Pattern[] = [
         intent: "home_lights",
         pcCommand: null,
         fetchUrl: `__home__:room_lights||${room}||${on}`,
-        reply: `${on ? "Acendendo" : "Apagando"} a iluminação ${room ? `do ${room}` : ""}, senhor.`,
+        reply: `${on ? "Acendendo" : "Apagando"} a iluminação ${room ? `de ${room}` : "da residência"}, senhor.`,
       };
     },
   },
