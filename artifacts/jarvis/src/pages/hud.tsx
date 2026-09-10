@@ -262,6 +262,7 @@ export default function HudPage() {
           (async () => {
             try {
               let endpoint = "";
+              let method: "GET" | "POST" = "POST";
               let body: Record<string, unknown> = {};
 
               if (fetchUrl.startsWith("__search__:")) {
@@ -299,10 +300,13 @@ export default function HudPage() {
 
                 if (action === "energy") {
                   endpoint = "/api/home/energy";
+                  method = "GET";
                 } else if (action === "environment") {
                   endpoint = "/api/home/environment";
+                  method = "GET";
                 } else if (action === "security") {
                   endpoint = "/api/home/security/log";
+                  method = "GET";
                 } else if (action === "all_on" || action === "all_off") {
                   endpoint = "/api/home/all/toggle";
                   body = { on: action === "all_on" };
@@ -360,9 +364,13 @@ export default function HudPage() {
               }
 
               const fetchRes = await fetch(endpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
+                method,
+                ...(method === "POST"
+                  ? {
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(body),
+                    }
+                  : {}),
               });
               const data = await fetchRes.json().catch(() => ({ reply: "Erro ao processar, senhor." })) as { reply?: string };
               const deepReply = data.reply ?? "Não foi possível obter o conteúdo, senhor.";

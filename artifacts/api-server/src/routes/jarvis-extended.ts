@@ -683,7 +683,7 @@ router.post("/jarvis/translate", async (req, res): Promise<void> => {
   }
 });
 
-// ─── Lifestyle (music, exercise, study, routine, sentiment, health, productivity) ──
+// ─── Lifestyle and tactical reasoning modules ─────────────────────────────────
 router.post("/jarvis/lifestyle", async (req, res): Promise<void> => {
   const { type, input = "" } = req.body ?? {};
   if (!type) { res.status(400).json({ error: "type required" }); return; }
@@ -697,6 +697,12 @@ router.post("/jarvis/lifestyle", async (req, res): Promise<void> => {
     health: `Você é J.A.R.V.I.S. O usuário registrou a seguinte métrica de saúde: "${input}". Confirme o registro, avalie se o valor está na faixa normal para um adulto saudável, e forneça uma orientação breve. Não substitua médico — apenas oriente e sugira acompanhamento profissional se necessário. Responda em pt-BR.`,
     productivity: `Você é J.A.R.V.I.S. Faça uma análise de produtividade${input ? ` considerando: ${input}` : ""}. Identifique possíveis gargalos, sugira técnicas (Pomodoro, time-blocking, 80/20, etc.) e proponha 3 ações concretas para a próxima semana. Responda em pt-BR.`,
     shopping: `Você é J.A.R.V.I.S. O usuário quer pesquisar: "${input}". Forneça: faixa de preço esperada (R$), principais opções/marcas confiáveis, onde comprar (Mercado Livre, Amazon Brasil, etc.), e 1 dica de custo-benefício. Responda em pt-BR.`,
+    suit_status: `Você é J.A.R.V.I.S. Gere um relatório de telemetria da armadura Mark LXXXV. Informe reator de arco em 87,4%, integridade estrutural em 100%, propulsão em standby, núcleo de IA online, blindagem nominal e suporte vital nominal. Responda em pt-BR em 2 ou 3 frases, com tom operacional.`,
+    reactor: `Você é J.A.R.V.I.S. Gere um diagnóstico do reator de arco Mark L. Informe capacidade nominal de 87,4%, saída de 3 gigajoules, temperatura central aproximada de 8.100 K e ausência de anomalias. Diferencie dados simulados de telemetria real. Responda em pt-BR, de forma concisa.`,
+    threat_analysis: `Você é J.A.R.V.I.S. Gere uma análise tática simulada: varredura de 360 graus concluída, perímetro sem anomalias, rede sem intrusões, entidades hostis não detectadas e DEFCON 5. Informe claramente que é uma simulação quando não houver sensores reais conectados. Responda em pt-BR.`,
+    flight_calc: `Você é J.A.R.V.I.S. Faça uma simulação de cálculo de rota de voo. Considere ventos de 15 km/h a nordeste, teto de nuvens de 3.200 metros, altitude sugerida de 5.000 metros e velocidade de cruzeiro Mach 2,4. Informe que a rota é teórica e exige dados aeronáuticos reais antes de qualquer operação. Responda em pt-BR.`,
+    element_synthesis: `Você é J.A.R.V.I.S. Descreva uma simulação segura de pesquisa de síntese elementar: acelerador configurado, tensor eletromagnético de 12,4 Tesla e estimativa de 47 minutos. Não apresente isso como experimento real nem dê instruções perigosas; destaque que é uma visualização conceitual. Responda em pt-BR.`,
+    avengers_status: `Você é J.A.R.V.I.S. Informe que o canal dos Vingadores é uma simulação do HUD e que não há um canal real conectado. Apresente o status como comunicação criptografada em standby, sem inventar respostas de pessoas reais. Responda em pt-BR.`,
   };
 
   const prompt = PROMPTS[type];
