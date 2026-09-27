@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { db, agentActions } from "@workspace/db";
+import { assertSafeExternalUrl, safeExternalFetch } from "../lib/security";
 
 const router: IRouter = Router();
 
@@ -29,7 +30,7 @@ router.post("/jarvis/tts", async (req, res): Promise<void> => {
   const vid = voiceId || process.env.ELEVENLABS_VOICE_ID || "pNInz6obpgDQGcFmaJgB";
 
   try {
-    const upstream = await fetch(
+    const upstream = await safeExternalFetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${vid}`,
       {
         method: "POST",
@@ -109,22 +110,22 @@ router.post("/jarvis/vision", async (req, res): Promise<void> => {
 // Set env vars: N8N_WEBHOOK_BASE (e.g. https://your-n8n.com/webhook)
 // Optional per-workflow overrides: N8N_WEBHOOK_GMAIL, N8N_WEBHOOK_GMAIL_READ, N8N_WEBHOOK_CALENDAR, N8N_WEBHOOK_CALENDAR_LIST, N8N_WEBHOOK_SEARCH
 router.post("/jarvis/action", async (req, res): Promise<void> => {
-  const { intent, payload, text, webhooks } = req.body ?? {};
+  const { intent, payload, text } = req.body ?? {};
   if (!intent) {
     res.status(400).json({ error: "intent required" });
     return;
   }
 
-  // Client-provided webhook URLs (from localStorage config) take priority over env vars
-  const clientWebhooks: Record<string, string | undefined> = webhooks ?? {};
-  const base = clientWebhooks.base || process.env.N8N_WEBHOOK_BASE;
+  // Destinations are server-owned. Do not turn this endpoint into an arbitrary
+  // proxy by accepting webhook URLs from the browser.
+  const base = process.env.N8N_WEBHOOK_BASE;
 
   const WEBHOOK_MAP: Record<string, string | undefined> = {
-    gmail_send: clientWebhooks.gmail || process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail/send` : undefined),
-    gmail_read: clientWebhooks.gmailRead || process.env.N8N_WEBHOOK_GMAIL_READ || (base ? `${base}/gmail/read` : undefined),
-    calendar_create: clientWebhooks.calendar || process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar/create` : undefined),
-    calendar_list: clientWebhooks.calendarList || process.env.N8N_WEBHOOK_CALENDAR_LIST || (base ? `${base}/calendar/list` : undefined),
-    web_search: clientWebhooks.search || process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/web/search` : undefined),
+    gmail_send: process.env.N8N_WEBHOOK_GMAIL || (base ? `${base}/gmail/send` : undefined),
+    gmail_read: process.env.N8N_WEBHOOK_GMAIL_READ || (base ? `${base}/gmail/read` : undefined),
+    calendar_create: process.env.N8N_WEBHOOK_CALENDAR || (base ? `${base}/calendar/create` : undefined),
+    calendar_list: process.env.N8N_WEBHOOK_CALENDAR_LIST || (base ? `${base}/calendar/list` : undefined),
+    web_search: process.env.N8N_WEBHOOK_SEARCH || (base ? `${base}/web/search` : undefined),
     custom: process.env.N8N_WEBHOOK_CUSTOM || (base ? `${base}/custom` : undefined),
   };
 
