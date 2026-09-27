@@ -60,6 +60,7 @@ router.post("/jarvis", async (req, res): Promise<void> => {
   let pcCommand: string | null = matched?.pcCommand ?? null;
   let openUrl: string | undefined = matched?.openUrl;
   let fetchUrl: string | undefined = matched?.fetchUrl;
+  const hologramAction = matched?.hologramAction;
   let reply: string;
 
   // ── Smart browser fallback ──────────────────────────────────────────────────
@@ -155,6 +156,7 @@ INITIATIVE: When you detect a goal or risk the user hasn't addressed, flag it in
   const extra: Record<string, unknown> = {};
   if (openUrl) extra.openUrl = openUrl;
   if (fetchUrl) extra.fetchUrl = fetchUrl;
+  if (hologramAction) extra.hologramAction = hologramAction;
   extra.agentOnline = agentOnline;
   res.json({ ...parsed, ...extra });
 });

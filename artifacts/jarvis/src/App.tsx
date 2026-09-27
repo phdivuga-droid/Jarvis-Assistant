@@ -8,6 +8,7 @@ import ChatPage from "@/pages/chat";
 import InsightsPage from "@/pages/insights";
 import TrainingPage from "@/pages/training";
 import HudPage from "@/pages/hud";
+import HologramsPage from "@/pages/holograms";
 import { useEffect } from "react";
 
 const queryClient = new QueryClient();
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/chat" component={ChatPage} />
       <Route path="/insights" component={InsightsPage} />
       <Route path="/training" component={TrainingPage} />
+      <Route path="/holograms" component={HologramsPage} />
       <Route component={NotFound} />
     </Switch>
   );

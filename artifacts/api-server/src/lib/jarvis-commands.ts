@@ -3,8 +3,38 @@ export interface CommandIntent {
   pcCommand: string | null;
   openUrl?: string;
   fetchUrl?: string;
+  hologramAction?: HologramAction;
   reply: string;
 }
+
+export type HologramObjectType = "cube" | "sphere" | "cylinder" | "label";
+export type HologramAction =
+  | {
+      kind: "add";
+      objectType: HologramObjectType;
+      color?: string;
+      position?: { x: number; y: number; z: number };
+    }
+  | {
+      kind: "rotate";
+      targetType: HologramObjectType;
+      axis: "x" | "y" | "z";
+      degrees: number;
+    }
+  | {
+      kind: "move";
+      targetType: HologramObjectType;
+      delta: { x: number; y: number; z: number };
+    }
+  | {
+      kind: "scale";
+      targetType: HologramObjectType;
+      factor: number;
+    }
+  | {
+      kind: "remove";
+      targetType: HologramObjectType;
+    };
 
 interface Pattern {
   intent: string;
@@ -78,6 +108,47 @@ function resolveUrl(raw: string): string {
   if (/^https?:\/\//i.test(cleaned)) return cleaned;
   if (/\.[a-z]{2,}/.test(cleaned)) return `https://${cleaned}`;
   return `https://${cleaned}.com`;
+}
+
+function hologramObjectType(value: string | undefined): HologramObjectType {
+  if (value === "esfera") return "sphere";
+  if (value === "cilindro") return "cylinder";
+  if (value === "etiqueta") return "label";
+  return "cube";
+}
+
+function hologramObjectLabel(type: HologramObjectType): string {
+  return type === "sphere"
+    ? "a esfera"
+    : type === "cylinder"
+      ? "o cilindro"
+      : type === "label"
+        ? "a etiqueta"
+        : "o cubo";
+}
+
+function hologramColor(value: string | undefined): string | undefined {
+  const colors: Record<string, string> = {
+    azul: "#45e5ff",
+    ciano: "#45e5ff",
+    laranja: "#ffb55c",
+    rosa: "#f477c7",
+    verde: "#8bffad",
+    roxo: "#a897ff",
+    amarelo: "#f4eb87",
+  };
+  return value ? colors[value.toLowerCase()] : undefined;
+}
+
+function hologramPlacement(
+  value: string | undefined,
+): { x: number; y: number; z: number } | undefined {
+  if (value === "esquerda") return { x: -2.4, y: 0.8, z: 0 };
+  if (value === "direita") return { x: 2.4, y: 0.8, z: 0 };
+  if (value === "frente") return { x: 0, y: 0.8, z: 1.2 };
+  if (value === "trás") return { x: 0, y: 0.8, z: -1.2 };
+  if (value === "centro") return { x: 0, y: 0.8, z: 0 };
+  return undefined;
 }
 
 export const PATTERNS: Pattern[] = [
@@ -382,6 +453,101 @@ export const PATTERNS: Pattern[] = [
       reply:
         "Calculando trajetória de voo ótima, senhor. Dados: ventos de 15 km/h NE, teto de nuvens 3.200m. Rota sugerida: altitude 5.000m, velocidade de cruzeiro Mach 2.4.",
     }),
+  },
+
+  // ─── Hologram construction commands ─────────────────────────────────────────
+  {
+    intent: "hologram_add",
+    match:
+      /(?:crie|criar|adicione|adicionar|projete|projetar)\s+(?:um|uma|o|a)?\s*(cubo|esfera|cilindro|etiqueta)(?:\s+(azul|ciano|laranja|rosa|verde|roxo|amarelo))?(?:\s+(?:à|a|para\s+a?)\s+(esquerda|direita|frente|trás|centro))?/i,
+    build: (_input, m) => {
+      const objectType = hologramObjectType(m[1]);
+      const color = hologramColor(m[2]);
+      const placement = hologramPlacement(m[3]);
+      return {
+        intent: "hologram_add",
+        pcCommand: null,
+        hologramAction: {
+          kind: "add",
+          objectType,
+          ...(color ? { color } : {}),
+          ...(placement ? { position: placement } : {}),
+        },
+        reply: `Adicionando ${hologramObjectLabel(objectType)} à projeção, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "hologram_rotate",
+    match:
+      /(?:gir[ae]|rotacion[ae]|rode)\s+(?:[ao]\s+)?(cubo|esfera|cilindro|etiqueta)(?:\s+(?:no\s+eixo|em torno do eixo)\s+(x|y|z))?\s+(?:em\s+)?(\d+(?:[.,]\d+)?)\s*(?:graus|°)/i,
+    build: (_input, m) => {
+      const targetType = hologramObjectType(m[1]);
+      const axis = (m[2]?.toLowerCase() as "x" | "y" | "z" | undefined) ?? "y";
+      const degrees = Number((m[3] ?? "0").replace(",", "."));
+      return {
+        intent: "hologram_rotate",
+        pcCommand: null,
+        hologramAction: { kind: "rotate", targetType, axis, degrees },
+        reply: `Rotacionando ${hologramObjectLabel(targetType)} em ${degrees} graus, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "hologram_move",
+    match:
+      /(?:mova|mover|desloque|deslocar)\s+(?:[ao]\s+)?(cubo|esfera|cilindro|etiqueta)\s+(?:para\s+(?:a\s+)?)?(esquerda|direita|frente|trás|cima|baixo)/i,
+    build: (_input, m) => {
+      const targetType = hologramObjectType(m[1]);
+      const direction = m[2]?.toLowerCase();
+      const delta =
+        direction === "esquerda"
+          ? { x: -1, y: 0, z: 0 }
+          : direction === "direita"
+            ? { x: 1, y: 0, z: 0 }
+            : direction === "frente"
+              ? { x: 0, y: 0, z: 1 }
+              : direction === "trás"
+                ? { x: 0, y: 0, z: -1 }
+                : direction === "cima"
+                  ? { x: 0, y: 1, z: 0 }
+                  : { x: 0, y: -1, z: 0 };
+      return {
+        intent: "hologram_move",
+        pcCommand: null,
+        hologramAction: { kind: "move", targetType, delta },
+        reply: `Movendo ${hologramObjectLabel(targetType)} para ${direction}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "hologram_scale",
+    match:
+      /(?:aumente|amplie|escale|diminua|reduza)\s+(?:[ao]\s+)?(cubo|esfera|cilindro|etiqueta)/i,
+    build: (_input, m) => {
+      const targetType = hologramObjectType(m[1]);
+      const shrinking = /^(?:diminua|reduza)$/i.test(_input.trim().split(/\s+/)[0] ?? "");
+      return {
+        intent: "hologram_scale",
+        pcCommand: null,
+        hologramAction: { kind: "scale", targetType, factor: shrinking ? 0.8 : 1.2 },
+        reply: `${shrinking ? "Reduzindo" : "Ampliando"} ${hologramObjectLabel(targetType)}, senhor.`,
+      };
+    },
+  },
+  {
+    intent: "hologram_remove",
+    match:
+      /(?:remova|remover|exclua|excluir|apague|apagar)\s+(?:[ao]\s+)?(cubo|esfera|cilindro|etiqueta)/i,
+    build: (_input, m) => {
+      const targetType = hologramObjectType(m[1]);
+      return {
+        intent: "hologram_remove",
+        pcCommand: null,
+        hologramAction: { kind: "remove", targetType },
+        reply: `Removendo ${hologramObjectLabel(targetType)} da projeção, senhor.`,
+      };
+    },
   },
 
   // ─── Lab Mode ────────────────────────────────────────────────────────────────

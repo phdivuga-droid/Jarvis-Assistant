@@ -62,6 +62,7 @@ import { ManusOperatorPanel } from "@/components/hud/manus-operator-panel";
 import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
+import { applyHologramAction, type HologramAction } from "@/lib/hologram-actions";
 
 const QUICK_ACTIONS = [
   { label: "STATUS",    text: "status da armadura" },
@@ -226,6 +227,15 @@ export default function HudPage() {
         // Smart browser open — checks connection, handles popup block, reports errors
         const openUrl = (result as unknown as Record<string, unknown>).openUrl as string | undefined;
         const agentOnlineNow = (result as unknown as Record<string, unknown>).agentOnline as boolean | undefined;
+        const hologramAction = (result as unknown as Record<string, unknown>).hologramAction as HologramAction | undefined;
+        if (hologramAction) {
+          const applied = applyHologramAction(hologramAction);
+          if (!applied) {
+            const hologramReply = "Senhor, a cena holográfica não pôde ser atualizada neste navegador.";
+            setLastReply(hologramReply);
+            if (voiceEnabled) { cancelSpeech(); speak(hologramReply); }
+          }
+        }
         if (openUrl) {
           if (!navigator.onLine) {
             const offlineMsg = "Senhor, a conexão de rede está inativa. Reconectando ao canal antes de abrir o site.";

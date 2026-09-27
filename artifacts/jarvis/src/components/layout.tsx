@@ -8,7 +8,7 @@ import {
   getListConversationsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain, Radio } from "lucide-react";
+import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain, Radio, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 
@@ -100,13 +100,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground scanline font-mono text-sm selection:bg-primary/30">
       
       {/* Sidebar */}
-      <div className="w-64 flex-shrink-0 border-r border-border bg-sidebar flex flex-col z-10 relative">
-        <div className="p-4 flex items-center gap-3 border-b border-border/50">
+      <div className="w-64 max-md:w-[58px] flex-shrink-0 border-r border-border bg-sidebar flex flex-col z-10 relative">
+        <div className="p-4 max-md:px-2 flex items-center gap-3 max-md:justify-center border-b border-border/50">
           <div className="w-3 h-3 rounded-full bg-primary jarvis-glow animate-pulse"></div>
-          <span className="font-bold tracking-widest text-primary uppercase text-xs">J.A.R.V.I.S. Sys</span>
+          <span className="font-bold tracking-widest text-primary uppercase text-xs max-md:hidden">J.A.R.V.I.S. Sys</span>
         </div>
 
-        <div className="p-3">
+        <div className="p-3 max-md:px-2">
           <button
             onClick={handleNewConversation}
             className="w-full flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 hover:border-primary/60 transition-all rounded py-2 text-xs uppercase tracking-wider jarvis-border-glow group"
@@ -117,13 +117,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ) : (
               <>
                 <Plus className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                <span>Novo protocolo</span>
+                <span className="max-md:hidden">Novo protocolo</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1 scrollbar-thin">
+        <div className="flex-1 max-md:hidden overflow-y-auto px-3 max-md:px-2 py-2 space-y-1 scrollbar-thin">
           <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-3 ml-1 mt-2">Protocolos ativos</div>
           
           {isLoading ? (
@@ -198,38 +198,48 @@ export function Layout({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        <div className="p-3 border-t border-border/50 bg-background/50 backdrop-blur-sm space-y-2">
+        <div className="p-3 max-md:px-2 border-t border-border/50 bg-background/50 backdrop-blur-sm space-y-2">
           <Link href="/" className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
+            "flex items-center gap-2 max-md:justify-center px-3 max-md:px-2 py-2 rounded text-xs transition-colors border",
             location === "/" 
               ? "bg-primary/10 text-primary border-primary/30 jarvis-border-glow" 
               : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
           )}>
             <Radio className="w-4 h-4" />
-            <span>Console HUD</span>
+            <span className="max-md:hidden">Console HUD</span>
           </Link>
 
           <Link href="/training" className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
+            "flex items-center gap-2 max-md:justify-center px-3 max-md:px-2 py-2 rounded text-xs transition-colors border",
             location === "/training" 
               ? "bg-primary/10 text-primary border-primary/30 jarvis-border-glow" 
               : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
           )}>
             <Brain className="w-4 h-4" />
-            <span>Treinamento neural</span>
+            <span className="max-md:hidden">Treinamento neural</span>
           </Link>
 
           <Link href="/insights" className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded text-xs transition-colors border",
+            "flex items-center gap-2 max-md:justify-center px-3 max-md:px-2 py-2 rounded text-xs transition-colors border",
             location === "/insights" 
               ? "bg-primary/10 text-primary border-primary/30" 
               : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
           )}>
             <BarChart2 className="w-4 h-4" />
-            <span>Insights do sistema</span>
+            <span className="max-md:hidden">Insights do sistema</span>
+          </Link>
+
+          <Link href="/holograms" data-testid="link-holograms" className={cn(
+            "flex items-center gap-2 max-md:justify-center px-3 max-md:px-2 py-2 rounded text-xs transition-colors border",
+            location === "/holograms"
+              ? "bg-primary/10 text-primary border-primary/30 jarvis-border-glow"
+              : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          )}>
+            <Box className="w-4 h-4" />
+            <span className="max-md:hidden">Estúdio holográfico</span>
           </Link>
           
-          <div className="flex items-center justify-between px-3 py-2 text-[10px] text-muted-foreground border-t border-border/30 pt-3">
+          <div className="flex items-center justify-between px-3 max-md:px-1 py-2 text-[10px] text-muted-foreground border-t border-border/30 pt-3 max-md:hidden">
             <div className="flex items-center gap-2">
               <Activity className="w-3 h-3" />
               <span>Status</span>
