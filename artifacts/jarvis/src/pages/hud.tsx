@@ -58,6 +58,7 @@ import { SmartHomePanel } from "@/components/hud/smart-home-panel";
 import { EnergyMonitor } from "@/components/hud/energy-monitor";
 import { EnvironmentPanel } from "@/components/hud/environment-panel";
 import { SecurityPanel } from "@/components/hud/security-panel";
+import { ManusOperatorPanel } from "@/components/hud/manus-operator-panel";
 import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
@@ -915,6 +916,7 @@ export default function HudPage() {
           <AgendaModule />
           <BusinessMemoryModule speak={voiceEnabled ? speak : undefined} />
           <N8nModule onAction={handleN8nAction} />
+          <ManusOperatorPanel />
           <AgentHistoryPanel />
           <LabModule onCommand={(text) => handleSubmit(text, "button")} />
           <CapabilitiesModule onCommand={(text) => handleSubmit(text, "button")} />

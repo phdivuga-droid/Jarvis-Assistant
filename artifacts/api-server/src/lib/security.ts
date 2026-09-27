@@ -1,7 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 import { lookup } from "node:dns/promises";
-import type { NextFunction, Request, RequestHandler, Response } from "express";
+import type {
+  NextFunction,
+  Request,
+  RequestHandler,
+  Response as ExpressResponse,
+} from "express";
 
 const SESSION_COOKIE = "jarvis.sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
@@ -78,7 +83,7 @@ function newSession(): { id: string; value: string } {
   return { id, value: encodeSession(id, issuedAt) };
 }
 
-export function sessionMiddleware(req: Request, res: Response, next: NextFunction): void {
+export function sessionMiddleware(req: Request, res: ExpressResponse, next: NextFunction): void {
   const cookies = req.headers.cookie
     ?.split(";")
     .map((part) => part.trim().split("="))
@@ -123,7 +128,7 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
   return allowedOrigins().has(origin.replace(/\/$/, ""));
 }
 
-export function csrfProtection(req: Request, res: Response, next: NextFunction): void {
+export function csrfProtection(req: Request, res: ExpressResponse, next: NextFunction): void {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     next();
     return;
@@ -173,7 +178,11 @@ export function rateLimit(options: {
   };
 }
 
-export function applySecurityHeaders(_req: Request, res: Response, next: NextFunction): void {
+export function applySecurityHeaders(
+  _req: Request,
+  res: ExpressResponse,
+  next: NextFunction,
+): void {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -253,7 +262,7 @@ export async function assertSafeExternalUrl(input: string): Promise<URL> {
 export async function safeExternalFetch(
   input: string,
   init: RequestInit & { maxRedirects?: number } = {},
-): Promise<Response> {
+): Promise<globalThis.Response> {
   let url = await assertSafeExternalUrl(input);
   const maxRedirects = Math.min(init.maxRedirects ?? MAX_REDIRECTS, MAX_REDIRECTS);
   const { maxRedirects: _ignored, ...requestInit } = init;
