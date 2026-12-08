@@ -15,6 +15,8 @@ export * from "./conversationWithMessages";
 export * from "./createConversationInput";
 export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./healthStatusDatabase";
+export * from "./healthStatusStatus";
 export * from "./hudState";
 export * from "./hudStateStatus";
 export * from "./jarvisCommandInput";

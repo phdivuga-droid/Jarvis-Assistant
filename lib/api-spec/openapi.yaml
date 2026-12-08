@@ -18,10 +18,16 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
+      description: Returns server health status and PostgreSQL reachability
       responses:
         "200":
           description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Unhealthy, usually because PostgreSQL is unreachable
           content:
             application/json:
               schema:
@@ -340,6 +346,15 @@ components:
       properties:
         status:
           type: string
+          enum: [ok, error]
+        database:
+          type: string
+          enum: [up, down]
+        databaseLatencyMs:
+          type: integer
+          nullable: true
+        uptimeSeconds:
+          type: integer
       required:
         - status
     ErrorResponse:

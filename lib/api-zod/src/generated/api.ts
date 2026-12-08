@@ -8,11 +8,14 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
+ * Returns server health status and PostgreSQL reachability
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
-  status: zod.string(),
+  status: zod.enum(["ok", "error"]),
+  database: zod.enum(["up", "down"]).optional(),
+  databaseLatencyMs: zod.number().nullish(),
+  uptimeSeconds: zod.number().optional(),
 });
 
 /**

@@ -5,8 +5,27 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type HealthStatusStatus =
+  (typeof HealthStatusStatus)[keyof typeof HealthStatusStatus];
+
+export const HealthStatusStatus = {
+  ok: "ok",
+  error: "error",
+} as const;
+
+export type HealthStatusDatabase =
+  (typeof HealthStatusDatabase)[keyof typeof HealthStatusDatabase];
+
+export const HealthStatusDatabase = {
+  up: "up",
+  down: "down",
+} as const;
+
 export interface HealthStatus {
-  status: string;
+  status: HealthStatusStatus;
+  database?: HealthStatusDatabase;
+  databaseLatencyMs?: number | null;
+  uptimeSeconds?: number;
 }
 
 export interface ErrorResponse {
