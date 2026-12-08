@@ -5,7 +5,7 @@ name: Deploy Render
 # DEPLOY_TARGET vale "render" e o secret RENDER_DEPLOY_HOOK_URL existe.
 on:
   push:
-    branches: [main]
+    branches: [main, "codex/**"]
   workflow_dispatch:
 
 concurrency:

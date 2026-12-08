@@ -29,6 +29,16 @@ A Railway reconstrói o serviço a cada push no branch conectado. O `railway.jso
 
 O Render também reconstrói a cada push. O workflow `deploy-render.yml` é uma alternativa opcional para quando você quiser que o GitHub Actions dispare o deploy por um deploy hook. Ele só executa se a variável de repositório `DEPLOY_TARGET` for `render` e o secret `RENDER_DEPLOY_HOOK_URL` estiver configurado. Sem esses dois valores, o job é ignorado.
 
+Para configurar o hook:
+
+1. No Render, abra o serviço, vá em **Settings → Deploy Hook** e copie a URL. Ela é secreta.
+2. No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret**, crie `RENDER_DEPLOY_HOOK_URL` e cole a URL.
+3. Na aba **Variables**, crie `DEPLOY_TARGET` com o valor `render`.
+4. O workflow acompanha `main` e branches `codex/**`. Se o serviço do Render acompanha outro branch, ajuste `on.push.branches` e o branch configurado no serviço.
+5. Faça um push ou execute o workflow manualmente. O hook aceita `GET` ou `POST`; `200` inicia o deploy, `202` enfileira e `401` indica chave inválida.
+
+O hook só dispara o deploy; ele não executa uma migração separada. No Render Free, a migração continua no `start:deploy`.
+
 ## Ordem de um deploy seguro
 
 1. O push dispara o CI.
