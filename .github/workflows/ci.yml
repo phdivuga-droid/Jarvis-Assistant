@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "codex/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: jarvis
+          POSTGRES_PASSWORD: jarvis
+          POSTGRES_DB: jarvis
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jarvis -d jarvis"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://jarvis:jarvis@127.0.0.1:5432/jarvis
+      SESSION_SECRET: ci-session-secret-not-for-production-0123456789abcdef
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --prod=false
+      - run: pnpm run typecheck
+      - run: BASE_PATH=/ PORT=3000 pnpm run build:deploy
+      - run: pnpm db:migrate
+      - name: Smoke test
+        run: |
+          PORT=3000 pnpm start &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/healthz; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Servidor não respondeu em /api/healthz" >&2
+          exit 1

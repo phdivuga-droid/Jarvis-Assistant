@@ -1,0 +1,28 @@
+name: Deploy Render
+
+# O Render já faz autodeploy ao receber push quando o serviço está conectado ao
+# GitHub. Este workflow é opcional e só roda quando a variável de repositório
+# DEPLOY_TARGET vale "render" e o secret RENDER_DEPLOY_HOOK_URL existe.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_TARGET == 'render'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Configure o secret RENDER_DEPLOY_HOOK_URL." >&2
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
