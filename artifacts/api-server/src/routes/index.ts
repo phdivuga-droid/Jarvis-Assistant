@@ -10,13 +10,19 @@ import briefingRouter from "./briefing";
 import pluginsRouter from "./plugins";
 import smartHomeRouter from "./smart-home";
 import manusRouter from "./manus";
+import authRouter from "./auth";
+import fishAgentRouter from "./fish-agent";
+import { requireApiAuthentication } from "../lib/security";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use("/auth", authRouter);
+router.use(requireApiAuthentication);
 router.use(conversationsRouter);
 router.use(jarvisRouter);
 router.use(jarvisExtendedRouter);
+router.use(fishAgentRouter);
 router.use(businessRouter);
 router.use(agendaRouter);
 router.use(agentHistoryRouter);

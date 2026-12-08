@@ -15,6 +15,8 @@ import {
   Radio,
   Hand,
   BrainCircuit,
+  Phone,
+  PhoneOff,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -63,6 +65,7 @@ import { useBriefing } from "@/hooks/use-briefing";
 import { BriefingButton } from "@/components/hud/briefing-button";
 import { cn } from "@/lib/utils";
 import { applyHologramAction, type HologramAction } from "@/lib/hologram-actions";
+import { useFishAudioAgent } from "@/hooks/use-fish-audio-agent";
 
 const QUICK_ACTIONS = [
   { label: "STATUS",    text: "status da armadura" },
@@ -106,6 +109,7 @@ export default function HudPage() {
   const [planLoading, setPlanLoading] = useState(false);
   const { notifications, dismiss: dismissNotif } = useHudNotifications();
   const briefing = useBriefing();
+  const fishAgent = useFishAudioAgent();
 
   // TTS: ElevenLabs (high quality) or browser fallback
   const elTts = useElevenLabsTts();
@@ -423,6 +427,7 @@ export default function HudPage() {
   const voice = useVoiceRecognition({
     lang: "pt-BR",
     onFinal: (text) => {
+      if (fishAgent.isActive) return;
       // Ignore if this is just the wake word itself
       const lower = text.toLowerCase().trim();
       if (lower === "jarvis" || lower === "jarvis." || lower.length < 4) return;
@@ -435,9 +440,9 @@ export default function HudPage() {
   const wakeWord = useWakeWord({
     wakeWord: "jarvis",
     lang: "pt-BR",
-    enabled: wakeWordEnabled && !voice.listening,
+    enabled: wakeWordEnabled && !voice.listening && !fishAgent.isActive,
     onWake: () => {
-      if (!voice.listening) {
+      if (!voice.listening && !fishAgent.isActive) {
         voice.start();
       }
     },
@@ -445,7 +450,7 @@ export default function HudPage() {
 
   // Gesture control — uses camera video element when available
   const gesture = useGestureControl({
-    enabled: gestureEnabled && vision.mode === "camera",
+    enabled: gestureEnabled && vision.mode === "camera" && !fishAgent.isActive,
     videoElement: vision.videoRef.current,
     onGesture: (g: GestureType) => {
       if (g === "open_hand") { if (!voice.listening) voice.start(); }
@@ -472,8 +477,22 @@ export default function HudPage() {
   // ElevenLabs widget (conversational agent embed) — must be before reactor useEffect
   const elWidget = useElevenLabsWidget(config.elevenLabsAgentId || null);
 
+  const toggleFishAgent = useCallback(() => {
+    if (fishAgent.isActive) {
+      void fishAgent.stop();
+      return;
+    }
+    if (elWidget.isCallActive) return;
+    voice.stop();
+    void fishAgent.start();
+  }, [elWidget.isCallActive, fishAgent, voice]);
+
   // Reactor state — EL widget overrides local state when active
   useEffect(() => {
+    if (fishAgent.isActive) {
+      setReactorState(fishAgent.mode === "speaking" ? "speaking" : fishAgent.status === "connecting" ? "processing" : "listening");
+      return;
+    }
     if (elWidget.state === "speaking") { setReactorState("speaking"); return; }
     if (elWidget.state === "listening") { setReactorState("listening"); return; }
     if (elWidget.state === "connecting") { setReactorState("processing"); return; }
@@ -482,7 +501,7 @@ export default function HudPage() {
     if (voice.listening) { setReactorState("listening"); return; }
     if (wakeWord.active) { setReactorState("listening"); return; }
     setReactorState("idle");
-  }, [elWidget.state, isSpeaking, sendCommand.isPending, voice.listening, wakeWord.active]);
+  }, [elWidget.state, fishAgent.isActive, fishAgent.mode, fishAgent.status, isSpeaking, sendCommand.isPending, voice.listening, wakeWord.active]);
 
   // Vision snapshot on demand from voice
   const handleVisionSnapshot = useCallback(
@@ -504,6 +523,7 @@ export default function HudPage() {
       if (tag === "input" || tag === "textarea") return;
       if (e.code === "Space") {
         e.preventDefault();
+        if (fishAgent.isActive) return;
         if (voice.listening) {
           voice.stop();
         } else {
@@ -513,10 +533,10 @@ export default function HudPage() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [config.spacebarMic, voice]);
+  }, [config.spacebarMic, fishAgent.isActive, voice]);
 
   // Cleanup
-  useEffect(() => { return () => { cancelSpeech(); vision.stop(); }; }, []);
+  useEffect(() => { return () => { cancelSpeech(); vision.stop(); void fishAgent.stop(); }; }, [cancelSpeech, fishAgent.stop, vision.stop]);
 
   const statusLabel = useMemo(() => {
     if (!hud) return "OPERATIONAL";
@@ -674,7 +694,22 @@ export default function HudPage() {
           {/* Live transcript / reply */}
           <div className="w-full px-4 mb-2 min-h-[80px] flex items-center justify-center">
             <AnimatePresence mode="wait">
-              {voice.listening && (voice.transcript || voice.interim) ? (
+              {fishAgent.isActive ? (
+                <motion.div key="fish-agent-session" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="w-full max-w-2xl text-center" aria-live="polite">
+                  <div className="text-[10px] uppercase tracking-[0.4em] text-sky-400 mb-2">
+                    Fish Audio · {fishAgent.status === "connecting" ? "conectando" : fishAgent.mode === "speaking" ? "J.A.R.V.I.S. falando" : "ouvindo"}
+                  </div>
+                  <div className="max-h-20 overflow-y-auto space-y-1 text-sm text-foreground font-sans">
+                    {fishAgent.transcript.slice(-4).map((segment) => (
+                      <div key={`${segment.segmentId}-${segment.role}`} className={segment.role === "user" ? "text-muted-foreground" : "text-primary"}>
+                        <span className="font-mono text-[10px] uppercase">{segment.role === "user" ? "Senhor" : "J.A.R.V.I.S."}: </span>{segment.text}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              ) : fishAgent.error ? (
+                <motion.div key="fish-agent-error" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center text-sm text-destructive" role="alert">{fishAgent.error}</motion.div>
+              ) : voice.listening && (voice.transcript || voice.interim) ? (
                 <motion.div key="transcript" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-center">
                   <div className="text-[10px] uppercase tracking-[0.4em] text-primary mb-2">Ouvindo</div>
                   <div className="text-lg text-foreground font-sans">
@@ -722,7 +757,7 @@ export default function HudPage() {
                     ? 'Pressione Espaço ou use o microfone abaixo'
                     : config.elevenLabsAgentId
                     ? 'Clique no botão laranja (canto inferior direito) para conversa por voz'
-                    : "Pressione o microfone ou digite um comando"}
+                    : "Pressione o microfone para um comando ou use Fish para conversa ao vivo"}
                   </div>
                 </motion.div>
               )}
@@ -796,6 +831,23 @@ export default function HudPage() {
                 EL
               </button>
 
+              {/* Fish Audio live agent — independent from the existing ElevenLabs TTS/widget */}
+              <button
+                onClick={toggleFishAgent}
+                disabled={elWidget.isCallActive || fishAgent.status === "connecting"}
+                title={elWidget.isCallActive ? "Encerre a conversa ElevenLabs antes de iniciar Fish Audio" : fishAgent.isActive ? "Encerrar conversa Fish Audio" : "Iniciar conversa ao vivo com J.A.R.V.I.S. (Fish Audio)"}
+                aria-label={fishAgent.isActive ? "Encerrar conversa Fish Audio" : "Iniciar conversa Fish Audio"}
+                className={cn(
+                  "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
+                  fishAgent.isActive
+                    ? "bg-sky-500/15 border-sky-400/60 text-sky-300"
+                    : "bg-white/5 border-white/20 text-muted-foreground hover:border-sky-400/50 hover:text-sky-300",
+                  (elWidget.isCallActive || fishAgent.status === "connecting") && "opacity-40 cursor-not-allowed",
+                )}
+              >
+                {fishAgent.isActive ? <PhoneOff className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
+              </button>
+
               {/* Gesture toggle — only active when camera is on */}
               <button
                 onClick={() => setGestureEnabled((v) => !v)}
@@ -841,7 +893,13 @@ export default function HudPage() {
                 className="flex-1 flex items-center gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (textInput.trim()) { handleSubmit(textInput, "text"); setTextInput(""); }
+                  if (!textInput.trim()) return;
+                  if (fishAgent.isActive) {
+                    if (fishAgent.sendText(textInput)) setTextInput("");
+                    return;
+                  }
+                  handleSubmit(textInput, "text");
+                  setTextInput("");
                 }}
               >
                 <input
@@ -853,7 +911,7 @@ export default function HudPage() {
                 />
                 <button
                   type="submit"
-                  disabled={!textInput.trim() || sendCommand.isPending}
+                  disabled={!textInput.trim() || (fishAgent.isActive ? fishAgent.status !== "connected" : sendCommand.isPending)}
                   className="flex-shrink-0 w-12 h-12 rounded-full bg-primary/15 hover:bg-primary/30 border-2 border-primary/50 hover:border-primary text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center jarvis-border-glow"
                 >
                   <Send className="w-4 h-4" />

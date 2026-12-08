@@ -276,3 +276,208 @@ export async function safeExternalFetch(
   }
   throw new Error("Redirecionamento externo não permitido");
 }
+
+
+const OWNER_AUTH_COOKIE = "jarvis.auth";
+const OWNER_AUTH_TTL_MS = 12 * 60 * 60 * 1000;
+const OWNER_PASSWORD_MIN_CHARS = 16;
+const AGENT_TOKEN_MIN_CHARS = 32;
+
+function readCookie(req: Request, name: string): string | undefined {
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0 || part.slice(0, separator).trim() !== name) continue;
+    try {
+      return decodeURIComponent(part.slice(separator + 1).trim());
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function constantTimeSecretEqual(actual: string, expected: string): boolean {
+  const actualDigest = createHmac("sha256", sessionSecret).update(actual).digest();
+  const expectedDigest = createHmac("sha256", sessionSecret).update(expected).digest();
+  return timingSafeEqual(actualDigest, expectedDigest);
+}
+
+function ownerAuthSignature(sessionId: string, issuedAt: string): string {
+  const password = process.env.JARVIS_OWNER_PASSWORD ?? "";
+  return createHmac("sha256", sessionSecret)
+    .update(`owner:${password}:${sessionId}:${issuedAt}`)
+    .digest("base64url");
+}
+
+export function ownerPasswordConfigured(): boolean {
+  return Array.from(process.env.JARVIS_OWNER_PASSWORD ?? "").length >= OWNER_PASSWORD_MIN_CHARS;
+}
+
+export function verifyOwnerPassword(candidate: string): boolean {
+  const expected = process.env.JARVIS_OWNER_PASSWORD;
+  return Boolean(
+    expected &&
+      ownerPasswordConfigured() &&
+      constantTimeSecretEqual(candidate, expected),
+  );
+}
+
+export function issueOwnerAuthCookie(req: Request, res: ExpressResponse): void {
+  const sessionId = req.jarvisSessionId;
+  if (!sessionId) throw new Error("Sessão indisponível");
+  const issuedAt = String(Date.now());
+  const value = `${issuedAt}.${ownerAuthSignature(sessionId, issuedAt)}`;
+  res.cookie(OWNER_AUTH_COOKIE, value, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/api",
+    maxAge: OWNER_AUTH_TTL_MS,
+  });
+}
+
+export function clearOwnerAuthCookie(res: ExpressResponse): void {
+  res.clearCookie(OWNER_AUTH_COOKIE, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/api",
+  });
+}
+
+export function isOwnerAuthenticated(req: Request): boolean {
+  const sessionId = req.jarvisSessionId;
+  const cookie = readCookie(req, OWNER_AUTH_COOKIE);
+  if (!sessionId || !cookie || !ownerPasswordConfigured()) return false;
+  const separator = cookie.indexOf(".");
+  if (separator < 1) return false;
+  const issuedAt = cookie.slice(0, separator);
+  const timestamp = Number(issuedAt);
+  if (!Number.isFinite(timestamp) || timestamp > Date.now() + 30_000) return false;
+  if (Date.now() - timestamp > OWNER_AUTH_TTL_MS) return false;
+  const provided = cookie.slice(separator + 1);
+  const expected = ownerAuthSignature(sessionId, issuedAt);
+  return constantTimeSecretEqual(provided, expected);
+}
+
+export function agentTokenConfigured(): boolean {
+  return Array.from(process.env.JARVIS_AGENT_TOKEN ?? "").length >= AGENT_TOKEN_MIN_CHARS;
+}
+
+export function isAgentAuthenticated(req: Request): boolean {
+  const expected = process.env.JARVIS_AGENT_TOKEN;
+  const authorization = req.get("authorization") ?? "";
+  const match = /^Bearer\s+(.+)$/i.exec(authorization);
+  return Boolean(
+    expected &&
+      agentTokenConfigured() &&
+      match &&
+      constantTimeSecretEqual(match[1]!.trim(), expected),
+  );
+}
+
+export function requireApiAuthentication(
+  req: Request,
+  res: ExpressResponse,
+  next: NextFunction,
+): void {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.path === "/command" || req.path === "/agent/heartbeat") {
+    if (!agentTokenConfigured()) {
+      res.status(503).json({
+        code: "agent_auth_not_configured",
+        error: "Configure JARVIS_AGENT_TOKEN para habilitar o agente local.",
+      });
+      return;
+    }
+    if (!isAgentAuthenticated(req)) {
+      res.status(401).json({ code: "agent_unauthorized", error: "Agente não autenticado." });
+      return;
+    }
+    next();
+    return;
+  }
+
+  if (!ownerPasswordConfigured()) {
+    res.status(503).json({
+      code: "auth_not_configured",
+      error: "Autenticação do proprietário ainda não foi configurada.",
+    });
+    return;
+  }
+  if (!isOwnerAuthenticated(req)) {
+    res.status(401).json({ code: "auth_required", error: "Autenticação necessária." });
+    return;
+  }
+  next();
+}
+
+
+export async function readResponseTextLimited(
+  response: globalThis.Response,
+  maxBytes: number,
+): Promise<string> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new Error("Limite de resposta inválido");
+  }
+  const declaredLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("Resposta externa excede o limite permitido");
+  }
+  if (!response.body) return "";
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error("Resposta externa excede o limite permitido");
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function readResponseBytesLimited(
+  response: globalThis.Response,
+  maxBytes: number,
+): Promise<Buffer> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new Error("Limite de resposta inválido");
+  }
+  const declaredLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("Resposta externa excede o limite permitido");
+  }
+  if (!response.body) return Buffer.alloc(0);
+
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error("Resposta externa excede o limite permitido");
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks, totalBytes);
+  } finally {
+    reader.releaseLock();
+  }
+}

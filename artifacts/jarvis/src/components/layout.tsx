@@ -8,11 +8,11 @@ import {
   getListConversationsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain, Radio, Box } from "lucide-react";
+import { Plus, MessageSquare, Trash2, Activity, BarChart2, Edit2, Check, X, Brain, Radio, Box, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children, onLogout }: { children: React.ReactNode; onLogout: () => void }) {
   const [location, setLocation] = useLocation();
   const queryClient = useQueryClient();
   
@@ -258,6 +258,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               )}
             </div>
           </div>
+          <button onClick={onLogout} className="flex w-full items-center gap-2 px-3 max-md:justify-center max-md:px-2 py-2 rounded text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors" title="Encerrar sessão">
+            <LogOut className="w-4 h-4" />
+            <span className="max-md:hidden">Sair</span>
+          </button>
         </div>
       </div>
 
