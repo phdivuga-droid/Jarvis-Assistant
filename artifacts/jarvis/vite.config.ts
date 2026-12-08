@@ -26,6 +26,12 @@ if (!basePath) {
   );
 }
 
+// Em desenvolvimento o frontend roda no Vite e a API em outro processo.
+// O proxy mantém as chamadas em /api na mesma origem do navegador, para que
+// os cookies de sessão do J.A.R.V.I.S. continuem funcionando sem CORS.
+const apiProxyTarget =
+  process.env.API_PROXY_TARGET ?? `http://127.0.0.1:${process.env.API_PORT ?? "3000"}`;
+
 export default defineConfig({
   base: basePath,
   plugins: [
@@ -63,6 +69,12 @@ export default defineConfig({
     strictPort: true,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      "/api": {
+        target: apiProxyTarget,
+        changeOrigin: false,
+      },
+    },
     fs: {
       strict: true,
     },

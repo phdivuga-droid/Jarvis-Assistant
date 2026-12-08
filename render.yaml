@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: jarvis
+    runtime: node
+    plan: free
+    region: oregon
+    branch: codex/fish-audio-agent-port
+    buildCommand: pnpm install --frozen-lockfile --prod=false && BASE_PATH=/ PORT=3000 pnpm run build:deploy
+    startCommand: pnpm run start:deploy
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: BASE_PATH
+        value: /
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: JARVIS_OWNER_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jarvis-db
+          property: connectionString
+      - key: FISH_AGENT_ID
+        value: 1a7d7c10635d42d19d8cc8a911f12621
+      - key: FISH_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+
+databases:
+  - name: jarvis-db
+    plan: free
+    region: oregon
+    databaseName: jarvis
+    user: jarvis

@@ -128,6 +128,22 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
   return allowedOrigins().has(origin.replace(/\/$/, ""));
 }
 
+/**
+ * Em produção o frontend é servido pelo próprio Express. Nesse caso a origem
+ * do POST é o host da requisição, que pode variar (domínio da Railway/Render
+ * ou domínio personalizado). Comparar com o host evita exigir APP_ORIGIN fixo.
+ */
+export function isSameHostOrigin(req: Request): boolean {
+  const origin = req.get("origin");
+  const host = req.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export function csrfProtection(req: Request, res: ExpressResponse, next: NextFunction): void {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     next();
@@ -135,7 +151,7 @@ export function csrfProtection(req: Request, res: ExpressResponse, next: NextFun
   }
 
   const origin = req.get("origin");
-  if (!isAllowedOrigin(origin)) {
+  if (!isAllowedOrigin(origin) && !isSameHostOrigin(req)) {
     res.status(403).json({ error: "Origem não autorizada." });
     return;
   }

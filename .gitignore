@@ -47,3 +47,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Variáveis locais e segredos de deploy (nunca versionar)
+.env
+.env.*
+!.env.example
