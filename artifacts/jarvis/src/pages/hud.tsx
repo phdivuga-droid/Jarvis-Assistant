@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic,
+  MicOff,
+  Bot,
   Volume2,
   VolumeX,
   Send,
@@ -97,6 +99,7 @@ export default function HudPage() {
   const { config } = useLocalConfig();
 
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [microphoneMuted, setMicrophoneMuted] = useState(!config.wakeWordDefault);
   const [useElevenLabs, setUseElevenLabs] = useState(false);
   const [wakeWordEnabled, setWakeWordEnabled] = useState(config.wakeWordDefault);
   const [textInput, setTextInput] = useState("");
@@ -104,6 +107,7 @@ export default function HudPage() {
   const [lastReply, setLastReply] = useState<string | null>(null);
   const [visionContext, setVisionContext] = useState<string | null>(null);
   const inflightRef = useRef(false);
+  const microphoneMutedRef = useRef(!config.wakeWordDefault);
   const [gestureEnabled, setGestureEnabled] = useState(false);
   const [activePlan, setActivePlan] = useState<{ goal: string; reply: string; steps: PlanStep[] } | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
@@ -427,6 +431,7 @@ export default function HudPage() {
   const voice = useVoiceRecognition({
     lang: "pt-BR",
     onFinal: (text) => {
+      if (microphoneMutedRef.current) return;
       if (fishAgent.isActive) return;
       // Ignore if this is just the wake word itself
       const lower = text.toLowerCase().trim();
@@ -440,9 +445,9 @@ export default function HudPage() {
   const wakeWord = useWakeWord({
     wakeWord: "jarvis",
     lang: "pt-BR",
-    enabled: wakeWordEnabled && !voice.listening && !fishAgent.isActive,
+    enabled: wakeWordEnabled && !microphoneMuted && !voice.listening && !fishAgent.isActive,
     onWake: () => {
-      if (!voice.listening && !fishAgent.isActive) {
+      if (!microphoneMutedRef.current && !voice.listening && !fishAgent.isActive) {
         voice.start();
       }
     },
@@ -453,7 +458,7 @@ export default function HudPage() {
     enabled: gestureEnabled && vision.mode === "camera" && !fishAgent.isActive,
     videoElement: vision.videoRef.current,
     onGesture: (g: GestureType) => {
-      if (g === "open_hand") { if (!voice.listening) voice.start(); }
+      if (g === "open_hand") { if (!microphoneMutedRef.current && !voice.listening) voice.start(); }
       else if (g === "fist") { voice.stop(); cancelSpeech(); }
       else if (g === "peace") { handleSubmit("tirar print da tela", "button"); }
       else if (g === "pinch") { if (voice.listening) voice.stop(); }
@@ -475,9 +480,29 @@ export default function HudPage() {
   }, [handleN8nAction, sendCommand]);
 
   // ElevenLabs widget (conversational agent embed) — must be before reactor useEffect
-  const elWidget = useElevenLabsWidget(config.elevenLabsAgentId || null);
+  const elWidget = useElevenLabsWidget(microphoneMuted ? null : config.elevenLabsAgentId || null);
+
+  const toggleMicrophone = useCallback(() => {
+    const currentlyMuted = microphoneMutedRef.current;
+    if (!currentlyMuted && !wakeWordEnabled && !voice.listening && !fishAgent.isActive && !elWidget.isCallActive) {
+      voice.start();
+      return;
+    }
+
+    const nextMuted = !currentlyMuted;
+    microphoneMutedRef.current = nextMuted;
+    setMicrophoneMuted(nextMuted);
+
+    if (nextMuted) {
+      voice.stop();
+      void fishAgent.stop();
+    } else if (!wakeWordEnabled) {
+      voice.start();
+    }
+  }, [elWidget.isCallActive, fishAgent.isActive, fishAgent.stop, voice, wakeWordEnabled]);
 
   const toggleFishAgent = useCallback(() => {
+    if (microphoneMutedRef.current) return;
     if (fishAgent.isActive) {
       void fishAgent.stop();
       return;
@@ -523,7 +548,7 @@ export default function HudPage() {
       if (tag === "input" || tag === "textarea") return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (fishAgent.isActive) return;
+        if (microphoneMutedRef.current || fishAgent.isActive) return;
         if (voice.listening) {
           voice.stop();
         } else {
@@ -542,6 +567,19 @@ export default function HudPage() {
     if (!hud) return "OPERATIONAL";
     return hud.status === "optimal" ? "OPERATIONAL" : hud.status.toUpperCase();
   }, [hud]);
+
+  const microphoneStatus = microphoneMuted
+    ? "MIC MUTADO"
+    : fishAgent.isActive || elWidget.isCallActive
+      ? "CONVERSA AO VIVO"
+      : voice.listening
+        ? "OUVINDO"
+        : wakeWordEnabled
+          ? "WAKE WORD ATIVO"
+          : "PRONTO";
+  const microphoneNeedsActivation = microphoneMuted || (
+    !wakeWordEnabled && !voice.listening && !fishAgent.isActive && !elWidget.isCallActive
+  );
 
   return (
     <div className="h-full flex flex-col bg-black text-foreground overflow-hidden font-mono">
@@ -564,7 +602,7 @@ export default function HudPage() {
             value={`${hud?.pendingCommands ?? 0} pending`}
             ok={(hud?.pendingCommands ?? 0) === 0}
           />
-          {wakeWordEnabled && (
+          {wakeWordEnabled && !microphoneMuted && (
             <div className="flex items-center gap-1.5 text-[10px] text-primary/70">
               <motion.div
                 className="w-1.5 h-1.5 rounded-full bg-primary"
@@ -617,6 +655,10 @@ export default function HudPage() {
           <span>{new Date().toLocaleTimeString()}</span>
           <span>{hud?.commandsToday ?? 0} comandos hoje</span>
         </div>
+      </div>
+
+      <div className="flex-shrink-0 flex justify-center px-3 py-2 border-b border-primary/10 bg-black/60">
+        <MiniAssistantWidget muted={microphoneMuted} needsActivation={microphoneNeedsActivation} status={microphoneStatus} onToggle={toggleMicrophone} />
       </div>
 
       <SystemHealthPanel />
@@ -751,7 +793,9 @@ export default function HudPage() {
                 <motion.div key="standby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-muted-foreground text-xs">
                   <div className="tracking-[0.4em] uppercase">Aguardando direção</div>
                   <div className="text-[10px] mt-1 opacity-60">
-                    {wakeWordEnabled
+                    {microphoneMuted
+                    ? "Microfone mutado • toque no assistente para ativar"
+                    : wakeWordEnabled
                     ? 'Diga "Jarvis" para ativar • ou pressione Espaço'
                     : config.spacebarMic
                     ? 'Pressione Espaço ou use o microfone abaixo'
@@ -783,23 +827,23 @@ export default function HudPage() {
 
               {/* Mic toggle */}
               <button
-                onClick={() => (voice.listening ? voice.stop() : voice.start())}
-                disabled={!voice.supported}
-                title={voice.supported ? "Toggle voice input" : "Voice not supported in this browser"}
+                onClick={toggleMicrophone}
+                aria-label={microphoneNeedsActivation ? "Ativar microfone do J.A.R.V.I.S." : "Mutar microfone do J.A.R.V.I.S."}
+                aria-pressed={!microphoneMuted}
+                title={microphoneNeedsActivation ? "Ativar o microfone e a escuta do J.A.R.V.I.S." : "Mutar todas as entradas de voz do J.A.R.V.I.S."}
                 className={cn(
                   "flex-shrink-0 w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center",
-                  voice.listening
+                  !microphoneMuted
                     ? "bg-primary/20 border-primary text-primary jarvis-glow"
                     : "bg-white/5 border-white/20 text-muted-foreground hover:border-primary/40 hover:text-primary",
-                  !voice.supported && "opacity-30 cursor-not-allowed",
                 )}
               >
-                {voice.listening ? (
-                  <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>
+                {!microphoneMuted && (voice.listening || wakeWordEnabled || fishAgent.isActive || elWidget.isCallActive) ? (
+                  <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 1.4, repeat: Infinity }}>
                     <Mic className="w-5 h-5" />
                   </motion.div>
                 ) : (
-                  <Mic className="w-5 h-5" />
+                  microphoneMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />
                 )}
               </button>
 
@@ -834,15 +878,15 @@ export default function HudPage() {
               {/* Fish Audio live agent — independent from the existing ElevenLabs TTS/widget */}
               <button
                 onClick={toggleFishAgent}
-                disabled={elWidget.isCallActive || fishAgent.status === "connecting"}
-                title={elWidget.isCallActive ? "Encerre a conversa ElevenLabs antes de iniciar Fish Audio" : fishAgent.isActive ? "Encerrar conversa Fish Audio" : "Iniciar conversa ao vivo com J.A.R.V.I.S. (Fish Audio)"}
+                disabled={microphoneMuted || elWidget.isCallActive || fishAgent.status === "connecting"}
+                title={microphoneMuted ? "Ative o microfone antes de iniciar Fish Audio" : elWidget.isCallActive ? "Encerre a conversa ElevenLabs antes de iniciar Fish Audio" : fishAgent.isActive ? "Encerrar conversa Fish Audio" : "Iniciar conversa ao vivo com J.A.R.V.I.S. (Fish Audio)"}
                 aria-label={fishAgent.isActive ? "Encerrar conversa Fish Audio" : "Iniciar conversa Fish Audio"}
                 className={cn(
                   "flex-shrink-0 w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center",
                   fishAgent.isActive
                     ? "bg-sky-500/15 border-sky-400/60 text-sky-300"
                     : "bg-white/5 border-white/20 text-muted-foreground hover:border-sky-400/50 hover:text-sky-300",
-                  (elWidget.isCallActive || fishAgent.status === "connecting") && "opacity-40 cursor-not-allowed",
+                  (microphoneMuted || elWidget.isCallActive || fishAgent.status === "connecting") && "opacity-40 cursor-not-allowed",
                 )}
               >
                 {fishAgent.isActive ? <PhoneOff className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
@@ -906,7 +950,7 @@ export default function HudPage() {
                   type="text"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Type a directive, sir..."
+                  placeholder="Digite um comando..."
                   className="flex-1 bg-black/60 border-2 border-primary/30 focus:border-primary rounded-full px-5 py-3 text-sm font-sans outline-none transition-all jarvis-border-glow placeholder:text-muted-foreground/50"
                 />
                 <button
@@ -1031,6 +1075,50 @@ export default function HudPage() {
       <HudNotifications notifications={notifications} onDismiss={dismissNotif} />
       <FirstTimeTutorial />
     </div>
+  );
+}
+
+function MiniAssistantWidget({
+  muted,
+  needsActivation,
+  status,
+  onToggle,
+}: {
+  muted: boolean;
+  needsActivation: boolean;
+  status: string;
+  onToggle: () => void;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onToggle}
+      aria-label={needsActivation ? "Ativar o microfone do J.A.R.V.I.S." : "Mutar o microfone do J.A.R.V.I.S."}
+      aria-pressed={!muted}
+      title={needsActivation ? "Toque para ativar o assistente" : "Toque para mutar a captura de voz"}
+      className={cn(
+        "flex items-center gap-2.5 rounded-full border px-3 py-1.5 transition-colors",
+        muted
+          ? "border-white/15 bg-white/[0.03] text-muted-foreground hover:border-primary/40 hover:text-primary"
+          : "border-primary/40 bg-primary/[0.07] text-primary hover:bg-primary/[0.12]",
+      )}
+    >
+      <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-current/40 bg-black/50">
+        {!muted && (
+          <motion.span
+            className="absolute inset-0 rounded-full border border-primary/60"
+            animate={{ scale: [1, 1.45], opacity: [0.6, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity }}
+          />
+        )}
+        <Bot className="relative z-10 h-4 w-4" />
+      </span>
+      <span className="flex flex-col text-left leading-tight">
+        <span className="text-[9px] font-bold tracking-[0.22em]">J.A.R.V.I.S.</span>
+        <span className="text-[8px] uppercase tracking-[0.16em] opacity-70" aria-live="polite">{status}</span>
+      </span>
+      {muted ? <MicOff className="h-3.5 w-3.5 opacity-70" /> : <Mic className="h-3.5 w-3.5" />}
+    </motion.button>
   );
 }
 

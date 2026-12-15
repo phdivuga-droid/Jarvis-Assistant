@@ -50,6 +50,30 @@ export function IntegrationsSetup({ config, setConfig }: Props) {
 
   const steps: SetupStep[] = [
     {
+      id: "fish-audio",
+      title: "Fish Audio — Conversa de voz ao vivo",
+      done: () => false,
+      content: (
+        <div className="space-y-4">
+          <p className="text-[12px] text-muted-foreground leading-relaxed">
+            O botão de telefone no HUD inicia uma sessão de voz com o J.A.R.V.I.S. em português brasileiro. A API cria um token temporário no servidor; a chave Fish não é enviada ao navegador.
+          </p>
+          <div className="space-y-2">
+            <StepItem n={1} text="Publique o agente no Fish Audio e copie o Agent ID." />
+            <StepItem n={2} text="No painel de Secrets/variáveis do servidor, configure FISH_AGENT_ID e FISH_API_KEY." />
+            <StepItem n={3} text="Reinicie o servidor e inicie a conversa pelo botão de telefone Fish Audio no HUD." />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyableCode value="FISH_AGENT_ID" />
+            <CopyableCode value="FISH_API_KEY" />
+          </div>
+          <p className="text-[10px] text-amber-300/80">
+            FISH_API_KEY deve existir somente como Secret no ambiente do servidor. Não a cole nesta tela, no código-fonte ou no repositório.
+          </p>
+        </div>
+      ),
+    },
+    {
       id: "elevenlabs",
       title: "ElevenLabs — Voz do Jarvis",
       done: (cfg) => !!cfg.elevenLabsAgentId,
